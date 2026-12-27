@@ -10,7 +10,7 @@ const navItems = [
   { id: 'contact', label: 'Contact' },
 ];
 
-export default function CosmicNav() {
+export default function CosmicNav({ onNavigate }) {
   const [activeId, setActiveId] = useState('origin');
   const activeRef = useRef('origin');
   const gaugeTextRef = useRef(null);
@@ -79,9 +79,22 @@ export default function CosmicNav() {
         ))}
       </ul>
 
-      <div className="nav-orbit-gauge" title="Scroll progress">
-        <span className="nav-gauge-dot" />
-        <span ref={gaugeTextRef}>00%</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+        {onNavigate && (
+          <button
+            type="button"
+            className="j-switch-link"
+            onClick={() => onNavigate('/jungle')}
+            style={{ color: '#9cb09c', borderColor: 'rgba(255,255,255,0.08)' }}
+            title="Switch to Jungle theme"
+          >
+            Jungle
+          </button>
+        )}
+        <div className="nav-orbit-gauge" title="Scroll progress">
+          <span className="nav-gauge-dot" />
+          <span ref={gaugeTextRef}>00%</span>
+        </div>
       </div>
     </nav>
   );

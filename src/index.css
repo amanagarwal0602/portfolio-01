@@ -224,6 +224,25 @@ body {
   background: var(--accent);
 }
 
+.j-switch-link {
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.j-switch-link:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
 /* Hero Section */
 .hero-section {
   position: relative;
