@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, Phone } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from '../components/BrandIcons';
 import JungleCanvas from './JungleCanvas';
-import amitPhoto from '../assets/amit-photo.jpg';
+import { AnimalIcon } from './JungleIcons';
+import junglePortrait from '../assets/amit-jungle-portrait.jpg';
 import {
   competitiveStats,
   heroStats,
@@ -298,8 +299,11 @@ export default function JunglePortfolio({ onNavigate }) {
                     </div>
                     <div className="j-ring-inner" />
                     <div className="j-portrait-circle">
-                      <img src={amitPhoto} alt="Amit Agarwal" className="j-portrait-img" />
-                      <div className="j-portrait-vignette" aria-hidden="true" />
+                      <img
+                        src={junglePortrait}
+                        alt="Amit Agarwal sculpted from tree branches, roots, and leaves"
+                        className="j-tree-portrait-img"
+                      />
                     </div>
                   </div>
                 </motion.div>
@@ -336,9 +340,9 @@ export default function JunglePortfolio({ onNavigate }) {
                     <div className="j-compass-ring j-compass-ring-outer" />
                     <div className="j-compass-ring" />
                     <div className="j-compass-core">
-                      CAREER
+                      WILD
                       <br />
-                      COMPASS
+                      TRAIL
                     </div>
 
                     {orbitalMilestones.map((item, idx) => (
@@ -351,7 +355,9 @@ export default function JunglePortfolio({ onNavigate }) {
                         className={`j-node ${idx === activeMilestone ? 'active' : ''}`}
                         onClick={() => selectMilestone(idx)}
                       >
-                        <div className="j-node-disc">0{idx + 1}</div>
+                        <div className="j-node-disc">
+                          <AnimalIcon id={item.id} size={32} />
+                        </div>
                         <span className="j-node-label">{item.planetName}</span>
                       </button>
                     ))}

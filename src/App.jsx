@@ -75,6 +75,10 @@ export default function App() {
   useSectionRecede(!isJungle);
 
   useEffect(() => {
+    document.title = isJungle ? 'Amit Agarwal • Jungle Portfolio' : 'Amit Agarwal • Cosmic Portfolio';
+  }, [isJungle]);
+
+  useEffect(() => {
     const onPopState = () => setRoute(normalizePath(window.location.pathname));
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
