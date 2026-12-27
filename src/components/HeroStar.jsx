@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { MapPin, Sparkles } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './BrandIcons';
 import { heroStats, profile } from '../data/portfolioData';
 import StarPortrait from './StarPortrait';
@@ -15,8 +15,7 @@ export default function HeroStar() {
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="hero-status">
-              <Sparkles size={13} />
-              <span>Open to QA, Testing &amp; Software Engineering Roles</span>
+              QA &amp; Testing · AI Data Operations
             </div>
 
             <h1 className="hero-name">{profile.name}</h1>

@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion';
-import { Globe, Users } from 'lucide-react';
 import { skillConstellations, softSkills, spokenLanguages } from '../data/portfolioData';
 
 export default function SkillsGalaxy() {
@@ -59,10 +58,7 @@ export default function SkillsGalaxy() {
           >
             <div className="constellation-head">
               <h3>Soft Skills</h3>
-              <span className="constellation-code">
-                <Users size={12} style={{ marginRight: 5, verticalAlign: '-2px' }} />
-                INTERPERSONAL
-              </span>
+              <span className="constellation-code">05</span>
             </div>
             <div className="satellite-chip-wrap">
               {softSkills.map((skill) => (
@@ -87,10 +83,7 @@ export default function SkillsGalaxy() {
           >
             <div className="constellation-head">
               <h3>Languages</h3>
-              <span className="constellation-code">
-                <Globe size={12} style={{ marginRight: 5, verticalAlign: '-2px' }} />
-                PROFICIENCY
-              </span>
+              <span className="constellation-code">06</span>
             </div>
             <div className="lang-row">
               {spokenLanguages.map((lang) => (

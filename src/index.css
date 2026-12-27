@@ -99,11 +99,11 @@ body {
 .section-kicker {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.22em;
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 0.75rem;
+  color: var(--text-dim);
+  margin-bottom: 0.65rem;
 }
 
 .section-kicker-dot {
@@ -128,9 +128,9 @@ body {
 
 /* Minimal flat surface */
 .glass-panel {
-  background: rgba(11, 13, 18, 0.78);
-  border: 1px solid var(--border-subtle);
-  border-radius: 16px;
+  background: rgba(9, 11, 16, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  border-radius: 14px;
 }
 
 /* Navigation */
@@ -241,15 +241,13 @@ body {
 }
 
 .hero-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+  display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--accent);
-  margin-bottom: 1.35rem;
+  margin-bottom: 1.4rem;
 }
 
 .hero-name {
@@ -1040,82 +1038,85 @@ body {
 .constellation-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1.25rem;
-  margin-bottom: 1.25rem;
+  gap: 2.2rem 3rem;
+  margin-bottom: 2.2rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .constellation-card {
   position: relative;
-  padding: 1.65rem 1.8rem;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
 }
 
 .constellation-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 1rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 0.7rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .constellation-head h3 {
   font-family: var(--font-display);
-  font-size: 1.08rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
 .constellation-code {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.16em;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
   color: var(--text-dim);
 }
 
 .satellite-chip-wrap {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.45rem 0.9rem;
 }
 
 .satellite-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.42rem 0.85rem;
-  border-radius: 999px;
-  font-size: 0.84rem;
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border-subtle);
-  transition: border-color 0.2s ease;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  transition: color 0.2s ease;
 }
 
 .satellite-chip:hover {
-  border-color: var(--border-strong);
-}
-
-.satellite-chip-star {
-  display: none;
+  color: var(--text-primary);
 }
 
 .sub-rings-grid {
   display: grid;
   grid-template-columns: 1.25fr 0.95fr;
-  gap: 1.25rem;
+  gap: 2.2rem 3rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .lang-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.8rem;
 }
 
 .lang-orb-card {
-  padding: 0.8rem;
-  border-radius: 12px;
-  text-align: center;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid var(--border-subtle);
+  padding: 0;
+  border-radius: 0;
+  text-align: left;
+  background: transparent;
+  border: none;
 }
 
 .lang-orb-name {
@@ -1142,72 +1143,75 @@ body {
 .binary-stars-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1.25rem;
-  margin-bottom: 1.25rem;
+  gap: 2.5rem;
+  margin-bottom: 2.4rem;
+  padding: 2rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .binary-star-card {
-  padding: 1.9rem;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
   display: flex;
-  align-items: center;
-  gap: 1.4rem;
+  align-items: baseline;
+  gap: 1.5rem;
 }
 
 .pulsing-star-orb {
   position: relative;
-  width: 78px;
-  height: 78px;
-  border-radius: 50%;
+  width: auto;
+  height: auto;
+  border-radius: 0;
   flex-shrink: 0;
-  display: grid;
-  place-items: center;
+  display: block;
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.15rem;
+  font-weight: 600;
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  letter-spacing: -0.04em;
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.04) !important;
-  border: 1px solid var(--border-strong);
+  background: transparent !important;
+  border: none;
   box-shadow: none !important;
 }
 
 .pulsing-star-orb::after {
-  content: '';
-  position: absolute;
-  inset: -8px;
-  border-radius: 50%;
-  border: 1px dashed rgba(212, 175, 127, 0.24);
-  animation: spinSlow 24s linear infinite;
+  display: none;
 }
 
 .binary-star-info h3 {
   font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 1.05rem;
+  font-weight: 500;
 }
 
 .binary-star-sub {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent) !important;
-  margin: 0.2rem 0 0.45rem;
+  margin: 0.18rem 0 0.35rem;
 }
 
 .binary-star-info p {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: var(--text-muted);
 }
 
 .metrics-ribbon {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1.25rem;
+  gap: 1.5rem;
 }
 
 .metric-tile {
-  padding: 1.4rem 1.2rem;
-  text-align: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  text-align: left;
 }
 
 .metric-value {
@@ -1463,6 +1467,7 @@ body {
   }
   .binary-star-card {
     flex-direction: column;
-    text-align: center;
+    align-items: flex-start;
+    gap: 0.35rem;
   }
 }
