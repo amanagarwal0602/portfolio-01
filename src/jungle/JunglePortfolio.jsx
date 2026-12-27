@@ -168,7 +168,7 @@ export default function JunglePortfolio({ onNavigate }) {
           activeIdxRef.current = nextIdx;
           setActiveMilestone(nextIdx);
         }
-        if (rafRef.current === null) rafRef.current = requestAnimationFrame(tickCompass);
+        applyCompass(progress, window.innerWidth <= 980);
       }
     };
 
