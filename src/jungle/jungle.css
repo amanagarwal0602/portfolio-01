@@ -397,158 +397,257 @@
   margin-top: 0.1rem;
 }
 
-/* Scroll-Pinned Horizontal Running Animal Card Trail */
-.j-orbit-track {
+/* =========================================
+   EXPERIENCE & EDUCATION: WILD TRAIL LOG
+   ========================================= */
+.j-trail-section {
   position: relative;
-  height: 360vh;
+  padding: 6.5rem 0;
 }
 
-.j-orbit-sticky {
-  position: sticky;
+.j-vine-timeline {
+  position: relative;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 1rem 0 2rem;
+}
+
+.j-vine-spine {
+  position: absolute;
   top: 0;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  overflow: hidden;
-  padding: 5.5rem 0 2rem;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(200, 169, 107, 0.35) 12%,
+    rgba(122, 158, 112, 0.4) 50%,
+    rgba(200, 169, 107, 0.35) 88%,
+    transparent 100%
+  );
+  pointer-events: none;
 }
 
-.j-orbit-top {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.4rem;
-}
-
-.j-orbit-top h2 {
-  font-family: var(--j-serif);
-  font-size: clamp(1.9rem, 3.6vw, 2.7rem);
-  font-weight: 600;
-  line-height: 1.05;
-}
-
-.j-orbit-pill {
-  padding: 0.36rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid var(--j-border);
-  font-family: var(--j-mono);
-  font-size: 0.7rem;
-  color: var(--j-gold);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.j-trail-stage {
+.j-log-row {
   position: relative;
-  width: 100%;
-  min-height: 380px;
   display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-
-.j-trail-ground-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 24px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(200, 169, 107, 0.25) 20%, rgba(200, 169, 107, 0.35) 50%, rgba(200, 169, 107, 0.25) 80%, transparent 100%);
-  pointer-events: none;
-}
-
-.j-runner-card {
-  position: absolute;
-  width: min(640px, 90vw);
-  padding: 1.9rem 2.1rem;
-  border-radius: 18px;
-  background: #0a130d;
-  border: 1px solid var(--j-border);
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  pointer-events: none;
-}
-
-.j-runner-card.active {
-  border-color: var(--j-border-strong);
-  pointer-events: auto;
-  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.55);
-}
-
-.j-runner-header {
-  display: flex;
+  grid-template-columns: 1fr 78px 1fr;
   align-items: center;
-  gap: 1.15rem;
-  margin-bottom: 0.95rem;
-  padding-bottom: 0.85rem;
-  border-bottom: 1px solid var(--j-border);
+  margin-bottom: 3rem;
 }
 
-.j-runner-animal-badge {
-  position: relative;
-  width: 64px;
-  height: 64px;
-  flex-shrink: 0;
+.j-log-row:last-child {
+  margin-bottom: 0;
+}
+
+.j-log-node {
+  grid-column: 2;
+  justify-self: center;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
-  border: 1px solid rgba(200, 169, 107, 0.38);
-  background: radial-gradient(circle at 35% 30%, rgba(64, 98, 68, 0.48), #09120c 82%);
+  background: radial-gradient(circle at 32% 28%, #27422e 0%, #09120c 82%);
+  border: 1.5px solid rgba(200, 169, 107, 0.55);
+  box-shadow: 0 0 0 8px rgba(6, 11, 8, 0.92), 0 0 24px rgba(200, 169, 107, 0.14);
   display: grid;
   place-items: center;
   color: var(--j-gold);
+  z-index: 3;
 }
 
-.j-runner-card.active .j-runner-animal-badge {
-  animation: animalStride 1.7s ease-in-out infinite;
+.j-log-plate {
+  position: relative;
+  padding: 1.85rem 2rem;
+  border-radius: 6px;
+  background:
+    linear-gradient(155deg, rgba(18, 29, 20, 0.94) 0%, rgba(9, 15, 11, 0.96) 100%);
+  border: 1px solid rgba(200, 169, 107, 0.22);
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
 }
 
-.j-trail-controls {
+.j-log-plate:hover {
+  transform: translateY(-4px);
+  border-color: rgba(200, 169, 107, 0.52);
+}
+
+/* Antique field-atlas corner ticks */
+.j-log-plate::before,
+.j-log-plate::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: rgba(200, 169, 107, 0.55);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.j-log-plate::before {
+  top: 10px;
+  left: 10px;
+  border-width: 1px 0 0 1px;
+}
+
+.j-log-plate::after {
+  bottom: 10px;
+  right: 10px;
+  border-width: 0 1px 1px 0;
+}
+
+.j-log-row.left .j-log-plate {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.j-log-row.right .j-log-plate {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.j-roman-mark {
+  position: absolute;
+  top: 0.4rem;
+  right: 1.15rem;
+  font-family: var(--j-serif);
+  font-size: 4.2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(200, 169, 107, 0.08);
+  pointer-events: none;
+  user-select: none;
+}
+
+.j-log-meta-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  margin-top: 1.25rem;
-}
-
-.j-detail-sector {
+  gap: 0.65rem;
   font-family: var(--j-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.2em;
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--j-gold);
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.55rem;
 }
 
-.j-detail-title {
+.j-log-title {
   font-family: var(--j-serif);
-  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+  font-size: clamp(1.4rem, 2.2vw, 1.75rem);
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.14;
+  color: var(--j-text);
   margin-bottom: 0.2rem;
 }
 
-.j-detail-org {
-  color: var(--j-muted);
-  font-size: 0.9rem;
+.j-log-org {
+  font-size: 0.88rem;
+  color: #9ab099;
   margin-bottom: 0.85rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px dashed rgba(188, 209, 180, 0.18);
 }
 
-.j-meta-row {
+.j-log-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.42rem;
+  gap: 0.45rem;
   margin-bottom: 0.9rem;
 }
 
-.j-chip {
+.j-log-tag {
   font-family: var(--j-mono);
-  font-size: 0.66rem;
+  font-size: 0.64rem;
+  color: #d6c293;
+  padding: 0.2rem 0.56rem;
+  border-radius: 3px;
+  background: rgba(200, 169, 107, 0.08);
+  border: 1px solid rgba(200, 169, 107, 0.22);
+}
+
+/* =========================================
+   PROJECTS: BOTANICAL HERBARIUM ATLAS
+   ========================================= */
+.j-projects {
+  padding: 6.5rem 0;
+}
+
+.j-herbarium-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.j-specimen-card {
+  position: relative;
+  padding: 2rem 2.1rem;
+  border-radius: 6px;
+  background:
+    linear-gradient(160deg, rgba(16, 26, 19, 0.95) 0%, rgba(8, 14, 10, 0.98) 100%);
+  border: 1px solid rgba(188, 209, 180, 0.16);
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+
+.j-specimen-card:nth-child(even) {
+  margin-top: 2.5rem;
+}
+
+.j-specimen-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(200, 169, 107, 0.48);
+}
+
+.j-specimen-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.1rem;
+  border-bottom: 1px solid rgba(200, 169, 107, 0.2);
+  font-family: var(--j-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--j-gold);
+}
+
+.j-specimen-leaf-bg {
+  position: absolute;
+  right: -18px;
+  bottom: -20px;
+  width: 155px;
+  height: 155px;
+  opacity: 0.08;
+  color: #a8c6a2;
+  pointer-events: none;
+}
+
+.j-specimen-title {
+  font-family: var(--j-serif);
+  font-size: clamp(1.55rem, 2.5vw, 1.95rem);
+  font-weight: 600;
+  line-height: 1.12;
+  color: var(--j-text);
+  margin-bottom: 0.28rem;
+}
+
+.j-specimen-ctx {
+  font-size: 0.82rem;
   color: var(--j-muted);
-  padding: 0.22rem 0.58rem;
-  border-radius: 999px;
-  border: 1px solid var(--j-border);
+  margin-bottom: 1rem;
+}
+
+.j-specimen-stack {
+  font-family: var(--j-mono);
+  font-size: 0.7rem;
+  color: #c8a96b;
+  letter-spacing: 0.06em;
+  margin-bottom: 1rem;
 }
 
 .j-bullets {
@@ -562,7 +661,7 @@
   padding-left: 1rem;
   font-size: 0.88rem;
   color: #c2cdc0;
-  line-height: 1.5;
+  line-height: 1.52;
 }
 
 .j-bullets li::before {
@@ -574,107 +673,6 @@
   height: 4px;
   border-radius: 50%;
   background: var(--j-gold);
-}
-
-.j-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 1.2rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--j-border);
-}
-
-.j-arrow {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid var(--j-border);
-  background: transparent;
-  color: var(--j-text);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: border-color 0.2s ease;
-}
-
-.j-arrow:hover {
-  border-color: var(--j-gold);
-}
-
-.j-progress-line {
-  width: 100%;
-  height: 1px;
-  background: var(--j-border);
-  margin-top: 1.35rem;
-  overflow: hidden;
-}
-
-.j-progress-fill {
-  height: 100%;
-  background: var(--j-gold);
-  transform-origin: left center;
-}
-
-/* Projects Carousel */
-.j-projects {
-  padding: 7rem 0;
-}
-
-.j-carousel-shell {
-  position: relative;
-  min-height: 400px;
-  display: grid;
-  place-items: center;
-  perspective: 1400px;
-  overflow: hidden;
-  touch-action: pan-y;
-}
-
-.j-project-card {
-  position: absolute;
-  width: min(410px, 84vw);
-  padding: 1.8rem;
-  border-radius: 14px;
-  background: #0a130d;
-  border: 1px solid var(--j-border);
-  cursor: pointer;
-  will-change: transform, opacity;
-  transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, border-color 0.25s ease;
-}
-
-.j-project-card.active {
-  border-color: var(--j-border-strong);
-}
-
-.j-proj-code {
-  font-family: var(--j-mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.16em;
-  color: var(--j-gold);
-  margin-bottom: 0.35rem;
-}
-
-.j-proj-title {
-  font-family: var(--j-serif);
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.15;
-  margin-bottom: 0.2rem;
-}
-
-.j-proj-ctx {
-  font-size: 0.78rem;
-  color: var(--j-dim);
-  margin-bottom: 0.9rem;
-}
-
-.j-proj-nav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.9rem;
-  margin-top: 1.35rem;
 }
 
 /* Open Editorial Skills & Metrics */
@@ -839,25 +837,33 @@
   .j-metrics-row {
     grid-template-columns: repeat(2, 1fr);
   }
-  .j-orbit-track {
-    height: 360vh;
+  .j-vine-spine {
+    left: 26px;
   }
-  .j-orbit-sticky {
-    height: 100svh;
-    padding: 4.6rem 0 1.25rem;
+  .j-log-row {
+    grid-template-columns: 52px 1fr;
+    gap: 1rem;
+    align-items: start;
+    margin-bottom: 2rem;
   }
-  .j-orbit-top {
-    margin-bottom: 0.85rem;
+  .j-log-node {
+    grid-column: 1;
+    grid-row: 1;
+    width: 50px;
+    height: 50px;
   }
-  .j-trail-stage {
-    min-height: 360px;
+  .j-log-row.left .j-log-plate,
+  .j-log-row.right .j-log-plate {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 1.35rem 1.4rem;
   }
-  .j-runner-card {
-    padding: 1.25rem 1.3rem;
+  .j-herbarium-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
   }
-  .j-runner-animal-badge {
-    width: 52px;
-    height: 52px;
+  .j-specimen-card:nth-child(even) {
+    margin-top: 0;
   }
   .j-skills-grid,
   .j-metrics-top,

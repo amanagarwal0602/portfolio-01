@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, Phone } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Check, Copy, Mail, MapPin, Phone } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from '../components/BrandIcons';
 import JungleCanvas from './JungleCanvas';
 import { AnimalIcon } from './JungleIcons';
@@ -18,8 +18,7 @@ import {
 } from '../data/portfolioData';
 import './jungle.css';
 
-const TOTAL_M = orbitalMilestones.length;
-const TOTAL_P = projects.length;
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 const navItems = [
   { id: 'j-home', label: 'Home' },
   { id: 'j-journey', label: 'Journey' },
@@ -29,87 +28,35 @@ const navItems = [
   { id: 'j-contact', label: 'Contact' },
 ];
 
+function SpecimenLeafMark() {
+  return (
+    <svg className="j-specimen-leaf-bg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <path
+        d="M18 104 C22 64, 52 28, 102 16 C92 64, 62 96, 18 104 Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        fill="currentColor"
+        fillOpacity="0.22"
+      />
+      <path d="M18 104 L102 16" stroke="currentColor" strokeWidth="1.2" />
+      <path d="M40 82 L44 54 M58 64 L62 40 M76 46 L78 28" stroke="currentColor" strokeWidth="1" />
+      <path d="M40 82 L68 76 M58 64 L84 58 M76 46 L94 40" stroke="currentColor" strokeWidth="1" />
+    </svg>
+  );
+}
+
 export default function JunglePortfolio({ onNavigate }) {
   const [activeNav, setActiveNav] = useState('j-home');
   const activeNavRef = useRef('j-home');
   const gaugeRef = useRef(null);
-
-  // Journey compass state & refs
-  const trackRef = useRef(null);
-  const nodeRefs = useRef([]);
-  const progressFillRef = useRef(null);
-  const degreeRef = useRef(null);
-  const activeIdxRef = useRef(0);
-  const targetPRef = useRef(0);
-  const currentPRef = useRef(0);
-  const rafRef = useRef(null);
-  const [activeMilestone, setActiveMilestone] = useState(0);
-
-  // Projects carousel
-  const [activeProj, setActiveProj] = useState(0);
-  const [spread, setSpread] = useState(320);
-  const touchStartX = useRef(null);
-
-  // Email copy
   const [copied, setCopied] = useState(false);
 
-  // Combined smooth scroll: nav progress + dim-and-recede sections + damped compass revolution
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll('.j-recede'));
-    let navTicking = false;
-
-    const applyCompass = (progress) => {
-      const continuous = progress * (TOTAL_M - 1);
-      const slideDist = Math.min(820, window.innerWidth * 0.96);
-
-      for (let i = 0; i < TOTAL_M; i++) {
-        const el = nodeRefs.current[i];
-        if (!el) continue;
-        // offset = 0 => stopped dead-center for clean reading
-        // offset > 0 => waiting off to the right, running in
-        // offset < 0 => already read, running off to the left and dimming out
-        const rawOffset = i - continuous;
-        // Gentle dwell curve so cards visibly pause near center!
-        const easedOffset =
-          Math.abs(rawOffset) < 0.22
-            ? rawOffset * 0.18
-            : Math.sign(rawOffset) * (0.04 + (Math.abs(rawOffset) - 0.22) * 1.18);
-
-        const x = easedOffset * slideDist;
-        const abs = Math.abs(rawOffset);
-        const scale = Math.max(0.84, 1 - abs * 0.11);
-        const opacity = abs > 1.35 ? 0 : Math.max(0, 1 - abs * 0.85);
-        const bob = abs > 0.18 && abs < 1.2 ? Math.sin(rawOffset * 14) * 5 : 0;
-
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${bob.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-        el.style.zIndex = String(Math.round(40 - abs * 12));
-        el.style.opacity = opacity.toFixed(3);
-      }
-
-      if (progressFillRef.current) {
-        progressFillRef.current.style.transform = `scaleX(${Math.max(0.06, progress).toFixed(3)})`;
-      }
-      if (degreeRef.current) {
-        degreeRef.current.textContent = `${String(Math.round(progress * 100)).padStart(2, '0')}%`;
-      }
-    };
-
-    const tickCompass = () => {
-      rafRef.current = null;
-      const isCompact = window.innerWidth <= 980;
-      const diff = targetPRef.current - currentPRef.current;
-      if (Math.abs(diff) > 0.001) {
-        currentPRef.current += diff * (isCompact ? 0.22 : 0.28);
-        applyCompass(currentPRef.current, isCompact);
-        rafRef.current = requestAnimationFrame(tickCompass);
-      } else {
-        currentPRef.current = targetPRef.current;
-        applyCompass(currentPRef.current, isCompact);
-      }
-    };
+    let ticking = false;
 
     const updateNavAndDepth = () => {
-      navTicking = false;
+      ticking = false;
       const vh = document.documentElement.clientHeight || window.innerHeight;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
       const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
@@ -142,14 +89,14 @@ export default function JunglePortfolio({ onNavigate }) {
 
         if (rect.bottom < vh * 0.92 && rect.top < 0) {
           const exited = Math.min(1, Math.max(0, 1 - rect.bottom / (vh * 0.92)));
-          fade = 1 - exited * 0.72;
-          scale = 1 - exited * 0.032;
-          shiftY = -exited * 16;
-        } else if (rect.top > vh * 0.72) {
-          const ahead = Math.min(1, Math.max(0, (rect.top - vh * 0.72) / (vh * 0.45)));
-          fade = 1 - ahead * 0.45;
-          scale = 1 - ahead * 0.022;
-          shiftY = ahead * 16;
+          fade = 1 - exited * 0.55;
+          scale = 1 - exited * 0.025;
+          shiftY = -exited * 14;
+        } else if (rect.top > vh * 0.78) {
+          const ahead = Math.min(1, Math.max(0, (rect.top - vh * 0.78) / (vh * 0.45)));
+          fade = 1 - ahead * 0.4;
+          scale = 1 - ahead * 0.02;
+          shiftY = ahead * 14;
         }
         el.style.opacity = fade.toFixed(3);
         el.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
@@ -157,55 +104,20 @@ export default function JunglePortfolio({ onNavigate }) {
     };
 
     const onScroll = () => {
-      if (!navTicking) {
-        navTicking = true;
+      if (!ticking) {
+        ticking = true;
         requestAnimationFrame(updateNavAndDepth);
       }
-
-      const track = trackRef.current;
-      if (track) {
-        const vh = document.documentElement.clientHeight || window.innerHeight;
-        const scrollable = Math.max(1, track.offsetHeight - vh);
-        const progress = Math.min(1, Math.max(0, (window.scrollY - track.offsetTop) / scrollable));
-        targetPRef.current = progress;
-        const nextIdx = Math.min(TOTAL_M - 1, Math.max(0, Math.round(progress * (TOTAL_M - 1))));
-        if (nextIdx !== activeIdxRef.current) {
-          activeIdxRef.current = nextIdx;
-          setActiveMilestone(nextIdx);
-        }
-        applyCompass(progress, window.innerWidth <= 980);
-      }
     };
 
-    const onResize = () => {
-      setSpread(window.innerWidth < 768 ? Math.min(200, window.innerWidth * 0.48) : 320);
-      onScroll();
-    };
-
-    onResize();
-    applyCompass(0, window.innerWidth <= 980);
+    updateNavAndDepth();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', onScroll);
     };
   }, []);
-
-  const selectMilestone = (idx) => {
-    const wrapped = ((idx % TOTAL_M) + TOTAL_M) % TOTAL_M;
-    activeIdxRef.current = wrapped;
-    setActiveMilestone(wrapped);
-    const track = trackRef.current;
-    if (!track) return;
-    const vh = document.documentElement.clientHeight || window.innerHeight;
-    const scrollable = Math.max(1, track.offsetHeight - vh);
-    window.scrollTo({
-      top: track.offsetTop + (wrapped / Math.max(1, TOTAL_M - 1)) * scrollable,
-      behavior: 'smooth',
-    });
-  };
 
   const handleCopyEmail = async () => {
     try {
@@ -217,14 +129,11 @@ export default function JunglePortfolio({ onNavigate }) {
     }
   };
 
-  const active = orbitalMilestones[activeMilestone];
-
   return (
     <div className="jungle-root">
       <JungleCanvas />
 
       <div className="jungle-shell">
-        {/* Minimal Navigation */}
         <nav className="j-nav" aria-label="Jungle Theme Navigation">
           <a href="#j-home" className="j-brand">
             <span className="j-brand-mark">{profile.monogram}</span>
@@ -306,7 +215,7 @@ export default function JunglePortfolio({ onNavigate }) {
                     <div className="j-portrait-circle">
                       <img
                         src={junglePortrait}
-                        alt="Amit Agarwal sculpted from tree branches, roots, and leaves"
+                        alt="Amit Agarwal sculpted strictly from tree branches and twigs"
                         className="j-tree-portrait-img"
                       />
                     </div>
@@ -326,185 +235,111 @@ export default function JunglePortfolio({ onNavigate }) {
             </div>
           </section>
 
-          {/* Scroll-Pinned Horizontal Running Animal Card Trail */}
-          <section id="j-journey" ref={trackRef} className="j-orbit-track">
-            <div className="j-orbit-sticky">
-              <div className="j-container j-recede">
-                <div className="j-orbit-top">
-                  <div>
-                    <div className="j-kicker">Professional Journey</div>
-                    <h2>Experience &amp; Education</h2>
-                  </div>
-                  <div className="j-orbit-pill">
-                    0{activeMilestone + 1} / 0{TOTAL_M} · <span ref={degreeRef}>00%</span>
-                  </div>
-                </div>
+          {/* Experience & Education: Wild Trail Botanical Field Log */}
+          <section id="j-journey" className="j-trail-section">
+            <div className="j-container j-recede">
+              <div className="j-header">
+                <div className="j-kicker">Field Expedition Log</div>
+                <h2 className="j-title">Experience &amp; Education</h2>
+                <p className="j-subtitle">Chronological chapters along the vine trail.</p>
+              </div>
 
-                <div className="j-trail-stage" aria-label="Running animal milestone trail">
-                  <div className="j-trail-ground-line" aria-hidden="true" />
+              <div className="j-vine-timeline">
+                <div className="j-vine-spine" aria-hidden="true" />
 
-                  {orbitalMilestones.map((item, idx) => (
-                    <article
+                {orbitalMilestones.map((item, idx) => {
+                  const side = idx % 2 === 0 ? 'left' : 'right';
+                  return (
+                    <motion.div
                       key={item.id}
-                      ref={(n) => {
-                        nodeRefs.current[idx] = n;
-                      }}
-                      className={`j-runner-card ${idx === activeMilestone ? 'active' : ''}`}
+                      className={`j-log-row ${side}`}
+                      initial={{ opacity: 0, y: 26 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                     >
-                      <div className="j-runner-header">
-                        <div className="j-runner-animal-badge">
-                          <AnimalIcon id={item.id} size={34} />
+                      <article className="j-log-plate">
+                        <span className="j-roman-mark" aria-hidden="true">
+                          {ROMAN[idx]}
+                        </span>
+
+                        <div className="j-log-meta-bar">
+                          <span>{item.sector}</span>
+                          <span>·</span>
+                          <span>{item.period}</span>
+                          <span>·</span>
+                          <span>{item.location}</span>
                         </div>
-                        <div>
-                          <div className="j-detail-sector">
-                            {item.sector} · {item.badge}
-                          </div>
-                          <h3 className="j-detail-title">{item.title}</h3>
-                          <div className="j-detail-org" style={{ marginBottom: 0 }}>
-                            {item.organization}
-                          </div>
+
+                        <h3 className="j-log-title">{item.title}</h3>
+                        <div className="j-log-org">{item.organization}</div>
+
+                        <div className="j-log-tags">
+                          {item.metrics.map((m) => (
+                            <span key={m} className="j-log-tag">
+                              {m}
+                            </span>
+                          ))}
                         </div>
+
+                        <ul className="j-bullets">
+                          {item.highlights.map((h) => (
+                            <li key={h}>{h}</li>
+                          ))}
+                        </ul>
+                      </article>
+
+                      <div className="j-log-node" title={item.planetName}>
+                        <AnimalIcon id={item.id} size={30} />
                       </div>
-
-                      <div className="j-meta-row">
-                        <span className="j-chip">{item.period}</span>
-                        <span className="j-chip">{item.location}</span>
-                        {item.metrics.map((m) => (
-                          <span key={m} className="j-chip">
-                            {m}
-                          </span>
-                        ))}
-                      </div>
-
-                      <ul className="j-bullets">
-                        {item.highlights.map((h) => (
-                          <li key={h}>{h}</li>
-                        ))}
-                      </ul>
-                    </article>
-                  ))}
-                </div>
-
-                <div className="j-trail-controls">
-                  <button
-                    type="button"
-                    className="j-arrow"
-                    onClick={() => selectMilestone(activeMilestone - 1)}
-                    aria-label="Previous milestone"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-                  <span className="j-chip" style={{ border: 'none', padding: 0 }}>
-                    0{activeMilestone + 1} / 0{TOTAL_M}
-                  </span>
-                  <button
-                    type="button"
-                    className="j-arrow"
-                    onClick={() => selectMilestone(activeMilestone + 1)}
-                    aria-label="Next milestone"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
-                </div>
-
-                <div className="j-progress-line">
-                  <div ref={progressFillRef} className="j-progress-fill" />
-                </div>
+                    </motion.div>
+                  );
+                })}
               </div>
             </div>
           </section>
 
-          {/* Touch-Swipe Projects */}
+          {/* Featured Projects: Botanical Specimen Herbarium Atlas */}
           <section id="j-projects" className="j-projects">
             <div className="j-container j-recede">
               <div className="j-header">
-                <div className="j-kicker">Selected Work</div>
+                <div className="j-kicker">Botanical Herbarium</div>
                 <h2 className="j-title">Featured Projects</h2>
-                <p className="j-subtitle">Swipe or select a card to focus.</p>
+                <p className="j-subtitle">Archived engineering plates &amp; field builds.</p>
               </div>
 
-              <div
-                className="j-carousel-shell"
-                onTouchStart={(e) => {
-                  touchStartX.current = e.touches[0].clientX;
-                }}
-                onTouchEnd={(e) => {
-                  if (touchStartX.current === null) return;
-                  const dx = e.changedTouches[0].clientX - touchStartX.current;
-                  touchStartX.current = null;
-                  if (Math.abs(dx) > 42) {
-                    setActiveProj((p) => (p + (dx < 0 ? 1 : -1) + TOTAL_P) % TOTAL_P);
-                  }
-                }}
-              >
-                {projects.map((p, idx) => {
-                  let offset = idx - activeProj;
-                  if (offset > TOTAL_P / 2) offset -= TOTAL_P;
-                  if (offset < -TOTAL_P / 2) offset += TOTAL_P;
-                  const angle = offset * ((Math.PI * 2) / TOTAL_P);
-                  const x = Math.sin(angle) * spread;
-                  const zDepth = (Math.cos(angle) + 1) / 2;
-                  const y = (1 - zDepth) * 34;
-                  const scale = 0.72 + zDepth * 0.3;
-                  const opacity = idx === activeProj ? 1 : 0.22 + zDepth * 0.3;
+              <div className="j-herbarium-grid">
+                {projects.map((p, idx) => (
+                  <motion.article
+                    key={p.id}
+                    className="j-specimen-card"
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, delay: idx * 0.06 }}
+                  >
+                    <SpecimenLeafMark />
 
-                  return (
-                    <article
-                      key={p.id}
-                      className={`j-project-card ${idx === activeProj ? 'active' : ''}`}
-                      style={{
-                        zIndex: Math.round(zDepth * 30),
-                        opacity,
-                        transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`,
-                      }}
-                      onClick={() => setActiveProj(idx)}
-                    >
-                      <div className="j-proj-code">
-                        PROJECT {p.code} · {p.year} · {p.category}
-                      </div>
-                      <h3 className="j-proj-title">{p.title}</h3>
-                      <div className="j-proj-ctx">{p.context}</div>
+                    <div className="j-specimen-top">
+                      <span>SPECIMEN NO. {p.code}</span>
+                      <span>
+                        {p.year} · {p.category}
+                      </span>
+                    </div>
 
-                      <div className="j-meta-row">
-                        {p.stack.map((t) => (
-                          <span key={t} className="j-chip">
-                            {t}
-                          </span>
-                        ))}
-                      </div>
+                    <h3 className="j-specimen-title">{p.title}</h3>
+                    <div className="j-specimen-ctx">{p.context}</div>
+                    <div className="j-specimen-stack">{p.stack.join(' · ')}</div>
 
-                      <ul className="j-bullets">
-                        {p.highlights.map((h) => (
-                          <li key={h} style={{ fontSize: '0.82rem' }}>
-                            {h}
-                          </li>
-                        ))}
-                      </ul>
-                    </article>
-                  );
-                })}
-              </div>
-
-              <div className="j-proj-nav">
-                <button
-                  type="button"
-                  className="j-arrow"
-                  onClick={() => setActiveProj((p) => (p - 1 + TOTAL_P) % TOTAL_P)}
-                  aria-label="Previous project"
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <span className="j-chip" style={{ border: 'none', padding: 0 }}>
-                  {projects[activeProj].code} / 0{TOTAL_P}
-                </span>
-                <button
-                  type="button"
-                  className="j-arrow"
-                  onClick={() => setActiveProj((p) => (p + 1) % TOTAL_P)}
-                  aria-label="Next project"
-                >
-                  <ChevronRight size={16} />
-                </button>
+                    <ul className="j-bullets">
+                      {p.highlights.map((h) => (
+                        <li key={h} style={{ fontSize: '0.86rem' }}>
+                          {h}
+                        </li>
+                      ))}
+                    </ul>
+                  </motion.article>
+                ))}
               </div>
             </div>
           </section>
