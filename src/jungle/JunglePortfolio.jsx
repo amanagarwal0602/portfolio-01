@@ -59,8 +59,8 @@ export default function JunglePortfolio({ onNavigate }) {
 
     const applyCompass = (progress, isCompact) => {
       const continuous = progress * (TOTAL_M - 1);
-      const rx = isCompact ? Math.min(130, window.innerWidth * 0.34) : 200;
-      const ry = isCompact ? 54 : 112;
+      const rx = isCompact ? Math.min(126, window.innerWidth * 0.33) : 200;
+      const ry = isCompact ? 46 : 112;
       const step = (Math.PI * 2) / TOTAL_M;
 
       for (let i = 0; i < TOTAL_M; i++) {
@@ -89,16 +89,16 @@ export default function JunglePortfolio({ onNavigate }) {
     };
 
     const tickCompass = () => {
+      rafRef.current = null;
       const isCompact = window.innerWidth <= 980;
       const diff = targetPRef.current - currentPRef.current;
-      if (Math.abs(diff) > 0.0005) {
-        currentPRef.current += diff * (isCompact ? 0.16 : 0.22);
+      if (Math.abs(diff) > 0.001) {
+        currentPRef.current += diff * (isCompact ? 0.22 : 0.28);
         applyCompass(currentPRef.current, isCompact);
         rafRef.current = requestAnimationFrame(tickCompass);
       } else {
         currentPRef.current = targetPRef.current;
         applyCompass(currentPRef.current, isCompact);
-        rafRef.current = null;
       }
     };
 

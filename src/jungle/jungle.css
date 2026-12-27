@@ -869,7 +869,8 @@
     gap: 0.85rem;
   }
   .j-compass-viewport {
-    height: 190px;
+    height: 220px;
+    margin-bottom: 0.5rem;
   }
   .j-compass-core {
     width: 60px;
