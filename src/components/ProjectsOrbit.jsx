@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { projects } from '../data/portfolioData';
 
@@ -7,10 +7,11 @@ const TOTAL = projects.length;
 export default function ProjectsOrbit() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [spread, setSpread] = useState(320);
+  const touchStartXRef = useRef(null);
 
   useEffect(() => {
     const updateSpread = () => {
-      setSpread(window.innerWidth < 768 ? 175 : 320);
+      setSpread(window.innerWidth < 768 ? Math.min(200, window.innerWidth * 0.48) : 320);
     };
     updateSpread();
     window.addEventListener('resize', updateSpread, { passive: true });
@@ -19,6 +20,19 @@ export default function ProjectsOrbit() {
 
   const handleSelect = (idx) => {
     setActiveIndex(((idx % TOTAL) + TOTAL) % TOTAL);
+  };
+
+  const handleTouchStart = (e) => {
+    touchStartXRef.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartXRef.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(dx) > 42) {
+      handleSelect(dx < 0 ? activeIndex + 1 : activeIndex - 1);
+    }
   };
 
   return (
@@ -33,7 +47,11 @@ export default function ProjectsOrbit() {
           <p className="section-subtitle">Select a card to rotate into focus.</p>
         </div>
 
-        <div className="projects-carousel-shell">
+        <div
+          className="projects-carousel-shell"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
           <div className="projects-orbit-ring" aria-hidden="true" />
 
           {projects.map((project, idx) => {

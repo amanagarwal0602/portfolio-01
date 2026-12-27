@@ -11,74 +11,97 @@ export default function OrbitalShowcase() {
   const progressFillRef = useRef(null);
   const degreeRef = useRef(null);
   const activeIdxRef = useRef(0);
+  const targetProgressRef = useRef(0);
+  const currentProgressRef = useRef(0);
+  const rafRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const applyOrbitPositions = (continuousIndex, isCompact) => {
-    const radiusX = isCompact ? Math.min(130, window.innerWidth * 0.34) : 210;
-    const radiusY = isCompact ? 54 : 118;
-    const stepAngle = (Math.PI * 2) / TOTAL;
-
-    for (let idx = 0; idx < TOTAL; idx++) {
-      const el = planetRefs.current[idx];
-      if (!el) continue;
-      const theta = Math.PI / 2 + (idx - continuousIndex) * stepAngle;
-      const x = Math.cos(theta) * radiusX;
-      const y = Math.sin(theta) * radiusY - Math.cos(theta) * (isCompact ? 6 : 12);
-      const depth = (Math.sin(theta) + 1) / 2;
-      const isActive = idx === activeIdxRef.current;
-      const baseScale = isCompact ? 0.5 + depth * 0.42 : 0.52 + depth * 0.56;
-      const scale = baseScale + (isActive ? 0.08 : 0);
-      const opacity = isActive ? 1 : 0.16 + depth * 0.4;
-
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-      el.style.zIndex = String(Math.round(10 + depth * 30 + (isActive ? 12 : 0)));
-      el.style.opacity = opacity.toFixed(2);
-      el.style.filter = isActive ? 'none' : 'brightness(0.68) saturate(0.7)';
-    }
-
-    const ratio = continuousIndex / Math.max(1, TOTAL - 1);
-    if (progressFillRef.current) {
-      progressFillRef.current.style.transform = `scaleX(${Math.max(0.06, ratio).toFixed(3)})`;
-    }
-    if (degreeRef.current) {
-      degreeRef.current.textContent = `${String(Math.round(ratio * 360)).padStart(3, '0')}°`;
-    }
-  };
-
   useEffect(() => {
-    let ticking = false;
+    const applyPositions = (progress, isCompact) => {
+      const continuousIndex = progress * (TOTAL - 1);
+      const radiusX = isCompact ? Math.min(134, window.innerWidth * 0.35) : 210;
+      const radiusY = isCompact ? 56 : 118;
+      const stepAngle = (Math.PI * 2) / TOTAL;
 
-    const updateFromScroll = () => {
-      ticking = false;
+      for (let idx = 0; idx < TOTAL; idx++) {
+        const el = planetRefs.current[idx];
+        if (!el) continue;
+        const theta = Math.PI / 2 + (idx - continuousIndex) * stepAngle;
+        const x = Math.cos(theta) * radiusX;
+        const y = Math.sin(theta) * radiusY - Math.cos(theta) * (isCompact ? 6 : 12);
+        const depth = (Math.sin(theta) + 1) / 2;
+        const isActive = idx === activeIdxRef.current;
+        const baseScale = isCompact ? 0.5 + depth * 0.44 : 0.52 + depth * 0.56;
+        const scale = baseScale + (isActive ? 0.08 : 0);
+        const opacity = isActive ? 1 : 0.16 + depth * 0.4;
+
+        el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
+        el.style.zIndex = String(Math.round(10 + depth * 30 + (isActive ? 12 : 0)));
+        el.style.opacity = opacity.toFixed(2);
+      }
+
+      if (progressFillRef.current) {
+        progressFillRef.current.style.transform = `scaleX(${Math.max(0.06, progress).toFixed(3)})`;
+      }
+      if (degreeRef.current) {
+        degreeRef.current.textContent = `${String(Math.round(progress * 360)).padStart(3, '0')}°`;
+      }
+    };
+
+    const tick = () => {
       const isCompact = window.innerWidth <= 980;
+      const diff = targetProgressRef.current - currentProgressRef.current;
+      // Smooth exponential damping for silky mobile & desktop flick scrolling
+      if (Math.abs(diff) > 0.0005) {
+        currentProgressRef.current += diff * (isCompact ? 0.16 : 0.22);
+        applyPositions(currentProgressRef.current, isCompact);
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        currentProgressRef.current = targetProgressRef.current;
+        applyPositions(currentProgressRef.current, isCompact);
+        rafRef.current = null;
+      }
+    };
+
+    const startLoop = () => {
+      if (rafRef.current === null) {
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    };
+
+    const onScroll = () => {
       const track = trackRef.current;
       if (!track) return;
-
+      const vh = document.documentElement.clientHeight || window.innerHeight;
       const trackTop = track.offsetTop;
-      const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+      const scrollable = Math.max(1, track.offsetHeight - vh);
       const progress = Math.min(1, Math.max(0, (window.scrollY - trackTop) / scrollable));
-      const continuousIndex = progress * (TOTAL - 1);
-      const nextIdx = Math.min(TOTAL - 1, Math.max(0, Math.round(continuousIndex)));
 
+      targetProgressRef.current = progress;
+      const nextIdx = Math.min(TOTAL - 1, Math.max(0, Math.round(progress * (TOTAL - 1))));
       if (nextIdx !== activeIdxRef.current) {
         activeIdxRef.current = nextIdx;
         setActiveIndex(nextIdx);
       }
 
-      applyOrbitPositions(continuousIndex, isCompact);
+      startLoop();
     };
 
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(updateFromScroll);
-      }
-    };
+    // Initial snap without lag
+    const track = trackRef.current;
+    if (track) {
+      const vh = document.documentElement.clientHeight || window.innerHeight;
+      const scrollable = Math.max(1, track.offsetHeight - vh);
+      const initial = Math.min(1, Math.max(0, (window.scrollY - track.offsetTop) / scrollable));
+      targetProgressRef.current = initial;
+      currentProgressRef.current = initial;
+      applyPositions(initial, window.innerWidth <= 980);
+    }
 
-    updateFromScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
@@ -89,14 +112,11 @@ export default function OrbitalShowcase() {
     activeIdxRef.current = wrapped;
     setActiveIndex(wrapped);
 
-    if (!trackRef.current) {
-      applyOrbitPositions(wrapped, window.innerWidth <= 980);
-      return;
-    }
-
-    const trackTop = trackRef.current.offsetTop;
-    const scrollable = Math.max(1, trackRef.current.offsetHeight - window.innerHeight);
-    const targetY = trackTop + (wrapped / Math.max(1, TOTAL - 1)) * scrollable;
+    const track = trackRef.current;
+    if (!track) return;
+    const vh = document.documentElement.clientHeight || window.innerHeight;
+    const scrollable = Math.max(1, track.offsetHeight - vh);
+    const targetY = track.offsetTop + (wrapped / Math.max(1, TOTAL - 1)) * scrollable;
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   };
 
@@ -147,7 +167,7 @@ export default function OrbitalShowcase() {
                       planetRefs.current[idx] = node;
                     }}
                     type="button"
-                    className="planet-node"
+                    className={`planet-node ${isActive ? 'active' : ''}`}
                     onClick={() => selectMilestone(idx)}
                     style={{
                       '--planet-size': '70px',
@@ -164,10 +184,8 @@ export default function OrbitalShowcase() {
                           borderColor: isActive ? '#d4af7f' : 'rgba(255,255,255,0.14)',
                         }}
                       >
-                        <div className="planet-bands" />
                         <div className="planet-shadow" />
                       </div>
-                      {item.theme.hasMoon && <div className="planet-mini-moon" />}
                     </div>
 
                     <span
@@ -188,10 +206,10 @@ export default function OrbitalShowcase() {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={active.id}
-                  initial={{ opacity: 0, y: 16, scale: 0.97 }}
+                  initial={{ opacity: 0, y: 12, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -14, scale: 0.95 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  exit={{ opacity: 0, y: -10, scale: 0.97 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                   style={{ '--bullet-color': active.theme.accent }}
                 >
                   <div className="detail-sector" style={{ color: active.theme.accent }}>
@@ -210,15 +228,7 @@ export default function OrbitalShowcase() {
                       {active.location}
                     </span>
                     {active.metrics.map((metric) => (
-                      <span
-                        key={metric}
-                        className="meta-chip"
-                        style={{
-                          color: active.theme.accent,
-                          borderColor: `${active.theme.accent}45`,
-                          background: `${active.theme.accent}12`,
-                        }}
-                      >
+                      <span key={metric} className="meta-chip">
                         {metric}
                       </span>
                     ))}

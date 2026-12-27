@@ -18,7 +18,7 @@ function useSectionRecede() {
 
     const updateDepth = () => {
       ticking = false;
-      const vh = window.innerHeight;
+      const vh = document.documentElement.clientHeight || window.innerHeight;
 
       for (let i = 0; i < sections.length; i++) {
         const el = sections[i];
