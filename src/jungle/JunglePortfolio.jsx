@@ -58,34 +58,39 @@ export default function JunglePortfolio({ onNavigate }) {
     const sections = Array.from(document.querySelectorAll('.j-recede'));
     let navTicking = false;
 
-    const applyCompass = (progress, isCompact) => {
+    const applyCompass = (progress) => {
       const continuous = progress * (TOTAL_M - 1);
-      const rx = isCompact ? Math.min(126, window.innerWidth * 0.33) : 200;
-      const ry = isCompact ? 46 : 112;
-      const step = (Math.PI * 2) / TOTAL_M;
+      const slideDist = Math.min(820, window.innerWidth * 0.96);
 
       for (let i = 0; i < TOTAL_M; i++) {
         const el = nodeRefs.current[i];
         if (!el) continue;
-        const theta = Math.PI / 2 + (i - continuous) * step;
-        const x = Math.cos(theta) * rx;
-        const y = Math.sin(theta) * ry - Math.cos(theta) * (isCompact ? 6 : 12);
-        const depth = (Math.sin(theta) + 1) / 2;
-        const isActive = i === activeIdxRef.current;
-        const baseScale = isCompact ? 0.56 + depth * 0.38 : 0.6 + depth * 0.44;
-        const scale = baseScale + (isActive ? 0.08 : 0);
-        const opacity = isActive ? 1 : 0.2 + depth * 0.38;
+        // offset = 0 => stopped dead-center for clean reading
+        // offset > 0 => waiting off to the right, running in
+        // offset < 0 => already read, running off to the left and dimming out
+        const rawOffset = i - continuous;
+        // Gentle dwell curve so cards visibly pause near center!
+        const easedOffset =
+          Math.abs(rawOffset) < 0.22
+            ? rawOffset * 0.18
+            : Math.sign(rawOffset) * (0.04 + (Math.abs(rawOffset) - 0.22) * 1.18);
 
-        el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
-        el.style.zIndex = String(Math.round(10 + depth * 30 + (isActive ? 12 : 0)));
-        el.style.opacity = opacity.toFixed(2);
+        const x = easedOffset * slideDist;
+        const abs = Math.abs(rawOffset);
+        const scale = Math.max(0.84, 1 - abs * 0.11);
+        const opacity = abs > 1.35 ? 0 : Math.max(0, 1 - abs * 0.85);
+        const bob = abs > 0.18 && abs < 1.2 ? Math.sin(rawOffset * 14) * 5 : 0;
+
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${bob.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        el.style.zIndex = String(Math.round(40 - abs * 12));
+        el.style.opacity = opacity.toFixed(3);
       }
 
       if (progressFillRef.current) {
         progressFillRef.current.style.transform = `scaleX(${Math.max(0.06, progress).toFixed(3)})`;
       }
       if (degreeRef.current) {
-        degreeRef.current.textContent = `${String(Math.round(progress * 360)).padStart(3, '0')}°`;
+        degreeRef.current.textContent = `${String(Math.round(progress * 100)).padStart(2, '0')}%`;
       }
     };
 
@@ -321,7 +326,7 @@ export default function JunglePortfolio({ onNavigate }) {
             </div>
           </section>
 
-          {/* Scroll-Pinned Expedition Compass */}
+          {/* Scroll-Pinned Horizontal Running Animal Card Trail */}
           <section id="j-journey" ref={trackRef} className="j-orbit-track">
             <div className="j-orbit-sticky">
               <div className="j-container j-recede">
@@ -331,95 +336,75 @@ export default function JunglePortfolio({ onNavigate }) {
                     <h2>Experience &amp; Education</h2>
                   </div>
                   <div className="j-orbit-pill">
-                    0{activeMilestone + 1} / 0{TOTAL_M} · <span ref={degreeRef}>000°</span>
+                    0{activeMilestone + 1} / 0{TOTAL_M} · <span ref={degreeRef}>00%</span>
                   </div>
                 </div>
 
-                <div className="j-orbit-stage">
-                  <div className="j-compass-viewport">
-                    <div className="j-compass-ring j-compass-ring-outer" />
-                    <div className="j-compass-ring" />
-                    <div className="j-compass-core">
-                      WILD
-                      <br />
-                      TRAIL
-                    </div>
+                <div className="j-trail-stage" aria-label="Running animal milestone trail">
+                  <div className="j-trail-ground-line" aria-hidden="true" />
 
-                    {orbitalMilestones.map((item, idx) => (
-                      <button
-                        key={item.id}
-                        ref={(n) => {
-                          nodeRefs.current[idx] = n;
-                        }}
-                        type="button"
-                        className={`j-node ${idx === activeMilestone ? 'active' : ''}`}
-                        onClick={() => selectMilestone(idx)}
-                      >
-                        <div className="j-node-disc">
-                          <AnimalIcon id={item.id} size={32} />
+                  {orbitalMilestones.map((item, idx) => (
+                    <article
+                      key={item.id}
+                      ref={(n) => {
+                        nodeRefs.current[idx] = n;
+                      }}
+                      className={`j-runner-card ${idx === activeMilestone ? 'active' : ''}`}
+                    >
+                      <div className="j-runner-header">
+                        <div className="j-runner-animal-badge">
+                          <AnimalIcon id={item.id} size={34} />
                         </div>
-                        <span className="j-node-label">{item.planetName}</span>
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="j-detail-card">
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={active.id}
-                        initial={{ opacity: 0, y: 12, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -10, scale: 0.97 }}
-                        transition={{ duration: 0.24 }}
-                      >
-                        <div className="j-detail-sector">
-                          {active.sector} · {active.badge}
+                        <div>
+                          <div className="j-detail-sector">
+                            {item.sector} · {item.badge}
+                          </div>
+                          <h3 className="j-detail-title">{item.title}</h3>
+                          <div className="j-detail-org" style={{ marginBottom: 0 }}>
+                            {item.organization}
+                          </div>
                         </div>
-                        <h3 className="j-detail-title">{active.title}</h3>
-                        <div className="j-detail-org">{active.organization}</div>
-
-                        <div className="j-meta-row">
-                          <span className="j-chip">{active.period}</span>
-                          <span className="j-chip">{active.location}</span>
-                          {active.metrics.map((m) => (
-                            <span key={m} className="j-chip">
-                              {m}
-                            </span>
-                          ))}
-                        </div>
-
-                        <ul className="j-bullets">
-                          {active.highlights.map((h) => (
-                            <li key={h}>{h}</li>
-                          ))}
-                        </ul>
-                      </motion.div>
-                    </AnimatePresence>
-
-                    <div className="j-controls">
-                      <span className="j-chip" style={{ border: 'none', padding: 0 }}>
-                        0{activeMilestone + 1} / 0{TOTAL_M}
-                      </span>
-                      <div style={{ display: 'flex', gap: '0.45rem' }}>
-                        <button
-                          type="button"
-                          className="j-arrow"
-                          onClick={() => selectMilestone(activeMilestone - 1)}
-                          aria-label="Previous milestone"
-                        >
-                          <ChevronLeft size={16} />
-                        </button>
-                        <button
-                          type="button"
-                          className="j-arrow"
-                          onClick={() => selectMilestone(activeMilestone + 1)}
-                          aria-label="Next milestone"
-                        >
-                          <ChevronRight size={16} />
-                        </button>
                       </div>
-                    </div>
-                  </div>
+
+                      <div className="j-meta-row">
+                        <span className="j-chip">{item.period}</span>
+                        <span className="j-chip">{item.location}</span>
+                        {item.metrics.map((m) => (
+                          <span key={m} className="j-chip">
+                            {m}
+                          </span>
+                        ))}
+                      </div>
+
+                      <ul className="j-bullets">
+                        {item.highlights.map((h) => (
+                          <li key={h}>{h}</li>
+                        ))}
+                      </ul>
+                    </article>
+                  ))}
+                </div>
+
+                <div className="j-trail-controls">
+                  <button
+                    type="button"
+                    className="j-arrow"
+                    onClick={() => selectMilestone(activeMilestone - 1)}
+                    aria-label="Previous milestone"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <span className="j-chip" style={{ border: 'none', padding: 0 }}>
+                    0{activeMilestone + 1} / 0{TOTAL_M}
+                  </span>
+                  <button
+                    type="button"
+                    className="j-arrow"
+                    onClick={() => selectMilestone(activeMilestone + 1)}
+                    aria-label="Next milestone"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
                 </div>
 
                 <div className="j-progress-line">

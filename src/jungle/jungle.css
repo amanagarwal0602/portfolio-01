@@ -397,10 +397,10 @@
   margin-top: 0.1rem;
 }
 
-/* Scroll-Pinned Compass Journey */
+/* Scroll-Pinned Horizontal Running Animal Card Trail */
 .j-orbit-track {
   position: relative;
-  height: 340vh;
+  height: 360vh;
 }
 
 .j-orbit-sticky {
@@ -419,7 +419,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.8rem;
+  margin-bottom: 1.4rem;
 }
 
 .j-orbit-top h2 {
@@ -440,122 +440,76 @@
   flex-shrink: 0;
 }
 
-.j-orbit-stage {
-  display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
-  gap: clamp(1.5rem, 3.5vw, 3.2rem);
-  align-items: center;
-}
-
-.j-compass-viewport {
+.j-trail-stage {
   position: relative;
   width: 100%;
-  height: 410px;
+  min-height: 380px;
   display: grid;
   place-items: center;
+  overflow: hidden;
 }
 
-.j-compass-ring {
+.j-trail-ground-line {
   position: absolute;
-  width: 86%;
-  height: 54%;
-  border-radius: 50%;
-  border: 1px solid rgba(200, 169, 107, 0.22);
-  transform: rotate(-7deg);
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(200, 169, 107, 0.25) 20%, rgba(200, 169, 107, 0.35) 50%, rgba(200, 169, 107, 0.25) 80%, transparent 100%);
+  pointer-events: none;
 }
 
-.j-compass-ring-outer {
-  width: 98%;
-  height: 66%;
-  border-style: dashed;
-  border-color: rgba(168, 198, 162, 0.14);
-  transform: rotate(-7deg);
-}
-
-.j-compass-core {
-  width: 82px;
-  height: 82px;
-  border-radius: 50%;
-  border: 1px solid rgba(200, 169, 107, 0.38);
-  background: radial-gradient(circle at 35% 30%, rgba(77, 114, 84, 0.55) 0%, #09120c 80%);
-  display: grid;
-  place-items: center;
-  text-align: center;
-  z-index: 4;
-  font-family: var(--j-mono);
-  font-size: 0.54rem;
-  letter-spacing: 0.16em;
-  color: var(--j-gold);
-  line-height: 1.35;
-}
-
-.j-node {
+.j-runner-card {
   position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background: none;
-  border: none;
-  color: inherit;
-  cursor: pointer;
+  width: min(640px, 90vw);
+  padding: 1.9rem 2.1rem;
+  border-radius: 18px;
+  background: #0a130d;
+  border: 1px solid var(--j-border);
   will-change: transform, opacity;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  pointer-events: none;
 }
 
-.j-node-disc {
-  width: 66px;
-  height: 66px;
+.j-runner-card.active {
+  border-color: var(--j-border-strong);
+  pointer-events: auto;
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.55);
+}
+
+.j-runner-header {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  margin-bottom: 0.95rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--j-border);
+}
+
+.j-runner-animal-badge {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
   border-radius: 50%;
-  border: 1px solid rgba(188, 209, 180, 0.24);
-  background: radial-gradient(circle at 32% 28%, #223b28 0%, #09120c 78%);
+  border: 1px solid rgba(200, 169, 107, 0.38);
+  background: radial-gradient(circle at 35% 30%, rgba(64, 98, 68, 0.48), #09120c 82%);
   display: grid;
   place-items: center;
-  color: var(--j-muted);
-}
-
-.j-node.active .j-node-disc {
-  border-color: var(--j-gold);
-  background: radial-gradient(circle at 32% 28%, #3c5d41 0%, #0d1a11 82%);
   color: var(--j-gold);
-  animation: animalStride 1.8s ease-in-out infinite;
 }
 
-@keyframes animalStride {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
+.j-runner-card.active .j-runner-animal-badge {
+  animation: animalStride 1.7s ease-in-out infinite;
 }
 
-.j-node-label {
-  margin-top: 0.45rem;
-  font-family: var(--j-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 0.16rem 0.5rem;
-  border-radius: 999px;
-  background: #070d09;
-  border: 1px solid var(--j-border);
-  white-space: nowrap;
-  color: var(--j-muted);
-}
-
-.j-node.active .j-node-label {
-  border-color: var(--j-gold);
-  color: var(--j-text);
-}
-
-.j-detail-card {
-  padding: 1.9rem 2rem;
-  border-radius: 14px;
-  background: var(--j-surface);
-  border: 1px solid var(--j-border);
-  max-height: 66vh;
-  overflow-y: auto;
+.j-trail-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
 }
 
 .j-detail-sector {
@@ -858,6 +812,15 @@
   color: var(--j-dim);
 }
 
+@keyframes animalStride {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
 @media (max-width: 980px) {
   .j-nav-links {
     display: none;
@@ -877,40 +840,24 @@
     grid-template-columns: repeat(2, 1fr);
   }
   .j-orbit-track {
-    height: 330vh;
+    height: 360vh;
   }
   .j-orbit-sticky {
     height: 100svh;
-    padding: 4.5rem 0 1.25rem;
+    padding: 4.6rem 0 1.25rem;
   }
   .j-orbit-top {
-    margin-bottom: 0.65rem;
+    margin-bottom: 0.85rem;
   }
-  .j-orbit-stage {
-    grid-template-columns: 1fr;
-    gap: 0.85rem;
+  .j-trail-stage {
+    min-height: 360px;
   }
-  .j-compass-viewport {
-    height: 220px;
-    margin-bottom: 0.5rem;
+  .j-runner-card {
+    padding: 1.25rem 1.3rem;
   }
-  .j-compass-core {
-    width: 60px;
-    height: 60px;
-    font-size: 0.46rem;
-  }
-  .j-node-disc {
-    width: 44px;
-    height: 44px;
-    font-size: 0.9rem;
-  }
-  .j-node-label {
-    font-size: 0.52rem;
-    padding: 0.12rem 0.4rem;
-  }
-  .j-detail-card {
-    padding: 1rem 1.15rem;
-    max-height: 50svh;
+  .j-runner-animal-badge {
+    width: 52px;
+    height: 52px;
   }
   .j-skills-grid,
   .j-metrics-top,
