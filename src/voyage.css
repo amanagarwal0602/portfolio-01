@@ -2204,11 +2204,12 @@ html {
 .cw-voyage-gap {
   position: relative;
   width: 100%;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   display: flex;
   justify-content: center;
   pointer-events: none;
-  background: linear-gradient(180deg, transparent 0%, rgba(1, 2, 6, 0.78) 28%, rgba(1, 2, 6, 0.78) 72%, transparent 100%);
+  background: transparent;
 }
 
 /* Curved glowing planet horizon arcs matching user's reference screenshot */
@@ -2225,12 +2226,12 @@ html {
 
 .cw-surface-arc.top {
   top: -175px;
-  background: radial-gradient(ellipse at 50% 100%, rgba(255, 255, 255, 0.06) 0%, transparent 72%);
+  background: transparent;
 }
 
 .cw-surface-arc.bottom {
   bottom: -175px;
-  background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.08) 0%, transparent 72%);
+  background: transparent;
 }
 
 /* Delicate vertical light beam guiding rocket straight between planet pads */
@@ -2376,7 +2377,7 @@ html {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 2;
+  z-index: 5;
 }
 
 .cw-curve-rocket {
@@ -2412,7 +2413,7 @@ html {
   bottom: 14%;
   left: 50%;
   width: clamp(340px, 46vw, 620px);
-  z-index: 3;
+  z-index: 2;
   pointer-events: none;
   will-change: transform, opacity;
   transform: translate3d(-50%, 42%, 0) scale(0.03);

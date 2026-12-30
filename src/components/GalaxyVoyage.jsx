@@ -379,8 +379,10 @@ export default function GalaxyVoyage({ onNavigate }) {
         const angle = 90 + (rawAngle - 90) * departBlend;
 
         const rScale = 0.88 + Math.sin(prog * Math.PI) * 0.28;
+        const rOpacity = prog > 0.9 ? Math.max(0, 1 - (prog - 0.9) / 0.1) : 1;
         rEl.style.left = `${(pos.x / VB_W) * 100}%`;
         rEl.style.top = `${(pos.y / VB_H) * 100}%`;
+        rEl.style.opacity = rOpacity.toFixed(3);
         rEl.style.transform = `translate3d(-50%, -50%, 0) rotate(${angle.toFixed(1)}deg) scale(${rScale.toFixed(3)})`;
 
         // Draw glowing flight trail right behind the rocket
