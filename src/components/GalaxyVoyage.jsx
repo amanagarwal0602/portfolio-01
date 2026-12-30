@@ -16,6 +16,7 @@ import { GithubIcon, LinkedinIcon } from './BrandIcons';
 import GalaxyVoyageCanvas from './GalaxyVoyageCanvas';
 import { CraterMoon, GiantPlanet } from './PlanetArt';
 import PlanetTransitOverlay from './PlanetTransitOverlay';
+import { ENCOUNTERS } from './SpaceEncounters';
 import starPortrait from '../assets/amit-star-portrait.jpg';
 import {
   certificates,
@@ -179,6 +180,7 @@ export default function GalaxyVoyage({ onNavigate }) {
   const pendingTargetRef = useRef(null);
   const touchStartYRef = useRef(null);
   const edgeAccumulatorRef = useRef(0);
+  const encounterCountRef = useRef(0);
 
   const activeWorld = WORLDS[activeIdx];
   const prevWorld = activeIdx > 0 ? WORLDS[activeIdx - 1] : null;
@@ -225,44 +227,46 @@ export default function GalaxyVoyage({ onNavigate }) {
       const direction = targetIdx > fromIdx ? 1 : -1;
       const from = WORLDS[fromIdx];
       const to = WORLDS[targetIdx];
+      const encounter = ENCOUNTERS[encounterCountRef.current % ENCOUNTERS.length];
+      encounterCountRef.current += 1;
 
       document.body.style.overflow = 'hidden';
-      setTransit({ from, to, phase: 'ignition', direction });
+      setTransit({ from, to, phase: 'ignition', direction, encounter });
       setShaking(true);
 
-      // Phase 2: Big rocket blasts across deep space as destination grows from tiny star -> planet
+      // Phase 2: Big rocket leaves origin planet, crosses unique galaxy/alien encounter, target grows from tiny star
       timersRef.current.push(
         window.setTimeout(() => {
           setShaking(false);
-          setTransit({ from, to, phase: 'warp', direction });
+          setTransit({ from, to, phase: 'warp', direction, encounter });
           setActiveIdx(targetIdx);
           activeIdxRef.current = targetIdx;
           window.scrollTo({ top: 0, behavior: 'auto' });
-        }, 420)
+        }, 480)
       );
 
       // Phase 3: Entering planet atmosphere, touchdown shockwave & landing vibration
       timersRef.current.push(
         window.setTimeout(() => {
-          setTransit({ from, to, phase: 'landing', direction });
+          setTransit({ from, to, phase: 'landing', direction, encounter });
           setShaking(true);
-        }, 1480)
+        }, 1720)
       );
 
       timersRef.current.push(
         window.setTimeout(() => {
           setShaking(false);
-        }, 1860)
+        }, 2120)
       );
 
-      // Phase 4: Reveal destination planet environment cleanly
+      // Phase 4: Reveal pure destination planet environment cleanly
       timersRef.current.push(
         window.setTimeout(() => {
           document.body.style.overflow = '';
           setTransit(null);
           transitActiveRef.current = false;
           cooldownUntilRef.current = performance.now() + 950;
-        }, 2120)
+        }, 2400)
       );
     },
     [clearTransitTimers, finishTransit]
@@ -514,7 +518,7 @@ export default function GalaxyVoyage({ onNavigate }) {
               >
                 <span className="cw-tiny-star" />
                 <ArrowUp size={12} />
-                <span>Scroll up to return</span>
+                <span>Scroll up to return to {prevWorld.title}</span>
               </button>
             )}
 
@@ -897,7 +901,7 @@ export default function GalaxyVoyage({ onNavigate }) {
               </>
             )}
 
-            {/* Distant star horizon — NO spoilers/headings of the next planet! Just a glowing star */}
+            {/* Distant star horizon with exact next planet name — still NO spoilers/preview of its UI! */}
             {nextWorld && (
               <div className="cw-star-horizon">
                 <button
@@ -905,11 +909,11 @@ export default function GalaxyVoyage({ onNavigate }) {
                   className="cw-star-beacon bottom"
                   style={{ '--beacon-c': nextWorld.accent }}
                   onClick={() => launchMovieTransit(activeIdx + 1)}
-                  aria-label="Scroll down to launch to the next star"
+                  aria-label={`Scroll down to launch to ${nextWorld.title}`}
                 >
                   <span className="cw-distant-star" />
                   <span className="cw-star-label">
-                    Scroll down to launch <ArrowDown size={13} />
+                    Scroll down to launch to {nextWorld.title} <ArrowDown size={13} />
                   </span>
                 </button>
               </div>

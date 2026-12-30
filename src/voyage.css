@@ -1592,3 +1592,160 @@ html {
   0%, 100% { transform: scale(0.92); opacity: 0.78; }
   50% { transform: scale(1.32); opacity: 1; }
 }
+
+/* =============================================================
+   DEPARTING ORIGIN PLANET + MID-FLIGHT GALAXY/ALIEN ENCOUNTERS
+   ============================================================= */
+.tm-origin-planet {
+  position: absolute;
+  left: -14vw;
+  bottom: -14vh;
+  width: clamp(380px, 50vw, 700px);
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.92;
+  transform: scale(1.04);
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.72s ease;
+  will-change: transform, opacity;
+}
+
+.tm-overlay.rev .tm-origin-planet {
+  left: auto;
+  right: -14vw;
+}
+
+.tm-overlay.phase-warp .tm-origin-planet {
+  transform: translate3d(-18vw, 14vh, 0) scale(0.28);
+  opacity: 0;
+}
+
+.tm-overlay.rev.phase-warp .tm-origin-planet {
+  transform: translate3d(18vw, 14vh, 0) scale(0.28);
+  opacity: 0;
+}
+
+.tm-overlay.phase-landing .tm-origin-planet {
+  opacity: 0;
+}
+
+/* Mid-flight encounter sweeping across deep space */
+.tm-encounter-slot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: clamp(2rem, 10vw, 9rem);
+  padding-bottom: 12vh;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(26vw, -6vh, 0) scale(0.75);
+  transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  will-change: transform, opacity;
+}
+
+.tm-overlay.rev .tm-encounter-slot {
+  justify-content: flex-start;
+  padding-right: 0;
+  padding-left: clamp(2rem, 10vw, 9rem);
+  transform: translate3d(-26vw, -6vh, 0) scale(0.75);
+}
+
+.tm-encounter-slot.visible {
+  opacity: 0.95;
+  transform: translate3d(-8vw, -4vh, 0) scale(1);
+}
+
+.tm-overlay.rev .tm-encounter-slot.visible {
+  transform: translate3d(8vw, -4vh, 0) scale(1);
+}
+
+.tm-enc {
+  width: clamp(240px, 34vw, 460px);
+}
+
+.tm-enc-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.tm-enc-ufo {
+  width: clamp(210px, 28vw, 350px);
+  animation: ufoHover 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes ufoHover {
+  from { transform: translateY(-6px) rotate(-2deg); }
+  to { transform: translateY(8px) rotate(2deg); }
+}
+
+.ufo-blink-a {
+  animation: ufoBlink 0.55s ease-in-out infinite alternate;
+}
+
+.ufo-blink-b {
+  animation: ufoBlink 0.55s 0.28s ease-in-out infinite alternate;
+}
+
+@keyframes ufoBlink {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+.ast-drift-a {
+  transform-origin: center;
+  animation: astDrift 2.6s ease-in-out infinite alternate;
+}
+
+.ast-drift-b {
+  transform-origin: center;
+  animation: astDrift 2.2s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes astDrift {
+  from { transform: translateY(-8px) rotate(-4deg); }
+  to { transform: translateY(8px) rotate(5deg); }
+}
+
+/* Radar readout pill below announcement during warp encounter */
+.tm-hud-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.tm-radar-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.26rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(3, 8, 12, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  color: var(--tm-accent);
+  white-space: nowrap;
+}
+
+.tm-radar-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tm-accent);
+  animation: cwStarPulse 0.9s ease-in-out infinite;
+}
+
+@media (max-width: 720px) {
+  .tm-encounter-slot {
+    padding-right: 1rem;
+    padding-bottom: 18vh;
+  }
+  .tm-overlay.rev .tm-encounter-slot {
+    padding-left: 1rem;
+  }
+}
