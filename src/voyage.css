@@ -83,7 +83,7 @@ html {
   to { transform: scaleX(1.16); opacity: 1; }
 }
 
-/* ---------- Top HUD: Brand · CABIN ANNOUNCEMENT · Dots & Jungle ---------- */
+/* ---------- Top HUD: Brand · CABIN ANNOUNCEMENT · Planet Dots ---------- */
 .cw-hud {
   position: fixed;
   top: 0;
@@ -192,29 +192,6 @@ html {
 .cw-jump-dot.active {
   background: var(--dot-c);
   transform: scale(1.38);
-}
-
-.cw-jungle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.42rem 0.85rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(5, 10, 8, 0.82);
-  color: #e2e8f0;
-  font-family: var(--font-body), sans-serif;
-  font-size: 0.74rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  text-transform: none;
-  cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease;
-}
-
-.cw-jungle-btn:hover {
-  border-color: #a7d7a9;
-  color: #a7d7a9;
 }
 
 /* ---------- Full-Bleed Planet Worlds ---------- */
@@ -447,10 +424,10 @@ html {
   border-left: 1px solid rgba(255, 255, 255, 0.16);
 }
 
-.cw-about-grid {
+.cw-about-top {
   display: grid;
-  grid-template-columns: minmax(0, 1.28fr) minmax(300px, 0.82fr);
-  gap: clamp(1.6rem, 3.5vw, 3rem);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(1.8rem, 4vw, 3.6rem);
   align-items: center;
 }
 
@@ -458,20 +435,75 @@ html {
   min-width: 0;
 }
 
-.cw-about-metrics {
+.cw-portrait-frame {
+  position: relative;
+  width: clamp(180px, 24vh, 224px);
+  aspect-ratio: 1;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.45rem 1.6rem;
-  padding-left: clamp(1.5rem, 3vw, 2.5rem);
-  border-left: 1px solid rgba(230, 190, 130, 0.22);
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.cw-portrait-orbit {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px solid rgba(230, 190, 130, 0.2);
+  animation: cwSpin 48s linear infinite;
+  pointer-events: none;
+}
+
+.cw-portrait-orbit::after {
+  content: '';
+  position: absolute;
+  top: -2.5px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--w-accent);
+  box-shadow: 0 0 8px rgba(230, 190, 130, 0.65);
+}
+
+.cw-portrait-disk {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(230, 190, 130, 0.36);
+  background: radial-gradient(circle at 50% 42%, #14110b 0%, #060607 68%, #020203 100%);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.52),
+    inset 0 0 26px rgba(0, 0, 0, 0.68);
+}
+
+.cw-portrait-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  transform: scale(1.06);
+  mix-blend-mode: screen;
+  filter: contrast(1.04) brightness(1.03);
+  mask-image: radial-gradient(circle at 50% 48%, #000 54%, rgba(0, 0, 0, 0.78) 70%, transparent 89%);
+  -webkit-mask-image: radial-gradient(circle at 50% 48%, #000 54%, rgba(0, 0, 0, 0.78) 70%, transparent 89%);
+  user-select: none;
+  pointer-events: none;
+}
+
+@keyframes cwSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .cw-metrics-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
+  gap: 1.2rem;
   margin-top: 1.85rem;
-  padding-top: 1.4rem;
+  padding-top: 1.45rem;
   border-top: 1px solid rgba(230, 190, 130, 0.2);
 }
 
@@ -960,16 +992,15 @@ html {
 }
 
 @media (max-width: 900px) {
-  .cw-about-grid {
+  .cw-about-top {
     grid-template-columns: 1fr;
-    gap: 1.6rem;
+    gap: 1.5rem;
   }
 
-  .cw-about-metrics {
-    padding-left: 0;
-    border-left: none;
-    padding-top: 1.4rem;
-    border-top: 1px solid rgba(230, 190, 130, 0.22);
+  .cw-portrait-frame {
+    order: -1;
+    width: min(190px, 52vw);
+    margin: 0 auto;
   }
 
   .cw-loc {
@@ -986,10 +1017,17 @@ html {
     padding: 0.72rem 0.75rem;
   }
 
-  .cw-brand-text,
-  .cw-jump-dots,
-  .cw-jungle-btn span {
+  .cw-brand-text {
     display: none;
+  }
+
+  .cw-jump-dots {
+    gap: 0.3rem;
+  }
+
+  .cw-jump-dot {
+    width: 6px;
+    height: 6px;
   }
 
   .cw-announcement {
@@ -1048,6 +1086,7 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cw-portrait-orbit,
   .cw-shuttle-plume,
   .cw-shell.cw-shaking {
     animation: none;
@@ -2137,9 +2176,9 @@ html {
 }
 
 .cw-world.is-about .cw-metrics-strip {
-  margin-top: 1.3rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(230, 190, 130, 0.26);
+  margin-top: 1.65rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid rgba(230, 190, 130, 0.2);
 }
 
 .cw-world.is-about .cw-star-horizon {
@@ -2160,9 +2199,9 @@ html {
    ============================================================= */
 .cw-about-card {
   background: rgba(12, 9, 4, 0.9);
-  border: 1px solid rgba(230, 190, 130, 0.3);
+  border: 1px solid rgba(230, 190, 130, 0.28);
   border-radius: 18px;
-  padding: clamp(1.85rem, 3.2vw, 2.65rem) clamp(1.75rem, 3.4vw, 2.85rem);
+  padding: clamp(1.75rem, 3vw, 2.4rem) clamp(1.75rem, 3.2vw, 2.75rem);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
 }
 

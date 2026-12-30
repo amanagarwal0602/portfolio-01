@@ -10,13 +10,13 @@ import {
   Mail,
   MapPin,
   Phone,
-  Trees,
   Volume2,
 } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './BrandIcons';
 import { CraterMoon, GiantPlanet } from './PlanetArt';
 import SpaceFlightCanvas from './SpaceFlightCanvas';
 import ThirdPersonRocket from './ThirdPersonRocket';
+import starPortrait from '../assets/amit-star-portrait.jpg';
 import {
   certificates,
   certificatesRepoUrl,
@@ -323,7 +323,7 @@ const STATUS_CLASS = {
 const PROJECT_FILTERS = ['All', 'Completed', 'In Progress', 'Prototype'];
 const CURRENT_YEAR = new Date().getFullYear();
 
-export default function GalaxyVoyage({ onNavigate }) {
+export default function GalaxyVoyage() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [flightMeta, setFlightMeta] = useState(null); // { toWorld, announcement } only during active flight
   const [projectFilter, setProjectFilter] = useState('All');
@@ -818,16 +818,6 @@ export default function GalaxyVoyage({ onNavigate }) {
               />
             ))}
           </div>
-
-          <button
-            type="button"
-            className="cw-jungle-btn"
-            onClick={() => onNavigate('/jungle')}
-            title="Switch to Jungle Portfolio"
-          >
-            <Trees size={13} />
-            <span>Jungle</span>
-          </button>
         </div>
       </header>
 
@@ -893,35 +883,44 @@ export default function GalaxyVoyage({ onNavigate }) {
               </div>
             </div>
 
-            {/* WORLD 01: ABOUT ME — clean photo-free editorial grid fitting 100vh */}
+            {/* WORLD 01: ABOUT ME — integrated stardust portrait + clean editorial metrics fitting 100vh */}
             {activeWorld.id === 'planet-about' && (
-              <div className="cw-about-card cw-about-grid">
-                <div className="cw-about-main">
-                  <h1 className="cw-hero-name">{profile.name}</h1>
-                  <p className="cw-hero-tag">{profile.tagline}</p>
-                  <p className="cw-hero-bio">{profile.objective}</p>
+              <div className="cw-about-card">
+                <div className="cw-about-top">
+                  <div className="cw-about-main">
+                    <h1 className="cw-hero-name">{profile.name}</h1>
+                    <p className="cw-hero-tag">{profile.tagline}</p>
+                    <p className="cw-hero-bio">{profile.objective}</p>
 
-                  <div className="cw-links-row">
-                    <a href={profile.resumeUrl} target="_blank" rel="noreferrer" className="cw-pill-btn solid">
-                      <FileText size={15} />
-                      <span>Resume</span>
-                    </a>
-                    <a href={profile.github} target="_blank" rel="noreferrer" className="cw-pill-btn">
-                      <GithubIcon size={15} />
-                      <span>GitHub</span>
-                    </a>
-                    <a href={profile.linkedin} target="_blank" rel="noreferrer" className="cw-pill-btn">
-                      <LinkedinIcon size={15} />
-                      <span>LinkedIn</span>
-                    </a>
-                    <span className="cw-loc">
-                      <MapPin size={13} />
-                      {profile.location}
-                    </span>
+                    <div className="cw-links-row">
+                      <a href={profile.resumeUrl} target="_blank" rel="noreferrer" className="cw-pill-btn solid">
+                        <FileText size={15} />
+                        <span>Resume</span>
+                      </a>
+                      <a href={profile.github} target="_blank" rel="noreferrer" className="cw-pill-btn">
+                        <GithubIcon size={15} />
+                        <span>GitHub</span>
+                      </a>
+                      <a href={profile.linkedin} target="_blank" rel="noreferrer" className="cw-pill-btn">
+                        <LinkedinIcon size={15} />
+                        <span>LinkedIn</span>
+                      </a>
+                      <span className="cw-loc">
+                        <MapPin size={13} />
+                        {profile.location}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="cw-portrait-frame">
+                    <div className="cw-portrait-orbit" aria-hidden="true" />
+                    <div className="cw-portrait-disk">
+                      <img src={starPortrait} alt="Amit Agarwal" className="cw-portrait-photo" />
+                    </div>
                   </div>
                 </div>
 
-                <div className="cw-about-metrics">
+                <div className="cw-metrics-strip">
                   {heroStats.map((s) => (
                     <div key={s.label} className="cw-metric-item">
                       <div className="cw-metric-val">{s.value}</div>

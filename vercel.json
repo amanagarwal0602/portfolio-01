@@ -1,6 +1,0 @@
-{
-  "rewrites": [
-    { "source": "/jungle", "destination": "/index.html" },
-    { "source": "/jungle/", "destination": "/index.html" }
-  ]
-}
