@@ -423,6 +423,16 @@ export const certificates = [
       'https://github.com/amanagarwal0602/My_Certificates/blob/main/AWS_Solutions_Architect_Associate.pdf',
   },
   {
+    id: 'aws-ccp',
+    title: 'AWS Certified Cloud Practitioner',
+    issuer: 'Amazon Web Services',
+    date: 'Jun 2026',
+    tag: 'Cloud',
+    accent: '#f59e0b',
+    pdfUrl:
+      'https://github.com/amanagarwal0602/My_Certificates/blob/main/AWS_Cloud_Practitioner.pdf',
+  },
+  {
     id: 'servicenow-cis-df',
     title: 'CIS – Data Foundations (CMDB & CSDM)',
     issuer: 'ServiceNow',
