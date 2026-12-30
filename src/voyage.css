@@ -1818,3 +1818,235 @@ html {
     transform: translate3d(26vw, -44%, 0) scale(1.08);
   }
 }
+
+/* =============================================================
+   TRUE 3D CHASE-CAM DIVE: FLYING *INTO* THE PLANET AHEAD
+   - Rear rocket shrinks into depth (1.18 -> 0.48 -> 0.05)
+   - Destination planet grows from tiny star (0.025 -> 0.72 -> 2.8)
+   - Radial hyperspace rays shoot outward from center vanishing point
+   - Cloud/atmosphere entry flash seamlessly unveils the landed world
+   ============================================================= */
+.tm-radial-tunnel {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tm-ray-spoke {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+.tm-ray-streak {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, #ffffff 55%, var(--tm-accent) 100%);
+  opacity: 0;
+  transform-origin: 0 50%;
+  animation: tmRadialOut 0.62s linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes tmRadialOut {
+  0% {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0) scaleX(0.18);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(58vw, 0, 0) scaleX(1.65);
+  }
+}
+
+/* Destination planet grows dead-center from tiny distant star to engulfing the whole screen! */
+.tm-planet-dive {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(500px, 66vw, 920px);
+  z-index: 3;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform: translate3d(-50%, -50%, 0) scale(0.025);
+  opacity: 0.16;
+  transition: transform 1.25s cubic-bezier(0.32, 0, 0.25, 1), opacity 0.65s ease;
+}
+
+.tm-overlay.phase-warp .tm-planet-dive {
+  transform: translate3d(-50%, -50%, 0) scale(0.76);
+  opacity: 0.96;
+}
+
+.tm-overlay.phase-landing .tm-planet-dive {
+  transform: translate3d(-50%, -50%, 0) scale(2.85);
+  opacity: 1;
+  transition: transform 0.72s cubic-bezier(0.55, 0, 0.9, 0.45), opacity 0.5s ease;
+}
+
+/* Rear chase-cam rocket starts BIG near camera, dives straight INTO the planet ahead! */
+.tm-chase-rocket-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(230px, 28vw, 390px);
+  z-index: 9;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform: translate3d(-50%, 10vh, 0) scale(1.18);
+  opacity: 1;
+  transition: transform 1.18s cubic-bezier(0.28, 0.08, 0.35, 1), opacity 0.42s ease;
+}
+
+.tm-overlay.phase-ignition .tm-chase-rocket-wrap {
+  transform: translate3d(-50%, 13vh, 0) scale(1.24);
+  opacity: 1;
+}
+
+.tm-overlay.phase-warp .tm-chase-rocket-wrap {
+  transform: translate3d(-50%, -18%, 0) scale(0.42);
+  opacity: 0.98;
+}
+
+.tm-overlay.phase-landing .tm-chase-rocket-wrap {
+  transform: translate3d(-50%, -50%, 0) scale(0.04);
+  opacity: 0;
+  transition: transform 0.56s cubic-bezier(0.6, 0, 0.9, 0.5), opacity 0.42s ease 0.14s;
+}
+
+.rr-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.rr-plume-group {
+  transform-origin: 130px 134px;
+  animation: rrPulse 0.14s ease-in-out infinite alternate;
+}
+
+.rr-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rrGlow 0.16s ease-in-out infinite alternate;
+}
+
+@keyframes rrPulse {
+  from { transform: scaleY(0.86) scaleX(0.92); opacity: 0.85; }
+  to { transform: scaleY(1.22) scaleX(1.08); opacity: 1; }
+}
+
+@keyframes rrGlow {
+  from { transform: scale(0.9); opacity: 0.82; }
+  to { transform: scale(1.18); opacity: 1; }
+}
+
+/* Atmosphere piercing flash as you break through the planet's clouds! */
+.tm-atmo-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, #ffffff 0%, var(--tm-accent) 42%, transparent 80%);
+  opacity: 0;
+}
+
+.tm-overlay.phase-landing .tm-atmo-flash {
+  animation: tmAtmoBurst 0.68s ease-out forwards;
+}
+
+@keyframes tmAtmoBurst {
+  0% { opacity: 0; }
+  38% { opacity: 0.55; }
+  100% { opacity: 0; }
+}
+
+/* 3D encounter zooming OUT from deep space past the edge of the camera */
+.tm-encounter-3d {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(220px, 30vw, 420px);
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(8vw, -48%, 0) scale(0.14);
+  transition: transform 1.2s cubic-bezier(0.25, 0.1, 0.35, 1), opacity 0.45s ease;
+  will-change: transform, opacity;
+}
+
+.tm-encounter-3d.visible {
+  opacity: 0.96;
+  transform: translate3d(28vw, -64%, 0) scale(1.18);
+}
+
+.tm-overlay.rev .tm-encounter-3d {
+  transform: translate3d(-44vw, -48%, 0) scale(0.14);
+}
+
+.tm-overlay.rev .tm-encounter-3d.visible {
+  opacity: 0.96;
+  transform: translate3d(-66vw, -64%, 0) scale(1.18);
+}
+
+/* 3D intermediate planets zooming straight PAST the left/right camera edges on multi-planet jumps! */
+.tm-pass3d {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(240px, 34vw, 460px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  z-index: 7;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.tm-pass3d.side-l {
+  animation: tmZoomPastL 0.56s cubic-bezier(0.32, 0, 0.65, 1) forwards;
+}
+
+.tm-pass3d.side-r {
+  animation: tmZoomPastR 0.56s cubic-bezier(0.32, 0, 0.65, 1) forwards;
+}
+
+@keyframes tmZoomPastL {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.08);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-118%, -56%, 0) scale(1.9);
+  }
+}
+
+@keyframes tmZoomPastR {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.08);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(18%, -56%, 0) scale(1.9);
+  }
+}
