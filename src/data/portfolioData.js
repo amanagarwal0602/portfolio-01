@@ -419,8 +419,8 @@ export const certificates = [
     date: 'Oct 2026',
     tag: 'Cloud',
     accent: '#fb923c',
-    pdfUrl:
-      'https://github.com/amanagarwal0602/My_Certificates/blob/main/AWS_Solutions_Architect_Associate.pdf',
+    featured: true,
+    pdfUrl: '/certificates/AWS_Solutions_Architect_Associate.pdf',
   },
   {
     id: 'aws-ccp',
@@ -429,8 +429,8 @@ export const certificates = [
     date: 'Jun 2026',
     tag: 'Cloud',
     accent: '#f59e0b',
-    pdfUrl:
-      'https://github.com/amanagarwal0602/My_Certificates/blob/main/AWS_Cloud_Practitioner.pdf',
+    featured: true,
+    pdfUrl: '/certificates/AWS_Cloud_Practitioner.pdf',
   },
   {
     id: 'servicenow-cis-df',
@@ -439,8 +439,8 @@ export const certificates = [
     date: 'Jul 2026',
     tag: 'Enterprise',
     accent: '#34d399',
-    pdfUrl:
-      'https://github.com/amanagarwal0602/My_Certificates/blob/main/ServiceNow_CIS_Data_Foundations.pdf',
+    featured: true,
+    pdfUrl: '/certificates/ServiceNow_CIS_Data_Foundations.pdf',
   },
   {
     id: 'midcentury-intern',
@@ -449,8 +449,8 @@ export const certificates = [
     date: 'Jul 2026',
     tag: 'Internship',
     accent: '#d4af7f',
-    pdfUrl:
-      'https://github.com/amanagarwal0602/My_Certificates/blob/main/MidCentury_Labs_Internship_Certificate.pdf',
+    featured: true,
+    pdfUrl: '/certificates/MidCentury_Labs_Internship_Certificate.pdf',
   },
   {
     id: 'deloitte-data',
@@ -459,8 +459,8 @@ export const certificates = [
     date: 'Nov 2025',
     tag: 'Analytics',
     accent: '#38bdf8',
-    pdfUrl:
-      'https://github.com/amanagarwal0602/My_Certificates/blob/main/Deloitte_Data_Analytics_Job_Simulation.pdf',
+    featured: true,
+    pdfUrl: '/certificates/Deloitte_Data_Analytics_Job_Simulation.pdf',
   },
   {
     id: 'umich-postgresql',
@@ -469,8 +469,8 @@ export const certificates = [
     date: 'Jul 2025',
     tag: 'Database',
     accent: '#818cf8',
-    pdfUrl:
-      'https://github.com/amanagarwal0602/My_Certificates/blob/main/PostgreSQL_Database_Design_Coursera.pdf',
+    featured: true,
+    pdfUrl: '/certificates/PostgreSQL_Database_Design_Coursera.pdf',
   },
   {
     id: 'sih-2025',
@@ -479,7 +479,37 @@ export const certificates = [
     date: '2025',
     tag: 'Hackathon',
     accent: '#f472b6',
-    pdfUrl:
-      'https://github.com/amanagarwal0602/My_Certificates/blob/main/Smart_India_Hackathon_2025.pdf',
+    featured: false,
+    pdfUrl: '/certificates/Smart_India_Hackathon_2025.pdf',
+  },
+  {
+    id: 'sih-2026-27',
+    title: 'Smart India Hackathon 2026–27 (Internal Round)',
+    issuer: 'KL University · MoE',
+    date: '2026',
+    tag: 'Hackathon',
+    accent: '#e879f9',
+    featured: false,
+    pdfUrl: '/certificates/Smart_India_Hackathon_2026-27.pdf',
+  },
+  {
+    id: 'git-coursera',
+    title: 'Git for Beginners with Hands-on Labs',
+    issuer: 'KodeKloud · Coursera',
+    date: 'Aug 2025',
+    tag: 'DevOps',
+    accent: '#2dd4bf',
+    featured: false,
+    pdfUrl: '/certificates/Git_For_Beginners_Coursera.pdf',
+  },
+  {
+    id: 'hp-life-ai',
+    title: 'AI for Beginners',
+    issuer: 'HP LIFE · HP Foundation',
+    date: 'Jul 2025',
+    tag: 'AI',
+    accent: '#a78bfa',
+    featured: false,
+    pdfUrl: '/certificates/AI_For_Beginners_HP_LIFE.pdf',
   },
 ];

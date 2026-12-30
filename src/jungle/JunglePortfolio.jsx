@@ -57,6 +57,11 @@ export default function JunglePortfolio({ onNavigate }) {
   const activeNavRef = useRef('j-home');
   const gaugeRef = useRef(null);
   const [copied, setCopied] = useState(false);
+  const [showAllCerts, setShowAllCerts] = useState(false);
+  const visibleCertificates = showAllCerts
+    ? certificates
+    : certificates.filter((c) => c.featured);
+  const hiddenCertCount = certificates.length - certificates.filter((c) => c.featured).length;
 
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll('.j-recede'));
@@ -507,7 +512,7 @@ export default function JunglePortfolio({ onNavigate }) {
                   </a>
                 </div>
                 <div className="j-certs-grid">
-                  {certificates.map((cert) => (
+                  {visibleCertificates.map((cert) => (
                     <a
                       key={cert.id}
                       href={cert.pdfUrl}
@@ -522,11 +527,22 @@ export default function JunglePortfolio({ onNavigate }) {
                       <div className="j-cert-name">{cert.title}</div>
                       <div className="j-cert-issuer">{cert.issuer}</div>
                       <div className="j-cert-open">
-                        View PDF <ExternalLink size={12} />
+                        View <ExternalLink size={12} />
                       </div>
                     </a>
                   ))}
                 </div>
+                {hiddenCertCount > 0 && (
+                  <div className="j-certs-more-wrap">
+                    <button
+                      type="button"
+                      className="j-certs-more-btn"
+                      onClick={() => setShowAllCerts((prev) => !prev)}
+                    >
+                      {showAllCerts ? 'Show Less' : `More (${hiddenCertCount} more)`}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </section>

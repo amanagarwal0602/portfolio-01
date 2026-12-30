@@ -163,6 +163,7 @@ const PROJECT_FILTERS = ['All', 'Completed', 'In Progress', 'Prototype'];
 export default function GalaxyVoyage({ onNavigate }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [projectFilter, setProjectFilter] = useState('All');
+  const [showAllCerts, setShowAllCerts] = useState(false);
   const [copied, setCopied] = useState(false);
   const [transit, setTransit] = useState(null);
   const [shaking, setShaking] = useState(false);
@@ -376,6 +377,11 @@ export default function GalaxyVoyage({ onNavigate }) {
     projectFilter === 'All'
       ? projects
       : projects.filter((p) => p.status === projectFilter);
+
+  const visibleCertificates = showAllCerts
+    ? certificates
+    : certificates.filter((c) => c.featured);
+  const hiddenCertCount = certificates.length - certificates.filter((c) => c.featured).length;
 
   return (
     <div
@@ -864,7 +870,7 @@ export default function GalaxyVoyage({ onNavigate }) {
               </div>
 
               <div className="cw-certs-grid">
-                {certificates.map((cert) => (
+                {visibleCertificates.map((cert) => (
                   <a
                     key={cert.id}
                     href={cert.pdfUrl}
@@ -880,12 +886,24 @@ export default function GalaxyVoyage({ onNavigate }) {
                     <h4 className="cw-cert-title">{cert.title}</h4>
                     <div className="cw-cert-issuer">{cert.issuer}</div>
                     <div className="cw-cert-link">
-                      <span>View PDF</span>
+                      <span>View</span>
                       <ExternalLink size={12} />
                     </div>
                   </a>
                 ))}
               </div>
+
+              {hiddenCertCount > 0 && (
+                <div className="cw-certs-more-wrap">
+                  <button
+                    type="button"
+                    className="cw-certs-more-btn"
+                    onClick={() => setShowAllCerts((prev) => !prev)}
+                  >
+                    {showAllCerts ? 'Show Less' : `More (${hiddenCertCount} more)`}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </section>

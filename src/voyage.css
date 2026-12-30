@@ -1441,3 +1441,30 @@ html {
     right: 14px;
   }
 }
+
+.cw-certs-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.35rem;
+}
+
+.cw-certs-more-btn {
+  padding: 0.56rem 1.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--w-accent);
+  background: rgba(22, 8, 5, 0.85);
+  color: var(--w-accent);
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.cw-certs-more-btn:hover {
+  background: var(--w-accent);
+  color: #160704;
+  transform: translateY(-2px);
+}

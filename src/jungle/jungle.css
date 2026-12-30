@@ -1051,3 +1051,28 @@
   color: var(--j-gold);
   margin-top: auto;
 }
+
+.j-certs-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.35rem;
+}
+
+.j-certs-more-btn {
+  padding: 0.52rem 1.3rem;
+  border-radius: 4px;
+  border: 1px solid rgba(200, 169, 107, 0.48);
+  background: rgba(200, 169, 107, 0.08);
+  color: var(--j-gold);
+  font-family: var(--j-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.j-certs-more-btn:hover {
+  background: var(--j-gold);
+  color: #08100a;
+}
