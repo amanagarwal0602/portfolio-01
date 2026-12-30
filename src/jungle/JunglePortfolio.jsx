@@ -19,6 +19,11 @@ import {
 import './jungle.css';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+const J_STATUS_CLASS = {
+  Completed: 'completed',
+  'In Progress': 'in-progress',
+  Prototype: 'prototype',
+};
 const navItems = [
   { id: 'j-home', label: 'Home' },
   { id: 'j-journey', label: 'Journey' },
@@ -322,8 +327,15 @@ export default function JunglePortfolio({ onNavigate }) {
 
                     <div className="j-specimen-top">
                       <span>SPECIMEN NO. {p.code}</span>
-                      <span>
+                      <span className="j-specimen-top-right">
                         {p.year} · {p.category}
+                        {p.status && (
+                          <span
+                            className={`j-status-pill ${J_STATUS_CLASS[p.status] || ''}`}
+                          >
+                            {p.status}
+                          </span>
+                        )}
                       </span>
                     </div>
 

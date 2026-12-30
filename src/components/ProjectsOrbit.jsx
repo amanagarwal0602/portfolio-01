@@ -2,6 +2,12 @@ import { ExternalLink } from 'lucide-react';
 import { GithubIcon } from './BrandIcons';
 import { projects } from '../data/portfolioData';
 
+const STATUS_CLASS = {
+  Completed: 'completed',
+  'In Progress': 'in-progress',
+  Prototype: 'prototype',
+};
+
 export default function ProjectsOrbit() {
   return (
     <section id="projects" className="projects-section">
@@ -40,8 +46,17 @@ export default function ProjectsOrbit() {
                 </div>
 
                 <div className="project-card-meta">
-                  <div className="project-code">
-                    PROJECT {project.code} • {project.year} • {project.category}
+                  <div className="project-code-row">
+                    <div className="project-code">
+                      PROJECT {project.code} • {project.year} • {project.category}
+                    </div>
+                    {project.status && (
+                      <span
+                        className={`project-status-badge ${STATUS_CLASS[project.status] || ''}`}
+                      >
+                        {project.status}
+                      </span>
+                    )}
                   </div>
                   <h3 className="project-title">{project.title}</h3>
                   <div className="project-context">{project.context}</div>
