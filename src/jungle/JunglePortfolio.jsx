@@ -4,7 +4,6 @@ import { Award, Check, Copy, ExternalLink, FileText, Mail, MapPin, Phone } from 
 import { GithubIcon, LinkedinIcon } from '../components/BrandIcons';
 import JungleCanvas from './JungleCanvas';
 import { AnimalIcon } from './JungleIcons';
-import junglePortrait from '../assets/amit-jungle-portrait.jpg';
 import {
   certificates,
   certificatesRepoUrl,
@@ -184,65 +183,44 @@ export default function JunglePortfolio({ onNavigate }) {
           {/* Hero */}
           <section id="j-home" className="j-hero">
             <div className="j-container j-recede">
-              <div className="j-hero-grid">
-                <motion.div
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <div className="j-hero-kicker">QA &amp; Testing · AI Data Operations</div>
-                  <h1 className="j-hero-name">{profile.name}</h1>
-                  <p className="j-hero-tagline">{profile.tagline}</p>
-                  <p className="j-hero-summary">{profile.objective}</p>
+              <motion.div
+                className="j-hero-editorial"
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <div className="j-hero-kicker">QA &amp; Testing · AI Data Operations</div>
+                <h1 className="j-hero-name">{profile.name}</h1>
+                <p className="j-hero-tagline">{profile.tagline}</p>
+                <p className="j-hero-summary">{profile.objective}</p>
 
-                  <div className="j-hero-actions">
-                    <a href="#j-contact" className="j-btn-primary">
-                      Get in Touch
-                    </a>
-                    <a
-                      href={profile.resumeUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="j-text-link"
-                    >
-                      <FileText size={15} />
-                      Resume
-                    </a>
-                    <a href={profile.linkedin} target="_blank" rel="noreferrer" className="j-text-link">
-                      <LinkedinIcon size={15} />
-                      LinkedIn
-                    </a>
-                    <a href={profile.github} target="_blank" rel="noreferrer" className="j-text-link">
-                      <GithubIcon size={15} />
-                      GitHub
-                    </a>
-                    <span className="j-location">
-                      <MapPin size={13} />
-                      {profile.location}
-                    </span>
-                  </div>
-                </motion.div>
-
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.94 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.75, delay: 0.1 }}
-                >
-                  <div className="j-medallion-wrap">
-                    <div className="j-ring-outer">
-                      <span className="j-ring-bud" />
-                    </div>
-                    <div className="j-ring-inner" />
-                    <div className="j-portrait-circle">
-                      <img
-                        src={junglePortrait}
-                        alt="Amit Agarwal sculpted strictly from tree branches and twigs"
-                        className="j-tree-portrait-img"
-                      />
-                    </div>
-                  </div>
-                </motion.div>
-              </div>
+                <div className="j-hero-actions">
+                  <a href="#j-contact" className="j-btn-primary">
+                    Get in Touch
+                  </a>
+                  <a
+                    href={profile.resumeUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="j-text-link"
+                  >
+                    <FileText size={15} />
+                    Resume
+                  </a>
+                  <a href={profile.linkedin} target="_blank" rel="noreferrer" className="j-text-link">
+                    <LinkedinIcon size={15} />
+                    LinkedIn
+                  </a>
+                  <a href={profile.github} target="_blank" rel="noreferrer" className="j-text-link">
+                    <GithubIcon size={15} />
+                    GitHub
+                  </a>
+                  <span className="j-location">
+                    <MapPin size={13} />
+                    {profile.location}
+                  </span>
+                </div>
+              </motion.div>
 
               <div className="j-stats-strip">
                 {heroStats.map((s) => (

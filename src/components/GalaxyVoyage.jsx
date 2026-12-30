@@ -17,7 +17,6 @@ import { GithubIcon, LinkedinIcon } from './BrandIcons';
 import { CraterMoon, GiantPlanet } from './PlanetArt';
 import SpaceFlightCanvas from './SpaceFlightCanvas';
 import ThirdPersonRocket from './ThirdPersonRocket';
-import starPortrait from '../assets/amit-star-portrait.jpg';
 import {
   certificates,
   certificatesRepoUrl,
@@ -322,6 +321,7 @@ const STATUS_CLASS = {
 };
 
 const PROJECT_FILTERS = ['All', 'Completed', 'In Progress', 'Prototype'];
+const CURRENT_YEAR = new Date().getFullYear();
 
 export default function GalaxyVoyage({ onNavigate }) {
   const [activeIdx, setActiveIdx] = useState(0);
@@ -887,16 +887,16 @@ export default function GalaxyVoyage({ onNavigate }) {
                 <CraterMoon
                   id={activeWorld.id}
                   {...activeWorld.moon}
-                  size={activeIdx === 0 ? 84 : 132}
+                  size={activeIdx === 0 ? 96 : 128}
                 />
                 <div className="cw-moon-title">{activeWorld.moonTitle}</div>
               </div>
             </div>
 
-            {/* WORLD 01: ABOUT ME — crisp readable dark card fitting 100vh! */}
+            {/* WORLD 01: ABOUT ME — clean photo-free editorial grid fitting 100vh */}
             {activeWorld.id === 'planet-about' && (
-              <div className="cw-about-layout">
-                <div className="cw-about-card">
+              <div className="cw-about-card cw-about-grid">
+                <div className="cw-about-main">
                   <h1 className="cw-hero-name">{profile.name}</h1>
                   <p className="cw-hero-tag">{profile.tagline}</p>
                   <p className="cw-hero-bio">{profile.objective}</p>
@@ -919,23 +919,16 @@ export default function GalaxyVoyage({ onNavigate }) {
                       {profile.location}
                     </span>
                   </div>
-
-                  <div className="cw-metrics-strip">
-                    {heroStats.map((s) => (
-                      <div key={s.label} className="cw-metric-item">
-                        <div className="cw-metric-val">{s.value}</div>
-                        <div className="cw-metric-label">{s.label}</div>
-                        <div className="cw-metric-sub">{s.sub}</div>
-                      </div>
-                    ))}
-                  </div>
                 </div>
 
-                <div className="cw-portrait-box">
-                  <div className="cw-portrait-ring" />
-                  <div className="cw-portrait-inner">
-                    <img src={starPortrait} alt="Amit Agarwal" className="cw-portrait-img" />
-                  </div>
+                <div className="cw-about-metrics">
+                  {heroStats.map((s) => (
+                    <div key={s.label} className="cw-metric-item">
+                      <div className="cw-metric-val">{s.value}</div>
+                      <div className="cw-metric-label">{s.label}</div>
+                      <div className="cw-metric-sub">{s.sub}</div>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
@@ -1246,7 +1239,9 @@ export default function GalaxyVoyage({ onNavigate }) {
                   </a>
                 </div>
 
-                <div className="cw-copyright">© {profile.name} · Galaxy Portfolio</div>
+                <div className="cw-copyright">
+                  © {CURRENT_YEAR} {profile.name} · All rights reserved
+                </div>
               </>
             )}
 

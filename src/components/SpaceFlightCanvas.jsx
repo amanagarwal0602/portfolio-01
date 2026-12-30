@@ -112,7 +112,7 @@ function drawPlanetSphere(ctx, x, y, r, cfg, label = null, labelAlpha = 0) {
   // Clean subtle wide-tracked name ONLY for real portfolio planets during slow return tour!
   if (label && labelAlpha > 0.06 && r > 22) {
     ctx.globalAlpha = labelAlpha;
-    ctx.font = `600 ${Math.round(Math.max(11, Math.min(16, r * 0.16)))}px Orbitron, "Space Grotesk", sans-serif`;
+    ctx.font = `600 ${Math.round(Math.max(11, Math.min(16, r * 0.16)))}px "Space Grotesk", Inter, sans-serif`;
     ctx.fillStyle = '#f8fafc';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
