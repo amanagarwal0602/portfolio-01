@@ -2050,3 +2050,89 @@ html {
     transform: translate3d(18%, -56%, 0) scale(1.9);
   }
 }
+
+/* =============================================================
+   PLANET ABOUT ME: SEAMLESS, ZERO-BOX, SINGLE-VIEWPORT (NO SCROLL)
+   ============================================================= */
+.cw-world.is-about {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding: 4.8rem clamp(1rem, 4vw, 3rem) 1.25rem;
+  align-items: center;
+}
+
+.cw-world.is-about .cw-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.9rem;
+}
+
+.cw-world-hero-row.compact {
+  min-height: 0;
+  margin-bottom: 0.25rem;
+}
+
+.cw-world.is-about .cw-world-title {
+  font-size: clamp(1rem, 1.9vw, 1.4rem);
+  letter-spacing: 0.26em;
+}
+
+.cw-world.is-about .cw-world-invite {
+  font-size: clamp(0.84rem, 1.15vw, 0.94rem);
+  margin-top: 0.25rem;
+}
+
+/* Completely seamless — NO box, NO dark card fill, NO border! */
+.cw-about-seamless {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.cw-world.is-about .cw-hero-name {
+  font-size: clamp(2rem, 4.1vw, 3.35rem);
+  line-height: 1.04;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+}
+
+.cw-world.is-about .cw-hero-tag {
+  margin-top: 0.45rem;
+  font-size: 0.94rem;
+}
+
+.cw-world.is-about .cw-hero-bio {
+  margin-top: 0.65rem;
+  font-size: 0.92rem;
+  line-height: 1.56;
+  max-width: 58ch;
+  text-shadow: 0 1px 16px rgba(0, 0, 0, 0.6);
+}
+
+.cw-world.is-about .cw-links-row {
+  margin-top: 1.1rem;
+}
+
+.cw-world.is-about .cw-metrics-strip {
+  margin-top: 1.3rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(230, 190, 130, 0.26);
+}
+
+.cw-world.is-about .cw-portrait-box {
+  width: min(260px, 34vh, 64vw);
+}
+
+.cw-world.is-about .cw-star-horizon {
+  padding: 0.9rem 0 0;
+}
+
+@media (max-width: 1024px) {
+  .cw-world.is-about {
+    height: auto;
+    min-height: 100vh;
+    padding-top: 5.5rem;
+    padding-bottom: 2.5rem;
+  }
+}

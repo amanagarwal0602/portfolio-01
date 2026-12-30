@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Award, Check, Copy, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
+import { Award, Check, Copy, ExternalLink, FileText, Mail, MapPin, Phone } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from '../components/BrandIcons';
 import JungleCanvas from './JungleCanvas';
 import { AnimalIcon } from './JungleIcons';
@@ -198,6 +198,15 @@ export default function JunglePortfolio({ onNavigate }) {
                   <div className="j-hero-actions">
                     <a href="#j-contact" className="j-btn-primary">
                       Get in Touch
+                    </a>
+                    <a
+                      href={profile.resumeUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="j-text-link"
+                    >
+                      <FileText size={15} />
+                      Resume
                     </a>
                     <a href={profile.linkedin} target="_blank" rel="noreferrer" className="j-text-link">
                       <LinkedinIcon size={15} />

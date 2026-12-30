@@ -6,6 +6,7 @@ import {
   Check,
   Copy,
   ExternalLink,
+  FileText,
   Mail,
   MapPin,
   Phone,
@@ -528,7 +529,9 @@ export default function GalaxyVoyage({ onNavigate }) {
         <section
           key={activeWorld.id}
           id={activeWorld.id}
-          className={`cw-world cw-world-enter ${activeWorld.side}`}
+          className={`cw-world cw-world-enter ${activeWorld.side} ${
+            activeWorld.id === 'planet-about' ? 'is-about' : ''
+          }`}
           style={{ '--w-accent': activeWorld.accent }}
         >
           <div
@@ -559,7 +562,9 @@ export default function GalaxyVoyage({ onNavigate }) {
             )}
 
             <div
-              className={`cw-world-hero-row ${activeWorld.side === 'right' ? 'reverse' : ''}`}
+              className={`cw-world-hero-row ${activeWorld.side === 'right' ? 'reverse' : ''} ${
+                activeWorld.id === 'planet-about' ? 'compact' : ''
+              }`}
             >
               <div className="cw-world-head">
                 <div className="cw-world-title">{activeWorld.title}</div>
@@ -567,21 +572,34 @@ export default function GalaxyVoyage({ onNavigate }) {
               </div>
               <div className="cw-orbit-moon" ref={moonRef}>
                 <div className="cw-moon-kicker">{activeWorld.moonLabel}</div>
-                <CraterMoon id={activeWorld.id} {...activeWorld.moon} size={136} />
+                <CraterMoon
+                  id={activeWorld.id}
+                  {...activeWorld.moon}
+                  size={activeWorld.id === 'planet-about' ? 92 : 136}
+                />
                 <div className="cw-moon-title">{activeWorld.moonTitle}</div>
               </div>
             </div>
 
-            {/* WORLD 01: ABOUT ME */}
+            {/* WORLD 01: ABOUT ME (Seamless, borderless, fits cleanly in 100vh without scrolling!) */}
             {activeWorld.id === 'planet-about' && (
               <div className="cw-about-layout">
-                <div className="cw-open-content">
+                <div className="cw-about-seamless">
                   <h1 className="cw-hero-name">{profile.name}</h1>
                   <p className="cw-hero-tag">{profile.tagline}</p>
                   <p className="cw-hero-bio">{profile.objective}</p>
 
                   <div className="cw-links-row">
-                    <a href={profile.github} target="_blank" rel="noreferrer" className="cw-pill-btn solid">
+                    <a
+                      href={profile.resumeUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="cw-pill-btn solid"
+                    >
+                      <FileText size={15} />
+                      <span>Resume</span>
+                    </a>
+                    <a href={profile.github} target="_blank" rel="noreferrer" className="cw-pill-btn">
                       <GithubIcon size={15} />
                       <span>GitHub</span>
                     </a>

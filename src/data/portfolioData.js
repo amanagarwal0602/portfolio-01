@@ -10,6 +10,7 @@ export const profile = {
   phoneHref: 'tel:+91927680904',
   linkedin: 'https://linkedin.com/in/amit-agarwal-7a14a9202',
   github: 'https://github.com/amanagarwal0602',
+  resumeUrl: '/resume/Amit_Agarwal_Resume.pdf',
 };
 
 export const heroStats = [
