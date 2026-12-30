@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Award,
   Check,
   Copy,
   ExternalLink,
@@ -12,9 +13,11 @@ import {
 import { GithubIcon, LinkedinIcon } from './BrandIcons';
 import GalaxyVoyageCanvas from './GalaxyVoyageCanvas';
 import { CraterMoon, GiantPlanet } from './PlanetArt';
-import SpaceShuttle from './SpaceShuttle';
+import PlanetTransitOverlay from './PlanetTransitOverlay';
 import starPortrait from '../assets/amit-star-portrait.jpg';
 import {
+  certificates,
+  certificatesRepoUrl,
   competitiveStats,
   heroStats,
   impactMetrics,
@@ -161,34 +164,140 @@ export default function GalaxyVoyage({ onNavigate }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [projectFilter, setProjectFilter] = useState('All');
   const [copied, setCopied] = useState(false);
+  const [transit, setTransit] = useState(null);
+  const [shaking, setShaking] = useState(false);
 
-  const shuttleRef = useRef(null);
   const worldRefs = useRef([]);
   const planetRefs = useRef([]);
   const moonRefs = useRef([]);
+  const activeIdxRef = useRef(0);
+  const transitActiveRef = useRef(false);
+  const cooldownUntilRef = useRef(0);
+  const timersRef = useRef([]);
+  const pendingTargetRef = useRef(null);
 
   const activeWorld = WORLDS[activeIdx];
 
-  // Observe active planet for background atmosphere tint + CABIN ANNOUNCEMENT pill
+  const clearTransitTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  };
+
+  const finishTransit = (targetIdx) => {
+    clearTransitTimers();
+    const el = worldRefs.current[targetIdx];
+    if (el) {
+      window.scrollTo({ top: el.offsetTop, behavior: 'auto' });
+    }
+    document.body.style.overflow = '';
+    setShaking(false);
+    setTransit(null);
+    setActiveIdx(targetIdx);
+    activeIdxRef.current = targetIdx;
+    transitActiveRef.current = false;
+    cooldownUntilRef.current = performance.now() + 1400;
+  };
+
+  const launchMovieTransit = (targetIdx, fromIdxOverride) => {
+    if (targetIdx < 0 || targetIdx >= WORLDS.length) return;
+    const fromIdx = fromIdxOverride ?? activeIdxRef.current;
+    if (targetIdx === fromIdx || transitActiveRef.current) return;
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      finishTransit(targetIdx);
+      return;
+    }
+
+    clearTransitTimers();
+    transitActiveRef.current = true;
+    pendingTargetRef.current = targetIdx;
+    const direction = targetIdx > fromIdx ? 1 : -1;
+    const from = WORLDS[fromIdx];
+    const to = WORLDS[targetIdx];
+
+    // Freeze everything while the movie transition plays
+    document.body.style.overflow = 'hidden';
+    setTransit({ from, to, phase: 'ignition', direction });
+    setShaking(true);
+
+    // Phase 2: Big rocket warps full screen & quietly aligns viewport to destination
+    timersRef.current.push(
+      window.setTimeout(() => {
+        setShaking(false);
+        setTransit({ from, to, phase: 'warp', direction });
+        const el = worldRefs.current[targetIdx];
+        if (el) window.scrollTo({ top: el.offsetTop, behavior: 'auto' });
+        setActiveIdx(targetIdx);
+        activeIdxRef.current = targetIdx;
+      }, 420)
+    );
+
+    // Phase 3: Entering planet atmosphere, touchdown shockwave & landing rumble
+    timersRef.current.push(
+      window.setTimeout(() => {
+        setTransit({ from, to, phase: 'landing', direction });
+        setShaking(true);
+      }, 1220)
+    );
+
+    timersRef.current.push(
+      window.setTimeout(() => {
+        setShaking(false);
+      }, 1620)
+    );
+
+    // Phase 4: Reveal destination planet environment cleanly
+    timersRef.current.push(
+      window.setTimeout(() => {
+        document.body.style.overflow = '';
+        setTransit(null);
+        transitActiveRef.current = false;
+        cooldownUntilRef.current = performance.now() + 1400;
+      }, 1900)
+    );
+  };
+
+  useEffect(() => {
+    return () => {
+      clearTransitTimers();
+      document.body.style.overflow = '';
+    };
+  }, []);
+
+  // Trigger big-rocket movie transition smoothly when scrolling into a new planet zone
   useEffect(() => {
     const sections = worldRefs.current.filter(Boolean);
     if (!sections.length) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
+        if (transitActiveRef.current) return;
         const hit = entries
           .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (hit) {
-          const idx = Number(hit.target.dataset.worldIdx);
-          if (!Number.isNaN(idx)) setActiveIdx(idx);
+        if (!hit) return;
+
+        const nextIdx = Number(hit.target.dataset.worldIdx);
+        if (Number.isNaN(nextIdx) || nextIdx === activeIdxRef.current) return;
+
+        const now = performance.now();
+        if (now < cooldownUntilRef.current) {
+          setActiveIdx(nextIdx);
+          activeIdxRef.current = nextIdx;
+          return;
         }
+
+        // Launch movie cut only when user crosses forward or backward into a new planet
+        launchMovieTransit(nextIdx, activeIdxRef.current);
       },
-      { rootMargin: '-25% 0px -40% 0px', threshold: [0.05, 0.25, 0.45] }
+      { rootMargin: '-32% 0px -46% 0px', threshold: [0.05, 0.25] }
     );
 
     sections.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Single ultra-lightweight RAF scroll loop: ZERO React re-renders!
@@ -199,29 +308,10 @@ export default function GalaxyVoyage({ onNavigate }) {
     if (prefersReduced) return;
 
     let ticking = false;
-    let lastY = window.scrollY;
 
     const update = () => {
       ticking = false;
       const vh = window.innerHeight || 800;
-      const vw = window.innerWidth || 1200;
-      const scrollY = window.scrollY;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-      const docProgress = Math.max(0, Math.min(1, scrollY / maxScroll));
-      const goingDown = scrollY >= lastY;
-      lastY = scrollY;
-
-      // Glide the big sleek shuttle gracefully LEFT <-> RIGHT across the galaxy
-      if (shuttleRef.current) {
-        const wave = Math.sin(docProgress * Math.PI * 5); // sweeps gently back & forth between worlds
-        const sx = (0.5 + wave * 0.34) * vw - vw * 0.5;
-        const sy = Math.cos(docProgress * Math.PI * 5) * 16;
-        const slope = Math.cos(docProgress * Math.PI * 5);
-        const dirScale = goingDown ? (slope >= 0 ? 1 : -1) : slope >= 0 ? -1 : 1;
-        const tilt = (slope >= 0 ? -6 : 6) * (goingDown ? 1 : -1);
-
-        shuttleRef.current.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) rotate(${tilt.toFixed(1)}deg) scaleX(${dirScale})`;
-      }
 
       // Pan each giant planet & its cratered moon horizontally with depth!
       for (let i = 0; i < WORLDS.length; i++) {
@@ -289,9 +379,16 @@ export default function GalaxyVoyage({ onNavigate }) {
 
   return (
     <div
-      className="cw-shell"
+      className={`cw-shell ${shaking ? 'cw-shaking' : ''}`}
       style={{ '--w-accent': activeWorld.accent }}
     >
+      {/* Full-screen Movie Transit: Big Rocket Launch -> Warp -> Touchdown -> Planet Reveal */}
+      <PlanetTransitOverlay
+        transit={transit}
+        onSkip={() => {
+          if (pendingTargetRef.current !== null) finishTransit(pendingTargetRef.current);
+        }}
+      />
       {/* Dynamic deep-space sector atmosphere (pure CSS radial gradient crossfade) */}
       <div className="cw-sky" aria-hidden="true">
         {WORLDS.map((w, idx) => (
@@ -306,16 +403,16 @@ export default function GalaxyVoyage({ onNavigate }) {
       {/* Lightweight realistic deep-space starfield */}
       <GalaxyVoyageCanvas />
 
-      {/* Sleek Space Shuttle gliding horizontally across deep space as you scroll */}
-      <div className="cw-shuttle-lane" aria-hidden="true">
-        <div ref={shuttleRef} className="cw-shuttle-pilot">
-          <SpaceShuttle accentColor={activeWorld.accent} />
-        </div>
-      </div>
-
       {/* Top HUD matching the reference screenshot: Brand left · CABIN ANNOUNCEMENT center · Jump & Jungle right */}
       <header className="cw-hud">
-        <a href="#planet-about" className="cw-brand">
+        <a
+          href="#planet-about"
+          className="cw-brand"
+          onClick={(e) => {
+            e.preventDefault();
+            launchMovieTransit(0);
+          }}
+        >
           <span className="cw-brand-mark">{profile.monogram}</span>
           <span className="cw-brand-text">{profile.name}</span>
         </a>
@@ -328,13 +425,14 @@ export default function GalaxyVoyage({ onNavigate }) {
         <div className="cw-hud-right">
           <div className="cw-jump-dots" aria-label="Jump to planet">
             {WORLDS.map((w, idx) => (
-              <a
+              <button
                 key={w.id}
-                href={`#${w.id}`}
+                type="button"
                 className={`cw-jump-dot ${idx === activeIdx ? 'active' : ''}`}
                 style={{ '--dot-c': w.accent }}
                 title={w.title}
                 aria-label={w.title}
+                onClick={() => launchMovieTransit(idx)}
               />
             ))}
           </div>
@@ -745,6 +843,49 @@ export default function GalaxyVoyage({ onNavigate }) {
                   <div className="cw-metric-sub">{m.note}</div>
                 </div>
               ))}
+            </div>
+
+            {/* Curated Certificates Showcase (clean, uncluttered, direct PDF links) */}
+            <div className="cw-certs-wrap">
+              <div className="cw-certs-head">
+                <div className="cw-certs-title-row">
+                  <Award size={18} className="cw-certs-icon" />
+                  <h3 className="cw-certs-heading">SELECTED CERTIFICATES</h3>
+                </div>
+                <a
+                  href={certificatesRepoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="cw-certs-all"
+                >
+                  <span>All Certificates on GitHub</span>
+                  <ExternalLink size={13} />
+                </a>
+              </div>
+
+              <div className="cw-certs-grid">
+                {certificates.map((cert) => (
+                  <a
+                    key={cert.id}
+                    href={cert.pdfUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="cw-surface cw-cert-card"
+                    style={{ '--card-accent': cert.accent }}
+                  >
+                    <div className="cw-cert-top">
+                      <span className="cw-cert-tag">{cert.tag}</span>
+                      <span className="cw-cert-date">{cert.date}</span>
+                    </div>
+                    <h4 className="cw-cert-title">{cert.title}</h4>
+                    <div className="cw-cert-issuer">{cert.issuer}</div>
+                    <div className="cw-cert-link">
+                      <span>View PDF</span>
+                      <ExternalLink size={12} />
+                    </div>
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         </section>

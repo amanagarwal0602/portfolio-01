@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Copy, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
+import { Award, Check, Copy, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from '../components/BrandIcons';
 import JungleCanvas from './JungleCanvas';
 import { AnimalIcon } from './JungleIcons';
 import junglePortrait from '../assets/amit-jungle-portrait.jpg';
 import {
+  certificates,
+  certificatesRepoUrl,
   competitiveStats,
   heroStats,
   impactMetrics,
@@ -488,6 +490,43 @@ export default function JunglePortfolio({ onNavigate }) {
                     <div className="j-stat-sub">{m.note}</div>
                   </div>
                 ))}
+              </div>
+
+              <div className="j-certs-section">
+                <div className="j-certs-head">
+                  <h3 className="j-certs-title">
+                    <Award size={17} /> Selected Certificates
+                  </h3>
+                  <a
+                    href={certificatesRepoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="j-text-link"
+                  >
+                    All on GitHub <ExternalLink size={13} />
+                  </a>
+                </div>
+                <div className="j-certs-grid">
+                  {certificates.map((cert) => (
+                    <a
+                      key={cert.id}
+                      href={cert.pdfUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="j-cert-card"
+                    >
+                      <div className="j-cert-meta">
+                        <span>{cert.tag}</span>
+                        <span>{cert.date}</span>
+                      </div>
+                      <div className="j-cert-name">{cert.title}</div>
+                      <div className="j-cert-issuer">{cert.issuer}</div>
+                      <div className="j-cert-open">
+                        View PDF <ExternalLink size={12} />
+                      </div>
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
           </section>

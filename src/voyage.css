@@ -181,6 +181,9 @@ html {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   background: rgba(255, 255, 255, 0.28);
   transition: transform 0.2s ease, background-color 0.2s ease;
 }
@@ -1036,10 +1039,405 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   .cw-portrait-ring,
-  .cw-shuttle-plume {
+  .cw-shuttle-plume,
+  .cw-shell.cw-shaking {
     animation: none;
   }
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* =============================================================
+   CURATED CERTIFICATES SHOWCASE (INSIDE PLANET ACHIEVEMENTS)
+   ============================================================= */
+.cw-certs-wrap {
+  margin-top: 2.2rem;
+}
+
+.cw-certs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+}
+
+.cw-certs-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.cw-certs-icon {
+  color: var(--w-accent);
+}
+
+.cw-certs-heading {
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: #f8fafc;
+}
+
+.cw-certs-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--w-accent);
+  transition: opacity 0.2s ease;
+}
+
+.cw-certs-all:hover {
+  opacity: 0.78;
+}
+
+.cw-certs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+.cw-cert-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.35rem;
+  text-decoration: none;
+  color: #f8fafc;
+  background: rgba(22, 8, 5, 0.78);
+  border-color: rgba(253, 186, 116, 0.2);
+}
+
+.cw-cert-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--card-accent, var(--w-accent));
+}
+
+.cw-cert-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.cw-cert-tag {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--card-accent, var(--w-accent));
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--card-accent, var(--w-accent));
+}
+
+.cw-cert-date {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.64rem;
+  color: rgba(244, 226, 216, 0.68);
+}
+
+.cw-cert-title {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #fffaf5;
+}
+
+.cw-cert-issuer {
+  font-size: 0.78rem;
+  color: rgba(244, 226, 216, 0.72);
+  margin-top: 0.25rem;
+  margin-bottom: 0.85rem;
+  flex: 1;
+}
+
+.cw-cert-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--card-accent, var(--w-accent));
+  margin-top: auto;
+}
+
+/* =============================================================
+   MOVIE TRANSIT OVERLAY: BIG ROCKET LAUNCH, WARP & SHAKE
+   ============================================================= */
+.cw-shell.cw-shaking {
+  animation: cwRumble 0.38s linear infinite;
+}
+
+@keyframes cwRumble {
+  0% { transform: translate3d(0, 0, 0); }
+  12% { transform: translate3d(-4px, 3px, 0); }
+  25% { transform: translate3d(5px, -3px, 0); }
+  37% { transform: translate3d(-5px, -2px, 0); }
+  50% { transform: translate3d(4px, 4px, 0); }
+  62% { transform: translate3d(-3px, 2px, 0); }
+  75% { transform: translate3d(4px, -4px, 0); }
+  87% { transform: translate3d(-2px, 3px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.tm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  animation: tmFadeIn 0.24s ease forwards;
+}
+
+@keyframes tmFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.tm-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Cinema letterbox bars */
+.tm-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 46px;
+  background: #020304;
+  z-index: 12;
+  transition: transform 0.35s ease;
+}
+
+.tm-bar.top { top: 0; }
+.tm-bar.bottom { bottom: 0; }
+
+/* Hyperspace streaks */
+.tm-streaks {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tm-streak {
+  position: absolute;
+  right: -360px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, #ffffff 48%, var(--tm-accent) 100%);
+  opacity: 0.78;
+  animation: tmStreak 0.55s linear infinite;
+  will-change: transform;
+}
+
+.tm-overlay.rev .tm-streak {
+  right: auto;
+  left: -360px;
+  animation-name: tmStreakRev;
+}
+
+@keyframes tmStreak {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-165vw, 0, 0); }
+}
+
+@keyframes tmStreakRev {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(165vw, 0, 0); }
+}
+
+/* Approaching giant destination planet */
+.tm-planet-approach {
+  position: absolute;
+  width: clamp(460px, 62vw, 860px);
+  z-index: 3;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform: scale(0.2);
+  opacity: 0.25;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+}
+
+.tm-overlay.phase-warp .tm-planet-approach {
+  transform: scale(0.68);
+  opacity: 0.82;
+}
+
+.tm-overlay.phase-landing .tm-planet-approach {
+  transform: scale(1.16);
+  opacity: 1;
+}
+
+/* Landing shockwave ring */
+.tm-shockwave {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 3px solid var(--tm-accent);
+  opacity: 0;
+  transform: scale(0.4);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.tm-overlay.phase-landing .tm-shockwave {
+  animation: tmShock 0.68s ease-out forwards;
+}
+
+@keyframes tmShock {
+  0% { opacity: 0.9; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(6.2); }
+}
+
+/* HUGE ROARING SPACE ROCKET */
+.tm-big-rocket-wrap {
+  position: relative;
+  z-index: 8;
+  width: clamp(240px, 34vw, 440px);
+  will-change: transform, opacity;
+  pointer-events: none;
+  transform: translate3d(-44vw, 8vh, 0) rotate(-10deg) scale(0.95);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.tm-overlay.rev .tm-big-rocket-wrap {
+  transform: translate3d(44vw, 8vh, 0) rotate(10deg) scaleX(-1) scale(0.95);
+}
+
+.tm-overlay.phase-ignition .tm-big-rocket-wrap {
+  transform: translate3d(-22vw, 4vh, 0) rotate(-6deg) scale(1.02);
+}
+
+.tm-overlay.rev.phase-ignition .tm-big-rocket-wrap {
+  transform: translate3d(22vw, 4vh, 0) rotate(6deg) scaleX(-1) scale(1.02);
+}
+
+.tm-overlay.phase-warp .tm-big-rocket-wrap {
+  transform: translate3d(4vw, -2vh, 0) rotate(-2deg) scale(1.18);
+}
+
+.tm-overlay.rev.phase-warp .tm-big-rocket-wrap {
+  transform: translate3d(-4vw, -2vh, 0) rotate(2deg) scaleX(-1) scale(1.18);
+}
+
+.tm-overlay.phase-landing .tm-big-rocket-wrap {
+  transform: translate3d(22vw, -12vh, 0) rotate(-14deg) scale(0.62);
+  opacity: 0.85;
+}
+
+.tm-overlay.rev.phase-landing .tm-big-rocket-wrap {
+  transform: translate3d(-22vw, -12vh, 0) rotate(14deg) scaleX(-1) scale(0.62);
+  opacity: 0.85;
+}
+
+.tm-big-rocket .cw-shuttle-plume {
+  animation-duration: 0.14s;
+}
+
+/* Movie top announcement pill */
+.tm-hud-top {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 14;
+}
+
+.tm-pill {
+  border-color: var(--tm-accent);
+}
+
+/* Movie bottom destination caption */
+.tm-caption {
+  position: absolute;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 14;
+  text-align: center;
+  max-width: min(640px, 88vw);
+  padding: 0 1rem;
+}
+
+.tm-caption-kicker {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--tm-accent);
+}
+
+.tm-caption-title {
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: clamp(1.35rem, 3.2vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #f8fafc;
+  margin-top: 0.25rem;
+}
+
+.tm-caption-sub {
+  font-size: 0.9rem;
+  color: rgba(241, 245, 249, 0.86);
+  margin-top: 0.35rem;
+}
+
+.tm-skip {
+  position: absolute;
+  bottom: 62px;
+  right: 24px;
+  z-index: 16;
+  padding: 0.36rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(5, 8, 12, 0.8);
+  color: rgba(248, 250, 252, 0.85);
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+}
+
+.tm-skip:hover {
+  border-color: var(--tm-accent);
+  color: var(--tm-accent);
+}
+
+@media (max-width: 720px) {
+  .tm-bar {
+    height: 30px;
+  }
+
+  .tm-hud-top {
+    top: 46px;
+    max-width: 92vw;
+  }
+
+  .tm-caption {
+    bottom: 68px;
+  }
+
+  .tm-skip {
+    bottom: 42px;
+    right: 14px;
   }
 }
