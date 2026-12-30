@@ -15,15 +15,19 @@ const STREAKS = [
   { top: '68%', w: '340px', d: '0.11s' },
 ];
 
-export default function PlanetTransitOverlay({
-  transit,
-  onSkip,
-}) {
+export default function PlanetTransitOverlay({ transit, onSkip }) {
   if (!transit) return null;
 
   const { from, to, phase, direction } = transit;
-  const announcement =
-    phase === 'ignition'
+  const isReverse = direction < 0;
+
+  const announcement = isReverse
+    ? phase === 'ignition'
+      ? `REVERSING · DEPARTING ${from.title}`
+      : phase === 'warp'
+        ? `RETURNING TO ${to.title}`
+        : `TOUCHDOWN · BACK ON ${to.title}`
+    : phase === 'ignition'
       ? `IGNITION · DEPARTING ${from.title}`
       : phase === 'warp'
         ? `APPROACHING ${to.title}`
@@ -31,19 +35,20 @@ export default function PlanetTransitOverlay({
 
   return (
     <div
-      className={`tm-overlay phase-${phase} ${direction < 0 ? 'rev' : 'fwd'}`}
+      className={`tm-overlay phase-${phase} ${isReverse ? 'rev' : 'fwd'}`}
       style={{ '--tm-accent': to.accent }}
       role="dialog"
-      aria-label={`Traveling to ${to.title}`}
+      aria-label={`${isReverse ? 'Returning' : 'Traveling'} to ${to.title}`}
     >
-      {/* Cinema background tinted to target planet */}
-      <div className="tm-bg" style={{ background: to.bg }} />
+      {/* Pure deep space backdrop fading subtly to destination tint as planet grows */}
+      <div className="tm-bg" />
+      <div className="tm-bg-tint" style={{ background: to.bg }} />
 
-      {/* Crisp letterbox cinema bars */}
+      {/* Cinema letterbox bars */}
       <div className="tm-bar top" />
       <div className="tm-bar bottom" />
 
-      {/* Hyperspace warp streaks rushing past */}
+      {/* Hyperspace streaks rushing past */}
       <div className="tm-streaks" aria-hidden="true">
         {STREAKS.map((s, idx) => (
           <span
@@ -58,7 +63,8 @@ export default function PlanetTransitOverlay({
         ))}
       </div>
 
-      {/* Expanding target ringed planet approaching ahead */}
+      {/* Tiny distant star seed -> grows seamlessly into the full ringed planet */}
+      <div className="tm-star-seed" aria-hidden="true" />
       <div className="tm-planet-approach" aria-hidden="true">
         <GiantPlanet id={`tm-${to.id}`} {...to.planet} />
       </div>
@@ -66,12 +72,12 @@ export default function PlanetTransitOverlay({
       {/* Touchdown shockwave ring */}
       <div className="tm-shockwave" aria-hidden="true" />
 
-      {/* HUGE Space Rocket roaring across the full screen */}
+      {/* HUGE roaring space rocket (flies forward L->R, or backwards R->L when returning up) */}
       <div className="tm-big-rocket-wrap" aria-hidden="true">
         <SpaceShuttle accentColor={to.accent} detailed className="tm-big-rocket" />
       </div>
 
-      {/* Movie Cabin Announcement */}
+      {/* Movie cabin announcement */}
       <div className="tm-hud-top">
         <div className="cw-announcement tm-pill">
           <Volume2 size={14} className="cw-ann-icon" />
@@ -79,18 +85,24 @@ export default function PlanetTransitOverlay({
         </div>
       </div>
 
-      {/* Destination welcome teaser inside the cinema cut */}
+      {/* Destination caption */}
       <div className="tm-caption">
         <div className="tm-caption-kicker">
-          {phase === 'landing' ? 'NOW ENTERING' : 'COURSE LOCKED'}
+          {phase === 'landing'
+            ? isReverse
+              ? 'BACK IN ORBIT'
+              : 'NOW ENTERING'
+            : isReverse
+              ? 'REVERSE COURSE LOCKED'
+              : 'COURSE LOCKED'}
         </div>
         <div className="tm-caption-title">{to.title}</div>
         <p className="tm-caption-sub">{to.invite}</p>
       </div>
 
-      {/* Optional subtle skip button */}
+      {/* Skip hint (clickable or press Spacebar) */}
       <button type="button" className="tm-skip" onClick={onSkip}>
-        SKIP
+        SKIP · SPACE
       </button>
     </div>
   );

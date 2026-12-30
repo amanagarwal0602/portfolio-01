@@ -1212,6 +1212,23 @@ html {
   position: absolute;
   inset: 0;
   z-index: 0;
+  background: #020306;
+}
+
+.tm-bg-tint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.14;
+  transition: opacity 0.95s ease;
+}
+
+.tm-overlay.phase-warp .tm-bg-tint {
+  opacity: 0.68;
+}
+
+.tm-overlay.phase-landing .tm-bg-tint {
+  opacity: 1;
 }
 
 /* Cinema letterbox bars */
@@ -1264,21 +1281,46 @@ html {
   to { transform: translate3d(165vw, 0, 0); }
 }
 
-/* Approaching giant destination planet */
+/* Bright distant star seed that turns into the growing planet */
+.tm-star-seed {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 40px 16px var(--tm-accent);
+  z-index: 4;
+  pointer-events: none;
+  opacity: 1;
+  transform: scale(0.75);
+  transition: transform 0.65s ease, opacity 0.55s ease;
+}
+
+.tm-overlay.phase-warp .tm-star-seed {
+  transform: scale(2.8);
+  opacity: 0.35;
+}
+
+.tm-overlay.phase-landing .tm-star-seed {
+  transform: scale(4);
+  opacity: 0;
+}
+
+/* Approaching giant destination planet growing from a TINY STAR point! */
 .tm-planet-approach {
   position: absolute;
   width: clamp(460px, 62vw, 860px);
   z-index: 3;
   pointer-events: none;
   will-change: transform, opacity;
-  transform: scale(0.2);
-  opacity: 0.25;
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+  transform: scale(0.025);
+  opacity: 0.12;
+  transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
 }
 
 .tm-overlay.phase-warp .tm-planet-approach {
-  transform: scale(0.68);
-  opacity: 0.82;
+  transform: scale(0.58);
+  opacity: 0.92;
 }
 
 .tm-overlay.phase-landing .tm-planet-approach {
@@ -1467,4 +1509,86 @@ html {
   background: var(--w-accent);
   color: #160704;
   transform: translateY(-2px);
+}
+
+.cw-brand-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.cw-world-enter {
+  animation: cwWorldReveal 0.45s ease-out;
+}
+
+@keyframes cwWorldReveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Distant Star Horizon Beacons (Zero spoilers of next planet!) */
+.cw-star-horizon {
+  display: flex;
+  justify-content: center;
+  padding: 4.5rem 0 1rem;
+}
+
+.cw-star-beacon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(241, 247, 243, 0.72);
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.cw-star-beacon:hover {
+  color: var(--beacon-c);
+  transform: translateY(-2px);
+}
+
+.cw-star-beacon.top {
+  margin-bottom: 1.4rem;
+}
+
+.cw-star-beacon.bottom {
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.cw-tiny-star {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px 2px var(--beacon-c);
+}
+
+.cw-distant-star {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 18px 6px var(--beacon-c);
+  animation: cwStarPulse 2s ease-in-out infinite;
+}
+
+.cw-star-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--beacon-c);
+}
+
+@keyframes cwStarPulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.78; }
+  50% { transform: scale(1.32); opacity: 1; }
 }

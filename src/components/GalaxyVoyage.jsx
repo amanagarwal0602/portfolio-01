@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ArrowDown,
+  ArrowUp,
   Award,
   Check,
   Copy,
@@ -115,7 +117,7 @@ const WORLDS = [
     short: 'Achievements',
     title: 'PLANET ACHIEVEMENTS',
     announcement: 'ARRIVING AT PLANET ACHIEVEMENTS',
-    invite: "Here you'll see my CodeChef 3-Star rating, 115+ LeetCode problems, and verified impact numbers.",
+    invite: "Here you'll see my CodeChef 3-Star rating, 115+ LeetCode problems, impact, and certificates.",
     moonLabel: 'MOON OF ACHIEVEMENTS',
     moonTitle: '3★ CODECHEF',
     side: 'left',
@@ -168,182 +170,213 @@ export default function GalaxyVoyage({ onNavigate }) {
   const [transit, setTransit] = useState(null);
   const [shaking, setShaking] = useState(false);
 
-  const worldRefs = useRef([]);
-  const planetRefs = useRef([]);
-  const moonRefs = useRef([]);
+  const planetRef = useRef(null);
+  const moonRef = useRef(null);
   const activeIdxRef = useRef(0);
   const transitActiveRef = useRef(false);
   const cooldownUntilRef = useRef(0);
   const timersRef = useRef([]);
   const pendingTargetRef = useRef(null);
+  const touchStartYRef = useRef(null);
+  const edgeAccumulatorRef = useRef(0);
 
   const activeWorld = WORLDS[activeIdx];
+  const prevWorld = activeIdx > 0 ? WORLDS[activeIdx - 1] : null;
+  const nextWorld = activeIdx < WORLDS.length - 1 ? WORLDS[activeIdx + 1] : null;
 
-  const clearTransitTimers = () => {
+  const clearTransitTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
-  };
+  }, []);
 
-  const finishTransit = (targetIdx) => {
-    clearTransitTimers();
-    const el = worldRefs.current[targetIdx];
-    if (el) {
-      window.scrollTo({ top: el.offsetTop, behavior: 'auto' });
-    }
-    document.body.style.overflow = '';
-    setShaking(false);
-    setTransit(null);
-    setActiveIdx(targetIdx);
-    activeIdxRef.current = targetIdx;
-    transitActiveRef.current = false;
-    cooldownUntilRef.current = performance.now() + 1400;
-  };
+  const finishTransit = useCallback(
+    (targetIdx) => {
+      clearTransitTimers();
+      document.body.style.overflow = '';
+      setShaking(false);
+      setTransit(null);
+      setActiveIdx(targetIdx);
+      activeIdxRef.current = targetIdx;
+      transitActiveRef.current = false;
+      edgeAccumulatorRef.current = 0;
+      cooldownUntilRef.current = performance.now() + 950;
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [clearTransitTimers]
+  );
 
-  const launchMovieTransit = (targetIdx, fromIdxOverride) => {
-    if (targetIdx < 0 || targetIdx >= WORLDS.length) return;
-    const fromIdx = fromIdxOverride ?? activeIdxRef.current;
-    if (targetIdx === fromIdx || transitActiveRef.current) return;
+  const launchMovieTransit = useCallback(
+    (targetIdx) => {
+      if (targetIdx < 0 || targetIdx >= WORLDS.length) return;
+      const fromIdx = activeIdxRef.current;
+      if (targetIdx === fromIdx || transitActiveRef.current) return;
 
-    const prefersReduced =
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      finishTransit(targetIdx);
-      return;
-    }
+      const prefersReduced =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        finishTransit(targetIdx);
+        return;
+      }
 
-    clearTransitTimers();
-    transitActiveRef.current = true;
-    pendingTargetRef.current = targetIdx;
-    const direction = targetIdx > fromIdx ? 1 : -1;
-    const from = WORLDS[fromIdx];
-    const to = WORLDS[targetIdx];
+      clearTransitTimers();
+      transitActiveRef.current = true;
+      pendingTargetRef.current = targetIdx;
+      edgeAccumulatorRef.current = 0;
+      const direction = targetIdx > fromIdx ? 1 : -1;
+      const from = WORLDS[fromIdx];
+      const to = WORLDS[targetIdx];
 
-    // Freeze everything while the movie transition plays
-    document.body.style.overflow = 'hidden';
-    setTransit({ from, to, phase: 'ignition', direction });
-    setShaking(true);
+      document.body.style.overflow = 'hidden';
+      setTransit({ from, to, phase: 'ignition', direction });
+      setShaking(true);
 
-    // Phase 2: Big rocket warps full screen & quietly aligns viewport to destination
-    timersRef.current.push(
-      window.setTimeout(() => {
-        setShaking(false);
-        setTransit({ from, to, phase: 'warp', direction });
-        const el = worldRefs.current[targetIdx];
-        if (el) window.scrollTo({ top: el.offsetTop, behavior: 'auto' });
-        setActiveIdx(targetIdx);
-        activeIdxRef.current = targetIdx;
-      }, 420)
-    );
+      // Phase 2: Big rocket blasts across deep space as destination grows from tiny star -> planet
+      timersRef.current.push(
+        window.setTimeout(() => {
+          setShaking(false);
+          setTransit({ from, to, phase: 'warp', direction });
+          setActiveIdx(targetIdx);
+          activeIdxRef.current = targetIdx;
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }, 420)
+      );
 
-    // Phase 3: Entering planet atmosphere, touchdown shockwave & landing rumble
-    timersRef.current.push(
-      window.setTimeout(() => {
-        setTransit({ from, to, phase: 'landing', direction });
-        setShaking(true);
-      }, 1220)
-    );
+      // Phase 3: Entering planet atmosphere, touchdown shockwave & landing vibration
+      timersRef.current.push(
+        window.setTimeout(() => {
+          setTransit({ from, to, phase: 'landing', direction });
+          setShaking(true);
+        }, 1480)
+      );
 
-    timersRef.current.push(
-      window.setTimeout(() => {
-        setShaking(false);
-      }, 1620)
-    );
+      timersRef.current.push(
+        window.setTimeout(() => {
+          setShaking(false);
+        }, 1860)
+      );
 
-    // Phase 4: Reveal destination planet environment cleanly
-    timersRef.current.push(
-      window.setTimeout(() => {
-        document.body.style.overflow = '';
-        setTransit(null);
-        transitActiveRef.current = false;
-        cooldownUntilRef.current = performance.now() + 1400;
-      }, 1900)
-    );
-  };
+      // Phase 4: Reveal destination planet environment cleanly
+      timersRef.current.push(
+        window.setTimeout(() => {
+          document.body.style.overflow = '';
+          setTransit(null);
+          transitActiveRef.current = false;
+          cooldownUntilRef.current = performance.now() + 950;
+        }, 2120)
+      );
+    },
+    [clearTransitTimers, finishTransit]
+  );
 
   useEffect(() => {
     return () => {
       clearTransitTimers();
       document.body.style.overflow = '';
     };
-  }, []);
+  }, [clearTransitTimers]);
 
-  // Trigger big-rocket movie transition smoothly when scrolling into a new planet zone
+  // Press SPACE or ESCAPE during the movie cut to skip straight to the planet
   useEffect(() => {
-    const sections = worldRefs.current.filter(Boolean);
-    if (!sections.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (transitActiveRef.current) return;
-        const hit = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (!hit) return;
-
-        const nextIdx = Number(hit.target.dataset.worldIdx);
-        if (Number.isNaN(nextIdx) || nextIdx === activeIdxRef.current) return;
-
-        const now = performance.now();
-        if (now < cooldownUntilRef.current) {
-          setActiveIdx(nextIdx);
-          activeIdxRef.current = nextIdx;
-          return;
+    if (!transit) return;
+    const onKeyDown = (e) => {
+      if (e.code === 'Space' || e.key === ' ' || e.key === 'Escape') {
+        e.preventDefault();
+        if (pendingTargetRef.current !== null) {
+          finishTransit(pendingTargetRef.current);
         }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [transit, finishTransit]);
 
-        // Launch movie cut only when user crosses forward or backward into a new planet
-        launchMovieTransit(nextIdx, activeIdxRef.current);
-      },
-      { rootMargin: '-32% 0px -46% 0px', threshold: [0.05, 0.25] }
-    );
+  // Scroll-boundary launch: NO peeking of the next planet!
+  // Scroll down past the bottom star horizon -> launch forward.
+  // Scroll up at the top of a planet -> rocket flies backwards to return.
+  useEffect(() => {
+    const canTrigger = () =>
+      !transitActiveRef.current && performance.now() >= cooldownUntilRef.current;
 
-    sections.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const onWheel = (e) => {
+      if (!canTrigger()) return;
+      const vh = window.innerHeight || 800;
+      const scrollY = window.scrollY;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+      const atBottom = scrollY >= maxScroll - 8;
+      const atTop = scrollY <= 4;
 
-  // Single ultra-lightweight RAF scroll loop: ZERO React re-renders!
-  // Drives left-right galaxy panning for giant planets, orbiting moons & gliding shuttle.
+      if (e.deltaY > 12 && atBottom && activeIdxRef.current < WORLDS.length - 1) {
+        edgeAccumulatorRef.current += e.deltaY;
+        if (edgeAccumulatorRef.current > 65) {
+          launchMovieTransit(activeIdxRef.current + 1);
+        }
+      } else if (e.deltaY < -12 && atTop && activeIdxRef.current > 0) {
+        edgeAccumulatorRef.current += Math.abs(e.deltaY);
+        if (edgeAccumulatorRef.current > 65) {
+          launchMovieTransit(activeIdxRef.current - 1);
+        }
+      } else {
+        edgeAccumulatorRef.current = 0;
+      }
+    };
+
+    const onTouchStart = (e) => {
+      touchStartYRef.current = e.touches[0]?.clientY ?? null;
+    };
+
+    const onTouchEnd = (e) => {
+      if (!canTrigger() || touchStartYRef.current === null) return;
+      const endY = e.changedTouches[0]?.clientY ?? touchStartYRef.current;
+      const dy = touchStartYRef.current - endY;
+      touchStartYRef.current = null;
+      if (Math.abs(dy) < 55) return;
+
+      const vh = window.innerHeight || 800;
+      const scrollY = window.scrollY;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+
+      if (dy > 0 && scrollY >= maxScroll - 14 && activeIdxRef.current < WORLDS.length - 1) {
+        launchMovieTransit(activeIdxRef.current + 1);
+      } else if (dy < 0 && scrollY <= 8 && activeIdxRef.current > 0) {
+        launchMovieTransit(activeIdxRef.current - 1);
+      }
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [launchMovieTransit]);
+
+  // Smooth horizontal parallax of active planet & moon as user scrolls inside the planet
   useEffect(() => {
     const prefersReduced =
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
     let ticking = false;
-
     const update = () => {
       ticking = false;
       const vh = window.innerHeight || 800;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const isLeft = activeWorld.side === 'left';
+      const dir = isLeft ? 1 : -1;
 
-      // Pan each giant planet & its cratered moon horizontally with depth!
-      for (let i = 0; i < WORLDS.length; i++) {
-        const sec = worldRefs.current[i];
-        const pEl = planetRefs.current[i];
-        const mEl = moonRefs.current[i];
-        if (!sec || !pEl) continue;
-
-        const rect = sec.getBoundingClientRect();
-        // Skip off-screen worlds for maximum FPS
-        if (rect.bottom < -vh * 0.5 || rect.top > vh * 1.5) continue;
-
-        const effectiveH = Math.min(rect.height, vh);
-        const centerOffset = (rect.top + effectiveH * 0.5 - vh * 0.5) / vh;
-        const clamped = Math.max(-1.4, Math.min(1.4, centerOffset));
-        const isLeft = WORLDS[i].side === 'left';
-        const dir = isLeft ? 1 : -1;
-
-        // Horizontal camera pan + smooth planet expansion as it arrives in view
-        const px = -clamped * 120 * dir;
-        const py = clamped * 44;
-        const scale = 0.88 + (1 - Math.min(1, Math.abs(clamped))) * 0.16;
-
-        pEl.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-
-        if (mEl) {
-          const mx = clamped * 38 * dir;
-          const my = clamped * 14;
-          const mScale = 0.92 + (1 - Math.min(1, Math.abs(clamped))) * 0.1;
-          mEl.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0) scale(${mScale.toFixed(3)})`;
-        }
+      if (planetRef.current) {
+        const px = ratio * -90 * dir;
+        const py = ratio * 36;
+        const scale = 1 + ratio * 0.08;
+        planetRef.current.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+      }
+      if (moonRef.current) {
+        const mx = ratio * 42 * dir;
+        const my = ratio * 16;
+        moonRef.current.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0)`;
       }
     };
 
@@ -361,7 +394,7 @@ export default function GalaxyVoyage({ onNavigate }) {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, []);
+  }, [activeIdx, activeWorld.side]);
 
   const handleCopyEmail = async () => {
     try {
@@ -388,40 +421,35 @@ export default function GalaxyVoyage({ onNavigate }) {
       className={`cw-shell ${shaking ? 'cw-shaking' : ''}`}
       style={{ '--w-accent': activeWorld.accent }}
     >
-      {/* Full-screen Movie Transit: Big Rocket Launch -> Warp -> Touchdown -> Planet Reveal */}
+      {/* Full-screen Movie Transit: Star -> Expanding Planet + Big Rocket + Spacebar Skip */}
       <PlanetTransitOverlay
         transit={transit}
         onSkip={() => {
           if (pendingTargetRef.current !== null) finishTransit(pendingTargetRef.current);
         }}
       />
-      {/* Dynamic deep-space sector atmosphere (pure CSS radial gradient crossfade) */}
+
+      {/* Sector atmosphere background */}
       <div className="cw-sky" aria-hidden="true">
-        {WORLDS.map((w, idx) => (
-          <div
-            key={w.id}
-            className={`cw-sky-layer ${idx === activeIdx ? 'active' : ''}`}
-            style={{ background: w.bg }}
-          />
-        ))}
+        <div
+          className="cw-sky-layer active"
+          style={{ background: activeWorld.bg }}
+        />
       </div>
 
-      {/* Lightweight realistic deep-space starfield */}
       <GalaxyVoyageCanvas />
 
-      {/* Top HUD matching the reference screenshot: Brand left · CABIN ANNOUNCEMENT center · Jump & Jungle right */}
+      {/* Top HUD */}
       <header className="cw-hud">
-        <a
-          href="#planet-about"
-          className="cw-brand"
-          onClick={(e) => {
-            e.preventDefault();
-            launchMovieTransit(0);
-          }}
+        <button
+          type="button"
+          className="cw-brand cw-brand-btn"
+          onClick={() => launchMovieTransit(0)}
+          title="Return to Planet About Me"
         >
           <span className="cw-brand-mark">{profile.monogram}</span>
           <span className="cw-brand-text">{profile.name}</span>
-        </a>
+        </button>
 
         <div className="cw-announcement" role="status" aria-live="polite">
           <Volume2 size={14} className="cw-ann-icon" />
@@ -455,524 +483,439 @@ export default function GalaxyVoyage({ onNavigate }) {
         </div>
       </header>
 
+      {/* ONLY the current active planet is rendered — next planet stays a tiny distant star! */}
       <main className="cw-main">
-        {/* ======================================================
-            WORLD 01 — PLANET ABOUT ME (GOLD)
-            ====================================================== */}
         <section
-          id="planet-about"
-          data-world-idx={0}
-          ref={(el) => { worldRefs.current[0] = el; }}
-          className="cw-world left"
-          style={{ '--w-accent': WORLDS[0].accent }}
+          key={activeWorld.id}
+          id={activeWorld.id}
+          className={`cw-world cw-world-enter ${activeWorld.side}`}
+          style={{ '--w-accent': activeWorld.accent }}
         >
-          <div className="cw-backdrop-planet left" ref={(el) => { planetRefs.current[0] = el; }}>
-            <GiantPlanet id="about" {...WORLDS[0].planet} />
+          <div
+            className={`cw-backdrop-planet ${activeWorld.side}`}
+            ref={planetRef}
+            aria-hidden="true"
+          >
+            <GiantPlanet
+              id={activeWorld.id}
+              {...activeWorld.planet}
+              flip={activeWorld.side === 'right'}
+            />
           </div>
 
           <div className="cw-inner">
-            <div className="cw-world-hero-row">
+            {/* Subtle return star beacon at top when on later planets */}
+            {prevWorld && (
+              <button
+                type="button"
+                className="cw-star-beacon top"
+                style={{ '--beacon-c': prevWorld.accent }}
+                onClick={() => launchMovieTransit(activeIdx - 1)}
+              >
+                <span className="cw-tiny-star" />
+                <ArrowUp size={12} />
+                <span>Scroll up to return</span>
+              </button>
+            )}
+
+            <div
+              className={`cw-world-hero-row ${activeWorld.side === 'right' ? 'reverse' : ''}`}
+            >
               <div className="cw-world-head">
-                <div className="cw-world-title">{WORLDS[0].title}</div>
-                <p className="cw-world-invite">{WORLDS[0].invite}</p>
+                <div className="cw-world-title">{activeWorld.title}</div>
+                <p className="cw-world-invite">{activeWorld.invite}</p>
               </div>
-              <div className="cw-orbit-moon" ref={(el) => { moonRefs.current[0] = el; }}>
-                <div className="cw-moon-kicker">{WORLDS[0].moonLabel}</div>
-                <CraterMoon id="about" {...WORLDS[0].moon} size={136} />
-                <div className="cw-moon-title">{WORLDS[0].moonTitle}</div>
+              <div className="cw-orbit-moon" ref={moonRef}>
+                <div className="cw-moon-kicker">{activeWorld.moonLabel}</div>
+                <CraterMoon id={activeWorld.id} {...activeWorld.moon} size={136} />
+                <div className="cw-moon-title">{activeWorld.moonTitle}</div>
               </div>
             </div>
 
-            <div className="cw-about-layout">
-              <div className="cw-open-content">
-                <h1 className="cw-hero-name">{profile.name}</h1>
-                <p className="cw-hero-tag">{profile.tagline}</p>
-                <p className="cw-hero-bio">{profile.objective}</p>
+            {/* WORLD 01: ABOUT ME */}
+            {activeWorld.id === 'planet-about' && (
+              <div className="cw-about-layout">
+                <div className="cw-open-content">
+                  <h1 className="cw-hero-name">{profile.name}</h1>
+                  <p className="cw-hero-tag">{profile.tagline}</p>
+                  <p className="cw-hero-bio">{profile.objective}</p>
 
-                <div className="cw-links-row">
-                  <a href={profile.github} target="_blank" rel="noreferrer" className="cw-pill-btn solid">
-                    <GithubIcon size={15} />
-                    <span>GitHub</span>
+                  <div className="cw-links-row">
+                    <a href={profile.github} target="_blank" rel="noreferrer" className="cw-pill-btn solid">
+                      <GithubIcon size={15} />
+                      <span>GitHub</span>
+                    </a>
+                    <a href={profile.linkedin} target="_blank" rel="noreferrer" className="cw-pill-btn">
+                      <LinkedinIcon size={15} />
+                      <span>LinkedIn</span>
+                    </a>
+                    <span className="cw-loc">
+                      <MapPin size={13} />
+                      {profile.location}
+                    </span>
+                  </div>
+
+                  <div className="cw-metrics-strip">
+                    {heroStats.map((s) => (
+                      <div key={s.label} className="cw-metric-item">
+                        <div className="cw-metric-val">{s.value}</div>
+                        <div className="cw-metric-label">{s.label}</div>
+                        <div className="cw-metric-sub">{s.sub}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="cw-portrait-box">
+                  <div className="cw-portrait-ring" />
+                  <div className="cw-portrait-inner">
+                    <img src={starPortrait} alt="Amit Agarwal" className="cw-portrait-img" />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* WORLD 02: SKILLS */}
+            {activeWorld.id === 'planet-skills' && (
+              <div className="cw-skills-grid">
+                {skillConstellations.map((group) => (
+                  <div key={group.id} className="cw-surface">
+                    <div className="cw-surface-head">
+                      <h3>{group.title}</h3>
+                      <span>{group.code}</span>
+                    </div>
+                    <div className="cw-chip-row">
+                      {group.items.map((item) => (
+                        <span key={item} className="cw-chip">
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+
+                <div className="cw-surface">
+                  <div className="cw-surface-head">
+                    <h3>Soft Skills</h3>
+                    <span>05</span>
+                  </div>
+                  <div className="cw-chip-row">
+                    {softSkills.map((s) => (
+                      <span key={s} className="cw-chip subtle">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="cw-surface">
+                  <div className="cw-surface-head">
+                    <h3>Spoken Languages</h3>
+                    <span>06</span>
+                  </div>
+                  <div className="cw-lang-grid">
+                    {spokenLanguages.map((l) => (
+                      <div key={l.name} className="cw-lang-item">
+                        <strong>{l.name}</strong>
+                        <span>{l.level}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* WORLD 03: PROJECTS */}
+            {activeWorld.id === 'planet-projects' && (
+              <>
+                <div className="cw-filters">
+                  {PROJECT_FILTERS.map((f) => {
+                    const count =
+                      f === 'All'
+                        ? projects.length
+                        : projects.filter((p) => p.status === f).length;
+                    return (
+                      <button
+                        key={f}
+                        type="button"
+                        className={`cw-filter-btn ${projectFilter === f ? 'active' : ''}`}
+                        onClick={() => setProjectFilter(f)}
+                      >
+                        {f} <span>{count}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="cw-projects-grid">
+                  {filteredProjects.map((project) => (
+                    <article
+                      key={project.id}
+                      className="cw-surface cw-project-card"
+                      style={{ '--card-accent': project.theme.accent }}
+                    >
+                      <div className="cw-project-top">
+                        <span
+                          className="cw-project-dot"
+                          style={{ background: project.theme.core }}
+                        />
+                        <div className="cw-project-head">
+                          <div className="cw-project-code-row">
+                            <span className="cw-project-code">
+                              #{project.code} · {project.year} · {project.category}
+                            </span>
+                            {project.status && (
+                              <span
+                                className={`project-status-badge ${STATUS_CLASS[project.status] || ''}`}
+                              >
+                                {project.status}
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="cw-project-title">{project.title}</h3>
+                          <div className="cw-project-ctx">{project.context}</div>
+                        </div>
+                      </div>
+
+                      <div className="cw-tag-row">
+                        {project.stack.map((tech) => (
+                          <span key={tech} className="cw-tag">
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+
+                      <ul className="cw-bullets">
+                        {project.highlights.map((h) => (
+                          <li key={h}>{h}</li>
+                        ))}
+                      </ul>
+
+                      {(project.githubUrl || project.liveUrl) && (
+                        <div className="cw-card-actions">
+                          {project.githubUrl && (
+                            <a
+                              href={project.githubUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="project-icon-link"
+                              aria-label={`View ${project.title} source code on GitHub`}
+                            >
+                              <GithubIcon size={15} />
+                              <span>Code</span>
+                            </a>
+                          )}
+                          {project.liveUrl && (
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="project-icon-link secondary"
+                              aria-label={`Open ${project.title} live demo`}
+                            >
+                              <ExternalLink size={14} />
+                              <span>Live</span>
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* WORLD 04: EXPERIENCE */}
+            {activeWorld.id === 'planet-experience' && (
+              <div className="cw-timeline">
+                {orbitalMilestones.map((m) => (
+                  <article
+                    key={m.id}
+                    className="cw-surface cw-milestone"
+                    style={{ '--card-accent': m.theme.accent }}
+                  >
+                    <div className="cw-milestone-orb" style={{ background: m.theme.core }} />
+                    <div className="cw-milestone-body">
+                      <div className="cw-milestone-meta">
+                        <span>{m.sector}</span>
+                        <span>·</span>
+                        <span>{m.period}</span>
+                        <span>·</span>
+                        <span>{m.location}</span>
+                      </div>
+                      <h3 className="cw-milestone-title">{m.title}</h3>
+                      <div className="cw-milestone-org">{m.organization}</div>
+
+                      <div className="cw-tag-row">
+                        {m.metrics.map((metric) => (
+                          <span key={metric} className="cw-tag">
+                            {metric}
+                          </span>
+                        ))}
+                      </div>
+
+                      <ul className="cw-bullets compact">
+                        {m.highlights.map((h) => (
+                          <li key={h}>{h}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            {/* WORLD 05: ACHIEVEMENTS & CERTIFICATES */}
+            {activeWorld.id === 'planet-achievements' && (
+              <>
+                <div className="cw-cp-grid">
+                  {competitiveStats.map((st) => (
+                    <div key={st.id} className="cw-surface cw-cp-card">
+                      <div className="cw-cp-val" style={{ color: st.color }}>
+                        {st.headline}
+                      </div>
+                      <div>
+                        <div className="cw-cp-plat">{st.platform}</div>
+                        <div className="cw-cp-sub" style={{ color: st.color }}>
+                          {st.subtitle}
+                        </div>
+                        <div className="cw-cp-detail">{st.detail}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="cw-impact-strip">
+                  {impactMetrics.map((m) => (
+                    <div key={m.label} className="cw-surface cw-impact-item">
+                      <div className="cw-metric-val">
+                        {m.prefix || ''}
+                        {m.value.toFixed(m.decimals)}
+                        {m.suffix}
+                      </div>
+                      <div className="cw-metric-label">{m.label}</div>
+                      <div className="cw-metric-sub">{m.note}</div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="cw-certs-wrap">
+                  <div className="cw-certs-head">
+                    <div className="cw-certs-title-row">
+                      <Award size={18} className="cw-certs-icon" />
+                      <h3 className="cw-certs-heading">SELECTED CERTIFICATES</h3>
+                    </div>
+                    <a
+                      href={certificatesRepoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="cw-certs-all"
+                    >
+                      <span>All Certificates on GitHub</span>
+                      <ExternalLink size={13} />
+                    </a>
+                  </div>
+
+                  <div className="cw-certs-grid">
+                    {visibleCertificates.map((cert) => (
+                      <a
+                        key={cert.id}
+                        href={cert.pdfUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="cw-surface cw-cert-card"
+                        style={{ '--card-accent': cert.accent }}
+                      >
+                        <div className="cw-cert-top">
+                          <span className="cw-cert-tag">{cert.tag}</span>
+                          <span className="cw-cert-date">{cert.date}</span>
+                        </div>
+                        <h4 className="cw-cert-title">{cert.title}</h4>
+                        <div className="cw-cert-issuer">{cert.issuer}</div>
+                        <div className="cw-cert-link">
+                          <span>View</span>
+                          <ExternalLink size={12} />
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+
+                  {hiddenCertCount > 0 && (
+                    <div className="cw-certs-more-wrap">
+                      <button
+                        type="button"
+                        className="cw-certs-more-btn"
+                        onClick={() => setShowAllCerts((prev) => !prev)}
+                      >
+                        {showAllCerts ? 'Show Less' : `More (${hiddenCertCount} more)`}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {/* WORLD 06: CONTACT */}
+            {activeWorld.id === 'planet-contact' && (
+              <>
+                <div className="cw-contact-grid">
+                  <button type="button" className="cw-surface cw-contact-tile" onClick={handleCopyEmail}>
+                    {copied ? <Check size={20} /> : <Mail size={20} />}
+                    <span className="cw-contact-k">
+                      {copied ? 'COPIED' : 'EMAIL'} <Copy size={11} />
+                    </span>
+                    <span className="cw-contact-v">{profile.email}</span>
+                  </button>
+
+                  <a href={profile.phoneHref} className="cw-surface cw-contact-tile">
+                    <Phone size={20} />
+                    <span className="cw-contact-k">PHONE</span>
+                    <span className="cw-contact-v">{profile.phone}</span>
                   </a>
+
+                  <div className="cw-surface cw-contact-tile static">
+                    <MapPin size={20} />
+                    <span className="cw-contact-k">LOCATION</span>
+                    <span className="cw-contact-v">{profile.location}</span>
+                  </div>
+                </div>
+
+                <div className="cw-contact-socials">
                   <a href={profile.linkedin} target="_blank" rel="noreferrer" className="cw-pill-btn">
                     <LinkedinIcon size={15} />
                     <span>LinkedIn</span>
                   </a>
-                  <span className="cw-loc">
-                    <MapPin size={13} />
-                    {profile.location}
-                  </span>
-                </div>
-
-                <div className="cw-metrics-strip">
-                  {heroStats.map((s) => (
-                    <div key={s.label} className="cw-metric-item">
-                      <div className="cw-metric-val">{s.value}</div>
-                      <div className="cw-metric-label">{s.label}</div>
-                      <div className="cw-metric-sub">{s.sub}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="cw-portrait-box">
-                <div className="cw-portrait-ring" />
-                <div className="cw-portrait-inner">
-                  <img src={starPortrait} alt="Amit Agarwal" className="cw-portrait-img" />
-                </div>
-              </div>
-            </div>
-
-            <div className="cw-scroll-cue">SCROLL DOWN TO FLY TO PLANET SKILLS ↓</div>
-          </div>
-        </section>
-
-        {/* ======================================================
-            WORLD 02 — PLANET SKILLS (SAPPHIRE / CYAN)
-            ====================================================== */}
-        <section
-          id="planet-skills"
-          data-world-idx={1}
-          ref={(el) => { worldRefs.current[1] = el; }}
-          className="cw-world right"
-          style={{ '--w-accent': WORLDS[1].accent }}
-        >
-          <div className="cw-backdrop-planet right" ref={(el) => { planetRefs.current[1] = el; }}>
-            <GiantPlanet id="skills" {...WORLDS[1].planet} flip />
-          </div>
-
-          <div className="cw-inner">
-            <div className="cw-world-hero-row reverse">
-              <div className="cw-world-head">
-                <div className="cw-world-title">{WORLDS[1].title}</div>
-                <p className="cw-world-invite">{WORLDS[1].invite}</p>
-              </div>
-              <div className="cw-orbit-moon" ref={(el) => { moonRefs.current[1] = el; }}>
-                <div className="cw-moon-kicker">{WORLDS[1].moonLabel}</div>
-                <CraterMoon id="skills" {...WORLDS[1].moon} size={132} />
-                <div className="cw-moon-title">{WORLDS[1].moonTitle}</div>
-              </div>
-            </div>
-
-            <div className="cw-skills-grid">
-              {skillConstellations.map((group) => (
-                <div key={group.id} className="cw-surface">
-                  <div className="cw-surface-head">
-                    <h3>{group.title}</h3>
-                    <span>{group.code}</span>
-                  </div>
-                  <div className="cw-chip-row">
-                    {group.items.map((item) => (
-                      <span key={item} className="cw-chip">
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-
-              <div className="cw-surface">
-                <div className="cw-surface-head">
-                  <h3>Soft Skills</h3>
-                  <span>05</span>
-                </div>
-                <div className="cw-chip-row">
-                  {softSkills.map((s) => (
-                    <span key={s} className="cw-chip subtle">
-                      {s}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="cw-surface">
-                <div className="cw-surface-head">
-                  <h3>Spoken Languages</h3>
-                  <span>06</span>
-                </div>
-                <div className="cw-lang-grid">
-                  {spokenLanguages.map((l) => (
-                    <div key={l.name} className="cw-lang-item">
-                      <strong>{l.name}</strong>
-                      <span>{l.level}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ======================================================
-            WORLD 03 — PLANET PROJECTS (EMERALD — LIKE SCREENSHOT!)
-            ====================================================== */}
-        <section
-          id="planet-projects"
-          data-world-idx={2}
-          ref={(el) => { worldRefs.current[2] = el; }}
-          className="cw-world left"
-          style={{ '--w-accent': WORLDS[2].accent }}
-        >
-          <div className="cw-backdrop-planet left" ref={(el) => { planetRefs.current[2] = el; }}>
-            <GiantPlanet id="projects" {...WORLDS[2].planet} />
-          </div>
-
-          <div className="cw-inner">
-            <div className="cw-world-hero-row">
-              <div className="cw-world-head">
-                <div className="cw-world-title">{WORLDS[2].title}</div>
-                <p className="cw-world-invite">{WORLDS[2].invite}</p>
-              </div>
-              <div className="cw-orbit-moon" ref={(el) => { moonRefs.current[2] = el; }}>
-                <div className="cw-moon-kicker">{WORLDS[2].moonLabel}</div>
-                <CraterMoon id="projects" {...WORLDS[2].moon} size={140} />
-                <div className="cw-moon-title">{WORLDS[2].moonTitle}</div>
-              </div>
-            </div>
-
-            <div className="cw-filters">
-              {PROJECT_FILTERS.map((f) => {
-                const count =
-                  f === 'All'
-                    ? projects.length
-                    : projects.filter((p) => p.status === f).length;
-                return (
-                  <button
-                    key={f}
-                    type="button"
-                    className={`cw-filter-btn ${projectFilter === f ? 'active' : ''}`}
-                    onClick={() => setProjectFilter(f)}
-                  >
-                    {f} <span>{count}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="cw-projects-grid">
-              {filteredProjects.map((project) => (
-                <article
-                  key={project.id}
-                  className="cw-surface cw-project-card"
-                  style={{ '--card-accent': project.theme.accent }}
-                >
-                  <div className="cw-project-top">
-                    <span
-                      className="cw-project-dot"
-                      style={{ background: project.theme.core }}
-                    />
-                    <div className="cw-project-head">
-                      <div className="cw-project-code-row">
-                        <span className="cw-project-code">
-                          #{project.code} · {project.year} · {project.category}
-                        </span>
-                        {project.status && (
-                          <span
-                            className={`project-status-badge ${STATUS_CLASS[project.status] || ''}`}
-                          >
-                            {project.status}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="cw-project-title">{project.title}</h3>
-                      <div className="cw-project-ctx">{project.context}</div>
-                    </div>
-                  </div>
-
-                  <div className="cw-tag-row">
-                    {project.stack.map((tech) => (
-                      <span key={tech} className="cw-tag">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  <ul className="cw-bullets">
-                    {project.highlights.map((h) => (
-                      <li key={h}>{h}</li>
-                    ))}
-                  </ul>
-
-                  {(project.githubUrl || project.liveUrl) && (
-                    <div className="cw-card-actions">
-                      {project.githubUrl && (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="project-icon-link"
-                          aria-label={`View ${project.title} source code on GitHub`}
-                        >
-                          <GithubIcon size={15} />
-                          <span>Code</span>
-                        </a>
-                      )}
-                      {project.liveUrl && (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="project-icon-link secondary"
-                          aria-label={`Open ${project.title} live demo`}
-                        >
-                          <ExternalLink size={14} />
-                          <span>Live</span>
-                        </a>
-                      )}
-                    </div>
-                  )}
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ======================================================
-            WORLD 04 — PLANET EXPERIENCE (AMETHYST / VIOLET)
-            ====================================================== */}
-        <section
-          id="planet-experience"
-          data-world-idx={3}
-          ref={(el) => { worldRefs.current[3] = el; }}
-          className="cw-world right"
-          style={{ '--w-accent': WORLDS[3].accent }}
-        >
-          <div className="cw-backdrop-planet right" ref={(el) => { planetRefs.current[3] = el; }}>
-            <GiantPlanet id="experience" {...WORLDS[3].planet} flip />
-          </div>
-
-          <div className="cw-inner">
-            <div className="cw-world-hero-row reverse">
-              <div className="cw-world-head">
-                <div className="cw-world-title">{WORLDS[3].title}</div>
-                <p className="cw-world-invite">{WORLDS[3].invite}</p>
-              </div>
-              <div className="cw-orbit-moon" ref={(el) => { moonRefs.current[3] = el; }}>
-                <div className="cw-moon-kicker">{WORLDS[3].moonLabel}</div>
-                <CraterMoon id="experience" {...WORLDS[3].moon} size={132} />
-                <div className="cw-moon-title">{WORLDS[3].moonTitle}</div>
-              </div>
-            </div>
-
-            <div className="cw-timeline">
-              {orbitalMilestones.map((m) => (
-                <article
-                  key={m.id}
-                  className="cw-surface cw-milestone"
-                  style={{ '--card-accent': m.theme.accent }}
-                >
-                  <div className="cw-milestone-orb" style={{ background: m.theme.core }} />
-                  <div className="cw-milestone-body">
-                    <div className="cw-milestone-meta">
-                      <span>{m.sector}</span>
-                      <span>·</span>
-                      <span>{m.period}</span>
-                      <span>·</span>
-                      <span>{m.location}</span>
-                    </div>
-                    <h3 className="cw-milestone-title">{m.title}</h3>
-                    <div className="cw-milestone-org">{m.organization}</div>
-
-                    <div className="cw-tag-row">
-                      {m.metrics.map((metric) => (
-                        <span key={metric} className="cw-tag">
-                          {metric}
-                        </span>
-                      ))}
-                    </div>
-
-                    <ul className="cw-bullets compact">
-                      {m.highlights.map((h) => (
-                        <li key={h}>{h}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ======================================================
-            WORLD 05 — PLANET ACHIEVEMENTS (SOLAR CRIMSON)
-            ====================================================== */}
-        <section
-          id="planet-achievements"
-          data-world-idx={4}
-          ref={(el) => { worldRefs.current[4] = el; }}
-          className="cw-world left"
-          style={{ '--w-accent': WORLDS[4].accent }}
-        >
-          <div className="cw-backdrop-planet left" ref={(el) => { planetRefs.current[4] = el; }}>
-            <GiantPlanet id="achievements" {...WORLDS[4].planet} />
-          </div>
-
-          <div className="cw-inner">
-            <div className="cw-world-hero-row">
-              <div className="cw-world-head">
-                <div className="cw-world-title">{WORLDS[4].title}</div>
-                <p className="cw-world-invite">{WORLDS[4].invite}</p>
-              </div>
-              <div className="cw-orbit-moon" ref={(el) => { moonRefs.current[4] = el; }}>
-                <div className="cw-moon-kicker">{WORLDS[4].moonLabel}</div>
-                <CraterMoon id="achievements" {...WORLDS[4].moon} size={132} />
-                <div className="cw-moon-title">{WORLDS[4].moonTitle}</div>
-              </div>
-            </div>
-
-            <div className="cw-cp-grid">
-              {competitiveStats.map((st) => (
-                <div key={st.id} className="cw-surface cw-cp-card">
-                  <div className="cw-cp-val" style={{ color: st.color }}>
-                    {st.headline}
-                  </div>
-                  <div>
-                    <div className="cw-cp-plat">{st.platform}</div>
-                    <div className="cw-cp-sub" style={{ color: st.color }}>
-                      {st.subtitle}
-                    </div>
-                    <div className="cw-cp-detail">{st.detail}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="cw-impact-strip">
-              {impactMetrics.map((m) => (
-                <div key={m.label} className="cw-surface cw-impact-item">
-                  <div className="cw-metric-val">
-                    {m.prefix || ''}
-                    {m.value.toFixed(m.decimals)}
-                    {m.suffix}
-                  </div>
-                  <div className="cw-metric-label">{m.label}</div>
-                  <div className="cw-metric-sub">{m.note}</div>
-                </div>
-              ))}
-            </div>
-
-            {/* Curated Certificates Showcase (clean, uncluttered, direct PDF links) */}
-            <div className="cw-certs-wrap">
-              <div className="cw-certs-head">
-                <div className="cw-certs-title-row">
-                  <Award size={18} className="cw-certs-icon" />
-                  <h3 className="cw-certs-heading">SELECTED CERTIFICATES</h3>
-                </div>
-                <a
-                  href={certificatesRepoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="cw-certs-all"
-                >
-                  <span>All Certificates on GitHub</span>
-                  <ExternalLink size={13} />
-                </a>
-              </div>
-
-              <div className="cw-certs-grid">
-                {visibleCertificates.map((cert) => (
-                  <a
-                    key={cert.id}
-                    href={cert.pdfUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="cw-surface cw-cert-card"
-                    style={{ '--card-accent': cert.accent }}
-                  >
-                    <div className="cw-cert-top">
-                      <span className="cw-cert-tag">{cert.tag}</span>
-                      <span className="cw-cert-date">{cert.date}</span>
-                    </div>
-                    <h4 className="cw-cert-title">{cert.title}</h4>
-                    <div className="cw-cert-issuer">{cert.issuer}</div>
-                    <div className="cw-cert-link">
-                      <span>View</span>
-                      <ExternalLink size={12} />
-                    </div>
+                  <a href={profile.github} target="_blank" rel="noreferrer" className="cw-pill-btn">
+                    <GithubIcon size={15} />
+                    <span>GitHub</span>
                   </a>
-                ))}
-              </div>
-
-              {hiddenCertCount > 0 && (
-                <div className="cw-certs-more-wrap">
-                  <button
-                    type="button"
-                    className="cw-certs-more-btn"
-                    onClick={() => setShowAllCerts((prev) => !prev)}
-                  >
-                    {showAllCerts ? 'Show Less' : `More (${hiddenCertCount} more)`}
-                  </button>
                 </div>
-              )}
-            </div>
+
+                <div className="cw-copyright">
+                  © {profile.name} · Galaxy Portfolio
+                </div>
+              </>
+            )}
+
+            {/* Distant star horizon — NO spoilers/headings of the next planet! Just a glowing star */}
+            {nextWorld && (
+              <div className="cw-star-horizon">
+                <button
+                  type="button"
+                  className="cw-star-beacon bottom"
+                  style={{ '--beacon-c': nextWorld.accent }}
+                  onClick={() => launchMovieTransit(activeIdx + 1)}
+                  aria-label="Scroll down to launch to the next star"
+                >
+                  <span className="cw-distant-star" />
+                  <span className="cw-star-label">
+                    Scroll down to launch <ArrowDown size={13} />
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
         </section>
-
-        {/* ======================================================
-            WORLD 06 — PLANET CONTACT (ROSE MIDNIGHT)
-            ====================================================== */}
-        <footer
-          id="planet-contact"
-          data-world-idx={5}
-          ref={(el) => { worldRefs.current[5] = el; }}
-          className="cw-world right cw-footer-world"
-          style={{ '--w-accent': WORLDS[5].accent }}
-        >
-          <div className="cw-backdrop-planet right" ref={(el) => { planetRefs.current[5] = el; }}>
-            <GiantPlanet id="contact" {...WORLDS[5].planet} flip />
-          </div>
-
-          <div className="cw-inner">
-            <div className="cw-world-hero-row reverse">
-              <div className="cw-world-head">
-                <div className="cw-world-title">{WORLDS[5].title}</div>
-                <p className="cw-world-invite">{WORLDS[5].invite}</p>
-              </div>
-              <div className="cw-orbit-moon" ref={(el) => { moonRefs.current[5] = el; }}>
-                <div className="cw-moon-kicker">{WORLDS[5].moonLabel}</div>
-                <CraterMoon id="contact" {...WORLDS[5].moon} size={132} />
-                <div className="cw-moon-title">{WORLDS[5].moonTitle}</div>
-              </div>
-            </div>
-
-            <div className="cw-contact-grid">
-              <button type="button" className="cw-surface cw-contact-tile" onClick={handleCopyEmail}>
-                {copied ? <Check size={20} /> : <Mail size={20} />}
-                <span className="cw-contact-k">
-                  {copied ? 'COPIED' : 'EMAIL'} <Copy size={11} />
-                </span>
-                <span className="cw-contact-v">{profile.email}</span>
-              </button>
-
-              <a href={profile.phoneHref} className="cw-surface cw-contact-tile">
-                <Phone size={20} />
-                <span className="cw-contact-k">PHONE</span>
-                <span className="cw-contact-v">{profile.phone}</span>
-              </a>
-
-              <div className="cw-surface cw-contact-tile static">
-                <MapPin size={20} />
-                <span className="cw-contact-k">LOCATION</span>
-                <span className="cw-contact-v">{profile.location}</span>
-              </div>
-            </div>
-
-            <div className="cw-contact-socials">
-              <a href={profile.linkedin} target="_blank" rel="noreferrer" className="cw-pill-btn">
-                <LinkedinIcon size={15} />
-                <span>LinkedIn</span>
-              </a>
-              <a href={profile.github} target="_blank" rel="noreferrer" className="cw-pill-btn">
-                <GithubIcon size={15} />
-                <span>GitHub</span>
-              </a>
-            </div>
-
-            <div className="cw-copyright">
-              © {profile.name} · Galaxy Portfolio
-            </div>
-          </div>
-        </footer>
       </main>
     </div>
   );
