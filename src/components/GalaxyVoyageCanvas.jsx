@@ -17,21 +17,23 @@ export default function GalaxyVoyageCanvas() {
     let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     let animId = 0;
 
-    const colors = ['#f8fafc', '#dbeafe', '#fef3c7', '#c4b5fd', '#bae6fd'];
+    // Subtle crisp star palette matching realistic deep-space photography
+    const tints = ['#ffffff', '#eef4ff', '#d8e7ff', '#fff4dc', '#d5ffe9'];
 
     const makeStars = () => {
-      const count = width < 768 ? 55 : Math.min(115, Math.floor((width * height) / 11500));
+      const count = width < 768 ? 70 : Math.min(145, Math.floor((width * height) / 9000));
       return Array.from({ length: count }, () => {
-        const depth = 0.15 + Math.random() * 0.85;
+        const z = Math.random();
+        const bright = z > 0.92;
         return {
           x: Math.random() * width,
           y: Math.random() * height,
-          r: depth > 0.88 ? 1.5 + Math.random() * 0.7 : 0.45 + depth * 0.9,
-          depth,
-          baseAlpha: 0.25 + depth * 0.65,
+          r: bright ? 1.45 + Math.random() * 0.55 : 0.35 + z * 0.85,
+          z: 0.12 + z * 0.88,
+          alpha: bright ? 0.72 + Math.random() * 0.25 : 0.22 + z * 0.52,
           phase: Math.random() * Math.PI * 2,
-          speed: 0.6 + Math.random() * 1.1,
-          color: colors[Math.floor(Math.random() * colors.length)],
+          speed: 0.5 + Math.random() * 1.1,
+          color: tints[Math.floor(Math.random() * tints.length)],
         };
       });
     };
@@ -49,57 +51,54 @@ export default function GalaxyVoyageCanvas() {
     let stars = makeStars();
     resize();
 
-    let lastScrollY = window.scrollY;
-    let scrollVelocity = 0;
-    let resizeTimer = 0;
+    let lastY = window.scrollY;
+    let vel = 0;
+    let timer = 0;
 
     const onResize = () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(resize, 160);
+      clearTimeout(timer);
+      timer = window.setTimeout(resize, 160);
     };
 
     const onScroll = () => {
-      const cur = window.scrollY;
-      const delta = cur - lastScrollY;
-      lastScrollY = cur;
-      scrollVelocity = Math.max(-45, Math.min(45, scrollVelocity + delta * 0.25));
+      const y = window.scrollY;
+      vel = Math.max(-42, Math.min(42, vel + (y - lastY) * 0.22));
+      lastY = y;
     };
 
     const render = (now) => {
       ctx.clearRect(0, 0, width, height);
-
       const t = now * 0.001;
-      const warp = prefersReduced ? 0 : Math.min(1, Math.abs(scrollVelocity) / 28);
-      const dir = scrollVelocity >= 0 ? 1 : -1;
+      const warp = prefersReduced ? 0 : Math.min(1, Math.abs(vel) / 30);
 
       if (!prefersReduced) {
-        scrollVelocity *= 0.88;
-        if (Math.abs(scrollVelocity) < 0.05) scrollVelocity = 0;
+        vel *= 0.9;
+        if (Math.abs(vel) < 0.05) vel = 0;
       }
-
-      const scrollOffset = lastScrollY;
 
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
-        const py = ((s.y - scrollOffset * s.depth * 0.22) % height + height) % height;
-        const alpha = prefersReduced
-          ? s.baseAlpha
-          : s.baseAlpha * (0.68 + Math.sin(t * s.speed + s.phase) * 0.32);
+        // Gentle horizontal + vertical parallax as user scrolls through planets
+        const px = ((s.x - lastY * s.z * 0.16) % width + width) % width;
+        const py = ((s.y - lastY * s.z * 0.08) % height + height) % height;
+        const a = prefersReduced
+          ? s.alpha
+          : s.alpha * (0.72 + Math.sin(t * s.speed + s.phase) * 0.28);
 
-        ctx.globalAlpha = alpha;
+        ctx.globalAlpha = a;
 
-        if (warp > 0.14) {
-          const len = (5 + s.depth * 26) * warp;
+        if (warp > 0.22) {
+          const streak = (4 + s.z * 20) * warp;
           ctx.strokeStyle = s.color;
-          ctx.lineWidth = s.r * 0.9;
+          ctx.lineWidth = s.r * 0.85;
           ctx.beginPath();
-          ctx.moveTo(s.x, py);
-          ctx.lineTo(s.x, py - len * dir);
+          ctx.moveTo(px, py);
+          ctx.lineTo(px + streak * (vel >= 0 ? 1 : -1), py);
           ctx.stroke();
         } else {
           ctx.fillStyle = s.color;
           ctx.beginPath();
-          ctx.arc(s.x, py, s.r, 0, 6.28318);
+          ctx.arc(px, py, s.r, 0, 6.28318);
           ctx.fill();
         }
       }
@@ -113,17 +112,12 @@ export default function GalaxyVoyageCanvas() {
     animId = window.requestAnimationFrame(render);
 
     return () => {
-      clearTimeout(resizeTimer);
+      clearTimeout(timer);
       window.cancelAnimationFrame(animId);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('scroll', onScroll);
     };
   }, []);
 
-  return (
-    <div className="vg-bg" aria-hidden="true">
-      <div className="vg-nebula-static" />
-      <canvas ref={canvasRef} className="vg-canvas" />
-    </div>
-  );
+  return <canvas ref={canvasRef} className="cw-starfield" aria-hidden="true" />;
 }

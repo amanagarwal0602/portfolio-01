@@ -1,7 +1,5 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowDown,
   Check,
   Copy,
   ExternalLink,
@@ -9,10 +7,11 @@ import {
   MapPin,
   Phone,
   Trees,
+  Volume2,
 } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './BrandIcons';
 import GalaxyVoyageCanvas from './GalaxyVoyageCanvas';
-import FlightCorridor from './FlightCorridor';
+import { CraterMoon, GiantPlanet } from './PlanetArt';
 import SpaceShuttle from './SpaceShuttle';
 import starPortrait from '../assets/amit-star-portrait.jpg';
 import {
@@ -27,64 +26,127 @@ import {
   spokenLanguages,
 } from '../data/portfolioData';
 
-const PLANETS = {
-  about: {
-    id: 'about',
-    number: '01',
-    label: 'About Me',
-    accent: '#D4AF7F',
-    orb: 'radial-gradient(circle at 32% 28%, #fff4d6 0%, #e6b86a 32%, #9f5b1e 72%, #2a1406 100%)',
-    hasRing: true,
+const WORLDS = [
+  {
+    id: 'planet-about',
+    short: 'About',
+    title: 'PLANET ABOUT ME',
+    announcement: 'WELCOME TO PLANET ABOUT ME',
+    invite: "Here you'll meet Amit Agarwal, his background in QA & AI data, and core highlights.",
+    moonLabel: 'MOON OF ABOUT ME',
+    moonTitle: 'QA · AI · DSA',
+    side: 'left',
+    accent: '#e6be82',
+    bg: 'radial-gradient(circle at 22% 45%, #2a1c0a 0%, #0d0904 52%, #050402 100%)',
+    planet: {
+      lightColor: '#f3d08a',
+      midColor: '#b57b32',
+      darkColor: '#3a2209',
+      bandColor: '#8d581d',
+      ringColor: '#d9b574',
+    },
+    moon: { tint: '#f0e2c0', shade: '#6f5c3a' },
   },
-  skills: {
-    id: 'skills',
-    number: '02',
-    label: 'Skills',
-    accent: '#38BDF8',
-    orb: 'radial-gradient(circle at 30% 28%, #e0f2fe 0%, #38bdf8 34%, #0369a1 72%, #082f49 100%)',
-    hasRing: true,
+  {
+    id: 'planet-skills',
+    short: 'Skills',
+    title: 'PLANET SKILLS',
+    announcement: 'APPROACHING PLANET SKILLS',
+    invite: "Here you'll explore my programming languages, core CS foundations, tools, and AI quality skills.",
+    moonLabel: 'MOON OF PLANET SKILLS',
+    moonTitle: 'AI & QUALITY',
+    side: 'right',
+    accent: '#5eead4',
+    bg: 'radial-gradient(circle at 78% 45%, #082c3d 0%, #03111c 54%, #02080e 100%)',
+    planet: {
+      lightColor: '#67e8f9',
+      midColor: '#0e7490',
+      darkColor: '#062c3d',
+      bandColor: '#155e75',
+      ringColor: '#7dd3fc',
+    },
+    moon: { tint: '#cdeef2', shade: '#3c6268' },
   },
-  projects: {
-    id: 'projects',
-    number: '03',
-    label: 'Projects',
-    accent: '#34D399',
-    orb: 'radial-gradient(circle at 32% 28%, #d1fae5 0%, #10b981 36%, #065f46 72%, #022c22 100%)',
-    hasRing: true,
+  {
+    id: 'planet-projects',
+    short: 'Projects',
+    title: 'PLANET PROJECTS',
+    announcement: 'LANDING ON PLANET PROJECTS',
+    invite: "Here you'll explore all 11 builds — status badges, live demos, and clickable GitHub code links.",
+    moonLabel: 'MOON OF PLANET PROJECTS',
+    moonTitle: '11 BUILDS & CODE',
+    side: 'left',
+    accent: '#4ade80',
+    bg: 'radial-gradient(circle at 22% 45%, #0a3520 0%, #03140b 52%, #020a05 100%)',
+    planet: {
+      lightColor: '#4ade80',
+      midColor: '#15803d',
+      darkColor: '#052e16',
+      bandColor: '#0f5132',
+      ringColor: '#6ee7b7',
+    },
+    moon: { tint: '#dfe3bc', shade: '#5e6243' },
   },
-  experience: {
-    id: 'experience',
-    number: '04',
-    label: 'Experience',
-    accent: '#A78BFA',
-    orb: 'radial-gradient(circle at 32% 28%, #ede9fe 0%, #8b5cf6 36%, #4c1d95 72%, #1e0a3f 100%)',
-    hasRing: true,
+  {
+    id: 'planet-experience',
+    short: 'Experience',
+    title: 'PLANET EXPERIENCE',
+    announcement: 'ENTERING PLANET EXPERIENCE',
+    invite: "Here you'll trace my internship at MidCentury Labs, AI voice data work, SIH 2025, and studies.",
+    moonLabel: 'MOON OF EXPERIENCE',
+    moonTitle: 'MIDCENTURY LABS',
+    side: 'right',
+    accent: '#c4b5fd',
+    bg: 'radial-gradient(circle at 78% 45%, #23144a 0%, #0c061d 54%, #06030f 100%)',
+    planet: {
+      lightColor: '#c4b5fd',
+      midColor: '#6d28d9',
+      darkColor: '#250e4f',
+      bandColor: '#4c1d95',
+      ringColor: '#a78bfa',
+    },
+    moon: { tint: '#e4dcf8', shade: '#5e4f82' },
   },
-  achievements: {
-    id: 'achievements',
-    number: '05',
-    label: 'Achievements',
-    accent: '#FB923C',
-    orb: 'radial-gradient(circle at 30% 28%, #ffedd5 0%, #fb923c 35%, #9a3412 72%, #431407 100%)',
-    hasRing: false,
+  {
+    id: 'planet-achievements',
+    short: 'Achievements',
+    title: 'PLANET ACHIEVEMENTS',
+    announcement: 'ARRIVING AT PLANET ACHIEVEMENTS',
+    invite: "Here you'll see my CodeChef 3-Star rating, 115+ LeetCode problems, and verified impact numbers.",
+    moonLabel: 'MOON OF ACHIEVEMENTS',
+    moonTitle: '3★ CODECHEF',
+    side: 'left',
+    accent: '#fdba74',
+    bg: 'radial-gradient(circle at 22% 45%, #3a170c 0%, #160704 54%, #0b0302 100%)',
+    planet: {
+      lightColor: '#fdba74',
+      midColor: '#c2410c',
+      darkColor: '#431407',
+      bandColor: '#7c2d12',
+      ringColor: '#fb923c',
+    },
+    moon: { tint: '#f6dcc0', shade: '#785035' },
   },
-  contact: {
-    id: 'contact',
-    number: '06',
-    label: 'Contact',
-    accent: '#F472B6',
-    orb: 'radial-gradient(circle at 32% 28%, #fce7f3 0%, #ec4899 36%, #831843 72%, #2d0517 100%)',
-    hasRing: true,
+  {
+    id: 'planet-contact',
+    short: 'Contact',
+    title: 'PLANET CONTACT',
+    announcement: 'FINAL STOP · PLANET CONTACT',
+    invite: 'Open to software QA, testing, AI data quality, and engineering roles. Send a signal anytime.',
+    moonLabel: 'MOON OF CONTACT',
+    moonTitle: 'OPEN TO ROLES',
+    side: 'right',
+    accent: '#f9a8d4',
+    bg: 'radial-gradient(circle at 78% 45%, #331026 0%, #12050d 54%, #080206 100%)',
+    planet: {
+      lightColor: '#f9a8d4',
+      midColor: '#be185d',
+      darkColor: '#450a25',
+      bandColor: '#831843',
+      ringColor: '#f472b6',
+    },
+    moon: { tint: '#f4d9e8', shade: '#73455f' },
   },
-};
-
-const NAV_ITEMS = [
-  { id: 'planet-about', label: 'About', color: PLANETS.about.accent },
-  { id: 'planet-skills', label: 'Skills', color: PLANETS.skills.accent },
-  { id: 'planet-projects', label: 'Projects', color: PLANETS.projects.accent },
-  { id: 'planet-experience', label: 'Experience', color: PLANETS.experience.accent },
-  { id: 'planet-achievements', label: 'Achievements', color: PLANETS.achievements.accent },
-  { id: 'planet-contact', label: 'Contact', color: PLANETS.contact.accent },
 ];
 
 const STATUS_CLASS = {
@@ -96,28 +158,118 @@ const STATUS_CLASS = {
 const PROJECT_FILTERS = ['All', 'Completed', 'In Progress', 'Prototype'];
 
 export default function GalaxyVoyage({ onNavigate }) {
-  const [activeId, setActiveId] = useState('planet-about');
+  const [activeIdx, setActiveIdx] = useState(0);
   const [projectFilter, setProjectFilter] = useState('All');
   const [copied, setCopied] = useState(false);
 
+  const shuttleRef = useRef(null);
+  const worldRefs = useRef([]);
+  const planetRefs = useRef([]);
+  const moonRefs = useRef([]);
+
+  const activeWorld = WORLDS[activeIdx];
+
+  // Observe active planet for background atmosphere tint + CABIN ANNOUNCEMENT pill
   useEffect(() => {
-    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(Boolean);
+    const sections = worldRefs.current.filter(Boolean);
     if (!sections.length) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveId(visible[0].target.id);
+        const hit = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (hit) {
+          const idx = Number(hit.target.dataset.worldIdx);
+          if (!Number.isNaN(idx)) setActiveIdx(idx);
         }
       },
-      { rootMargin: '-28% 0px -45% 0px', threshold: [0.05, 0.25, 0.5] }
+      { rootMargin: '-25% 0px -40% 0px', threshold: [0.05, 0.25, 0.45] }
     );
 
-    sections.forEach((sec) => observer.observe(sec));
+    sections.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
+  }, []);
+
+  // Single ultra-lightweight RAF scroll loop: ZERO React re-renders!
+  // Drives left-right galaxy panning for giant planets, orbiting moons & gliding shuttle.
+  useEffect(() => {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    let ticking = false;
+    let lastY = window.scrollY;
+
+    const update = () => {
+      ticking = false;
+      const vh = window.innerHeight || 800;
+      const vw = window.innerWidth || 1200;
+      const scrollY = window.scrollY;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      const docProgress = Math.max(0, Math.min(1, scrollY / maxScroll));
+      const goingDown = scrollY >= lastY;
+      lastY = scrollY;
+
+      // Glide the big sleek shuttle gracefully LEFT <-> RIGHT across the galaxy
+      if (shuttleRef.current) {
+        const wave = Math.sin(docProgress * Math.PI * 5); // sweeps gently back & forth between worlds
+        const sx = (0.5 + wave * 0.34) * vw - vw * 0.5;
+        const sy = Math.cos(docProgress * Math.PI * 5) * 16;
+        const slope = Math.cos(docProgress * Math.PI * 5);
+        const dirScale = goingDown ? (slope >= 0 ? 1 : -1) : slope >= 0 ? -1 : 1;
+        const tilt = (slope >= 0 ? -6 : 6) * (goingDown ? 1 : -1);
+
+        shuttleRef.current.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) rotate(${tilt.toFixed(1)}deg) scaleX(${dirScale})`;
+      }
+
+      // Pan each giant planet & its cratered moon horizontally with depth!
+      for (let i = 0; i < WORLDS.length; i++) {
+        const sec = worldRefs.current[i];
+        const pEl = planetRefs.current[i];
+        const mEl = moonRefs.current[i];
+        if (!sec || !pEl) continue;
+
+        const rect = sec.getBoundingClientRect();
+        // Skip off-screen worlds for maximum FPS
+        if (rect.bottom < -vh * 0.5 || rect.top > vh * 1.5) continue;
+
+        const effectiveH = Math.min(rect.height, vh);
+        const centerOffset = (rect.top + effectiveH * 0.5 - vh * 0.5) / vh;
+        const clamped = Math.max(-1.4, Math.min(1.4, centerOffset));
+        const isLeft = WORLDS[i].side === 'left';
+        const dir = isLeft ? 1 : -1;
+
+        // Horizontal camera pan + smooth planet expansion as it arrives in view
+        const px = -clamped * 120 * dir;
+        const py = clamped * 44;
+        const scale = 0.88 + (1 - Math.min(1, Math.abs(clamped))) * 0.16;
+
+        pEl.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+
+        if (mEl) {
+          const mx = clamped * 38 * dir;
+          const my = clamped * 14;
+          const mScale = 0.92 + (1 - Math.min(1, Math.abs(clamped))) * 0.1;
+          mEl.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0) scale(${mScale.toFixed(3)})`;
+        }
+      }
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
   const handleCopyEmail = async () => {
@@ -136,241 +288,245 @@ export default function GalaxyVoyage({ onNavigate }) {
       : projects.filter((p) => p.status === projectFilter);
 
   return (
-    <div className="vg-shell">
+    <div
+      className="cw-shell"
+      style={{ '--w-accent': activeWorld.accent }}
+    >
+      {/* Dynamic deep-space sector atmosphere (pure CSS radial gradient crossfade) */}
+      <div className="cw-sky" aria-hidden="true">
+        {WORLDS.map((w, idx) => (
+          <div
+            key={w.id}
+            className={`cw-sky-layer ${idx === activeIdx ? 'active' : ''}`}
+            style={{ background: w.bg }}
+          />
+        ))}
+      </div>
+
+      {/* Lightweight realistic deep-space starfield */}
       <GalaxyVoyageCanvas />
 
-      {/* Minimal Top Navigation — Scroll Only, Click Optional for Quick Jump */}
-      <header className="vg-header">
-        <a href="#planet-about" className="vg-brand">
-          <span className="vg-monogram">{profile.monogram}</span>
-          <span className="vg-brand-name">{profile.name}</span>
+      {/* Sleek Space Shuttle gliding horizontally across deep space as you scroll */}
+      <div className="cw-shuttle-lane" aria-hidden="true">
+        <div ref={shuttleRef} className="cw-shuttle-pilot">
+          <SpaceShuttle accentColor={activeWorld.accent} />
+        </div>
+      </div>
+
+      {/* Top HUD matching the reference screenshot: Brand left · CABIN ANNOUNCEMENT center · Jump & Jungle right */}
+      <header className="cw-hud">
+        <a href="#planet-about" className="cw-brand">
+          <span className="cw-brand-mark">{profile.monogram}</span>
+          <span className="cw-brand-text">{profile.name}</span>
         </a>
 
-        <nav className="vg-nav" aria-label="Planet sections">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              className={`vg-nav-link ${activeId === item.id ? 'active' : ''}`}
-              style={{ '--pill-color': item.color }}
-            >
-              <span className="vg-nav-dot" />
-              <span>{item.label}</span>
-            </a>
-          ))}
-        </nav>
+        <div className="cw-announcement" role="status" aria-live="polite">
+          <Volume2 size={14} className="cw-ann-icon" />
+          <span className="cw-ann-text">{activeWorld.announcement}</span>
+        </div>
 
-        <button
-          type="button"
-          className="vg-jungle-btn"
-          onClick={() => onNavigate('/jungle')}
-          title="Switch to Jungle Portfolio"
-        >
-          <Trees size={14} />
-          <span>Jungle</span>
-        </button>
+        <div className="cw-hud-right">
+          <div className="cw-jump-dots" aria-label="Jump to planet">
+            {WORLDS.map((w, idx) => (
+              <a
+                key={w.id}
+                href={`#${w.id}`}
+                className={`cw-jump-dot ${idx === activeIdx ? 'active' : ''}`}
+                style={{ '--dot-c': w.accent }}
+                title={w.title}
+                aria-label={w.title}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="cw-jungle-btn"
+            onClick={() => onNavigate('/jungle')}
+            title="Switch to Jungle Portfolio"
+          >
+            <Trees size={13} />
+            <span>Jungle</span>
+          </button>
+        </div>
       </header>
 
-      <main className="vg-main">
-        {/* =======================================
-            PLANET 01 — ABOUT ME (OPENING LANDING)
-            ======================================= */}
-        <section id="planet-about" className="vg-section vg-hero-section">
-          <div className="vg-container">
-            <motion.div
-              className="vg-hero-banner"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="vg-hero-planet-wrap" aria-hidden="true">
-                <div className="vg-hero-ring" />
-                <div className="vg-hero-orb" style={{ background: PLANETS.about.orb }}>
-                  <div className="vg-orb-shade" />
-                </div>
-                <motion.div
-                  className="vg-hero-rocket"
-                  initial={{ x: -95, y: -35, rotate: 24, opacity: 0 }}
-                  animate={{ x: 0, y: 0, rotate: -6, opacity: 1 }}
-                  transition={{ duration: 1.05, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <SpaceShuttle accentColor={PLANETS.about.accent} />
-                </motion.div>
+      <main className="cw-main">
+        {/* ======================================================
+            WORLD 01 — PLANET ABOUT ME (GOLD)
+            ====================================================== */}
+        <section
+          id="planet-about"
+          data-world-idx={0}
+          ref={(el) => { worldRefs.current[0] = el; }}
+          className="cw-world left"
+          style={{ '--w-accent': WORLDS[0].accent }}
+        >
+          <div className="cw-backdrop-planet left" ref={(el) => { planetRefs.current[0] = el; }}>
+            <GiantPlanet id="about" {...WORLDS[0].planet} />
+          </div>
+
+          <div className="cw-inner">
+            <div className="cw-world-hero-row">
+              <div className="cw-world-head">
+                <div className="cw-world-title">{WORLDS[0].title}</div>
+                <p className="cw-world-invite">{WORLDS[0].invite}</p>
               </div>
-
-              <div>
-                <div className="vg-kicker" style={{ color: PLANETS.about.accent }}>
-                  01 · About Me Planet
-                </div>
-                <div className="vg-invite-line">
-                  Welcome to My About Me Planet — here you&apos;ll get to know who I am, what I build, and my journey.
-                </div>
+              <div className="cw-orbit-moon" ref={(el) => { moonRefs.current[0] = el; }}>
+                <div className="cw-moon-kicker">{WORLDS[0].moonLabel}</div>
+                <CraterMoon id="about" {...WORLDS[0].moon} size={136} />
+                <div className="cw-moon-title">{WORLDS[0].moonTitle}</div>
               </div>
-            </motion.div>
+            </div>
 
-            <div className="vg-bio-grid">
-              <motion.div
-                className="vg-panel"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.12 }}
-              >
-                <h1 className="vg-hero-name">{profile.name}</h1>
-                <p className="vg-hero-tagline">{profile.tagline}</p>
-                <p className="vg-hero-objective">{profile.objective}</p>
+            <div className="cw-about-layout">
+              <div className="cw-open-content">
+                <h1 className="cw-hero-name">{profile.name}</h1>
+                <p className="cw-hero-tag">{profile.tagline}</p>
+                <p className="cw-hero-bio">{profile.objective}</p>
 
-                <div className="vg-bio-actions">
-                  <a href={profile.github} target="_blank" rel="noreferrer" className="vg-btn-accent">
-                    <GithubIcon size={16} />
+                <div className="cw-links-row">
+                  <a href={profile.github} target="_blank" rel="noreferrer" className="cw-pill-btn solid">
+                    <GithubIcon size={15} />
                     <span>GitHub</span>
                   </a>
-                  <a href={profile.linkedin} target="_blank" rel="noreferrer" className="vg-btn-ghost">
-                    <LinkedinIcon size={16} />
+                  <a href={profile.linkedin} target="_blank" rel="noreferrer" className="cw-pill-btn">
+                    <LinkedinIcon size={15} />
                     <span>LinkedIn</span>
                   </a>
-                  <span className="vg-loc-chip">
+                  <span className="cw-loc">
                     <MapPin size={13} />
                     {profile.location}
                   </span>
                 </div>
 
-                <div className="vg-stats-grid">
-                  {heroStats.map((st) => (
-                    <div key={st.label} className="vg-stat-card">
-                      <div className="vg-stat-val">{st.value}</div>
-                      <div className="vg-stat-label">{st.label}</div>
-                      <div className="vg-stat-sub">{st.sub}</div>
+                <div className="cw-metrics-strip">
+                  {heroStats.map((s) => (
+                    <div key={s.label} className="cw-metric-item">
+                      <div className="cw-metric-val">{s.value}</div>
+                      <div className="cw-metric-label">{s.label}</div>
+                      <div className="cw-metric-sub">{s.sub}</div>
                     </div>
                   ))}
                 </div>
-              </motion.div>
+              </div>
 
-              <motion.div
-                className="vg-portrait-wrap"
-                initial={{ opacity: 0, scale: 0.94 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.7, delay: 0.18 }}
-              >
-                <div className="vg-portrait-ring outer" />
-                <div className="vg-portrait-ring inner" />
-                <div className="vg-portrait-circle">
-                  <img
-                    src={starPortrait}
-                    alt="Amit Agarwal portrait"
-                    className="vg-portrait-img"
-                  />
+              <div className="cw-portrait-box">
+                <div className="cw-portrait-ring" />
+                <div className="cw-portrait-inner">
+                  <img src={starPortrait} alt="Amit Agarwal" className="cw-portrait-img" />
                 </div>
-              </motion.div>
+              </div>
             </div>
 
-            <div className="vg-scroll-hint">
-              <ArrowDown size={14} className="vg-scroll-arrow" />
-              <span>Scroll down to launch to Skills Planet</span>
-            </div>
+            <div className="cw-scroll-cue">SCROLL DOWN TO FLY TO PLANET SKILLS ↓</div>
           </div>
         </section>
 
-        {/* FLIGHT 01 → 02: ABOUT ME → SKILLS */}
-        <FlightCorridor
-          fromPlanet={PLANETS.about}
-          toPlanet={PLANETS.skills}
-          welcomeTitle="Welcome to Skills Planet"
-          welcomeText="Here you'll see the programming languages, core CS foundations, developer tools, and AI quality skills I use every day."
-        />
+        {/* ======================================================
+            WORLD 02 — PLANET SKILLS (SAPPHIRE / CYAN)
+            ====================================================== */}
+        <section
+          id="planet-skills"
+          data-world-idx={1}
+          ref={(el) => { worldRefs.current[1] = el; }}
+          className="cw-world right"
+          style={{ '--w-accent': WORLDS[1].accent }}
+        >
+          <div className="cw-backdrop-planet right" ref={(el) => { planetRefs.current[1] = el; }}>
+            <GiantPlanet id="skills" {...WORLDS[1].planet} flip />
+          </div>
 
-        {/* =======================================
-            PLANET 02 — SKILLS
-            ======================================= */}
-        <section id="planet-skills" className="vg-section" style={{ '--p-accent': PLANETS.skills.accent }}>
-          <div className="vg-container">
-            <div className="vg-skills-grid">
-              {skillConstellations.map((group, idx) => (
-                <motion.div
-                  key={group.id}
-                  className="vg-panel vg-skill-card"
-                  style={{ '--card-accent': group.accent }}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.42, delay: idx * 0.05 }}
-                >
-                  <div className="vg-skill-head">
+          <div className="cw-inner">
+            <div className="cw-world-hero-row reverse">
+              <div className="cw-world-head">
+                <div className="cw-world-title">{WORLDS[1].title}</div>
+                <p className="cw-world-invite">{WORLDS[1].invite}</p>
+              </div>
+              <div className="cw-orbit-moon" ref={(el) => { moonRefs.current[1] = el; }}>
+                <div className="cw-moon-kicker">{WORLDS[1].moonLabel}</div>
+                <CraterMoon id="skills" {...WORLDS[1].moon} size={132} />
+                <div className="cw-moon-title">{WORLDS[1].moonTitle}</div>
+              </div>
+            </div>
+
+            <div className="cw-skills-grid">
+              {skillConstellations.map((group) => (
+                <div key={group.id} className="cw-surface">
+                  <div className="cw-surface-head">
                     <h3>{group.title}</h3>
                     <span>{group.code}</span>
                   </div>
-                  <div className="vg-chip-cloud">
+                  <div className="cw-chip-row">
                     {group.items.map((item) => (
-                      <span key={item} className="vg-chip">
+                      <span key={item} className="cw-chip">
                         {item}
                       </span>
                     ))}
                   </div>
-                </motion.div>
+                </div>
               ))}
-            </div>
 
-            <div className="vg-skills-grid vg-skills-bottom">
-              <motion.div
-                className="vg-panel vg-skill-card"
-                style={{ '--card-accent': PLANETS.skills.accent }}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.42 }}
-              >
-                <div className="vg-skill-head">
+              <div className="cw-surface">
+                <div className="cw-surface-head">
                   <h3>Soft Skills</h3>
                   <span>05</span>
                 </div>
-                <div className="vg-chip-cloud">
+                <div className="cw-chip-row">
                   {softSkills.map((s) => (
-                    <span key={s} className="vg-chip soft">
+                    <span key={s} className="cw-chip subtle">
                       {s}
                     </span>
                   ))}
                 </div>
-              </motion.div>
+              </div>
 
-              <motion.div
-                className="vg-panel vg-skill-card"
-                style={{ '--card-accent': PLANETS.skills.accent }}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.42, delay: 0.06 }}
-              >
-                <div className="vg-skill-head">
+              <div className="cw-surface">
+                <div className="cw-surface-head">
                   <h3>Spoken Languages</h3>
                   <span>06</span>
                 </div>
-                <div className="vg-lang-row">
+                <div className="cw-lang-grid">
                   {spokenLanguages.map((l) => (
-                    <div key={l.name} className="vg-lang-pill">
+                    <div key={l.name} className="cw-lang-item">
                       <strong>{l.name}</strong>
                       <span>{l.level}</span>
                     </div>
                   ))}
                 </div>
-              </motion.div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* FLIGHT 02 → 03: SKILLS → PROJECTS */}
-        <FlightCorridor
-          fromPlanet={PLANETS.skills}
-          toPlanet={PLANETS.projects}
-          reverse
-          welcomeTitle="Welcome to Projects Planet"
-          welcomeText="Here you'll explore all 11 projects — live full-stack web apps, AI chatbots, microservices, prototypes, and clickable GitHub code links."
-        />
+        {/* ======================================================
+            WORLD 03 — PLANET PROJECTS (EMERALD — LIKE SCREENSHOT!)
+            ====================================================== */}
+        <section
+          id="planet-projects"
+          data-world-idx={2}
+          ref={(el) => { worldRefs.current[2] = el; }}
+          className="cw-world left"
+          style={{ '--w-accent': WORLDS[2].accent }}
+        >
+          <div className="cw-backdrop-planet left" ref={(el) => { planetRefs.current[2] = el; }}>
+            <GiantPlanet id="projects" {...WORLDS[2].planet} />
+          </div>
 
-        {/* =======================================
-            PLANET 03 — PROJECTS
-            ======================================= */}
-        <section id="planet-projects" className="vg-section" style={{ '--p-accent': PLANETS.projects.accent }}>
-          <div className="vg-container">
-            <div className="vg-filter-bar">
+          <div className="cw-inner">
+            <div className="cw-world-hero-row">
+              <div className="cw-world-head">
+                <div className="cw-world-title">{WORLDS[2].title}</div>
+                <p className="cw-world-invite">{WORLDS[2].invite}</p>
+              </div>
+              <div className="cw-orbit-moon" ref={(el) => { moonRefs.current[2] = el; }}>
+                <div className="cw-moon-kicker">{WORLDS[2].moonLabel}</div>
+                <CraterMoon id="projects" {...WORLDS[2].moon} size={140} />
+                <div className="cw-moon-title">{WORLDS[2].moonTitle}</div>
+              </div>
+            </div>
+
+            <div className="cw-filters">
               {PROJECT_FILTERS.map((f) => {
                 const count =
                   f === 'All'
@@ -380,7 +536,7 @@ export default function GalaxyVoyage({ onNavigate }) {
                   <button
                     key={f}
                     type="button"
-                    className={`vg-filter-btn ${projectFilter === f ? 'active' : ''}`}
+                    className={`cw-filter-btn ${projectFilter === f ? 'active' : ''}`}
                     onClick={() => setProjectFilter(f)}
                   >
                     {f} <span>{count}</span>
@@ -389,25 +545,21 @@ export default function GalaxyVoyage({ onNavigate }) {
               })}
             </div>
 
-            <div className="vg-projects-grid">
-              {filteredProjects.map((project, idx) => (
-                <motion.article
+            <div className="cw-projects-grid">
+              {filteredProjects.map((project) => (
+                <article
                   key={project.id}
-                  className="vg-panel vg-project-card"
+                  className="cw-surface cw-project-card"
                   style={{ '--card-accent': project.theme.accent }}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.12 }}
-                  transition={{ duration: 0.35, delay: Math.min(idx * 0.03, 0.24) }}
                 >
-                  <div className="vg-project-top">
-                    <div
-                      className="vg-project-orb"
+                  <div className="cw-project-top">
+                    <span
+                      className="cw-project-dot"
                       style={{ background: project.theme.core }}
                     />
-                    <div className="vg-project-head">
-                      <div className="vg-project-code-row">
-                        <span className="vg-project-code">
+                    <div className="cw-project-head">
+                      <div className="cw-project-code-row">
+                        <span className="cw-project-code">
                           #{project.code} · {project.year} · {project.category}
                         </span>
                         {project.status && (
@@ -418,27 +570,27 @@ export default function GalaxyVoyage({ onNavigate }) {
                           </span>
                         )}
                       </div>
-                      <h3 className="vg-project-title">{project.title}</h3>
-                      <div className="vg-project-ctx">{project.context}</div>
+                      <h3 className="cw-project-title">{project.title}</h3>
+                      <div className="cw-project-ctx">{project.context}</div>
                     </div>
                   </div>
 
-                  <div className="vg-tag-row">
+                  <div className="cw-tag-row">
                     {project.stack.map((tech) => (
-                      <span key={tech} className="vg-tag">
+                      <span key={tech} className="cw-tag">
                         {tech}
                       </span>
                     ))}
                   </div>
 
-                  <ul className="vg-bullets">
+                  <ul className="cw-bullets">
                     {project.highlights.map((h) => (
                       <li key={h}>{h}</li>
                     ))}
                   </ul>
 
                   {(project.githubUrl || project.liveUrl) && (
-                    <div className="vg-project-actions">
+                    <div className="cw-card-actions">
                       {project.githubUrl && (
                         <a
                           href={project.githubUrl}
@@ -465,197 +617,199 @@ export default function GalaxyVoyage({ onNavigate }) {
                       )}
                     </div>
                   )}
-                </motion.article>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* FLIGHT 03 → 04: PROJECTS → EXPERIENCE & EDUCATION */}
-        <FlightCorridor
-          fromPlanet={PLANETS.projects}
-          toPlanet={PLANETS.experience}
-          welcomeTitle="Welcome to Experience & Education Planet"
-          welcomeText="Here you'll travel through my paid internship at MidCentury Labs, AI voice data work, Smart India Hackathon leadership, and academic journey."
-        />
+        {/* ======================================================
+            WORLD 04 — PLANET EXPERIENCE (AMETHYST / VIOLET)
+            ====================================================== */}
+        <section
+          id="planet-experience"
+          data-world-idx={3}
+          ref={(el) => { worldRefs.current[3] = el; }}
+          className="cw-world right"
+          style={{ '--w-accent': WORLDS[3].accent }}
+        >
+          <div className="cw-backdrop-planet right" ref={(el) => { planetRefs.current[3] = el; }}>
+            <GiantPlanet id="experience" {...WORLDS[3].planet} flip />
+          </div>
 
-        {/* =======================================
-            PLANET 04 — EXPERIENCE & EDUCATION
-            ======================================= */}
-        <section id="planet-experience" className="vg-section" style={{ '--p-accent': PLANETS.experience.accent }}>
-          <div className="vg-container">
-            <div className="vg-timeline">
-              {orbitalMilestones.map((m, idx) => (
-                <motion.article
+          <div className="cw-inner">
+            <div className="cw-world-hero-row reverse">
+              <div className="cw-world-head">
+                <div className="cw-world-title">{WORLDS[3].title}</div>
+                <p className="cw-world-invite">{WORLDS[3].invite}</p>
+              </div>
+              <div className="cw-orbit-moon" ref={(el) => { moonRefs.current[3] = el; }}>
+                <div className="cw-moon-kicker">{WORLDS[3].moonLabel}</div>
+                <CraterMoon id="experience" {...WORLDS[3].moon} size={132} />
+                <div className="cw-moon-title">{WORLDS[3].moonTitle}</div>
+              </div>
+            </div>
+
+            <div className="cw-timeline">
+              {orbitalMilestones.map((m) => (
+                <article
                   key={m.id}
-                  className="vg-panel vg-milestone-card"
+                  className="cw-surface cw-milestone"
                   style={{ '--card-accent': m.theme.accent }}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.18 }}
-                  transition={{ duration: 0.4, delay: idx * 0.05 }}
                 >
-                  <div
-                    className="vg-milestone-orb"
-                    style={{ background: m.theme.core }}
-                  />
-                  <div className="vg-milestone-body">
-                    <div className="vg-milestone-meta">
+                  <div className="cw-milestone-orb" style={{ background: m.theme.core }} />
+                  <div className="cw-milestone-body">
+                    <div className="cw-milestone-meta">
                       <span>{m.sector}</span>
                       <span>·</span>
                       <span>{m.period}</span>
                       <span>·</span>
                       <span>{m.location}</span>
                     </div>
-                    <h3 className="vg-milestone-title">{m.title}</h3>
-                    <div className="vg-milestone-org">{m.organization}</div>
+                    <h3 className="cw-milestone-title">{m.title}</h3>
+                    <div className="cw-milestone-org">{m.organization}</div>
 
-                    <div className="vg-tag-row">
+                    <div className="cw-tag-row">
                       {m.metrics.map((metric) => (
-                        <span key={metric} className="vg-tag">
+                        <span key={metric} className="cw-tag">
                           {metric}
                         </span>
                       ))}
                     </div>
 
-                    <ul className="vg-bullets vg-bullets-compact">
+                    <ul className="cw-bullets compact">
                       {m.highlights.map((h) => (
                         <li key={h}>{h}</li>
                       ))}
                     </ul>
                   </div>
-                </motion.article>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* FLIGHT 04 → 05: MIDCENTURY LABS → ACHIEVEMENTS */}
-        <FlightCorridor
-          fromPlanet={PLANETS.experience}
-          toPlanet={PLANETS.achievements}
-          reverse
-          launchLabel="MidCentury Labs & Experience"
-          welcomeTitle="Welcome to Achievements Planet"
-          welcomeText="Here you'll see my competitive programming ratings on CodeChef and LeetCode alongside verified project impact numbers."
-        />
+        {/* ======================================================
+            WORLD 05 — PLANET ACHIEVEMENTS (SOLAR CRIMSON)
+            ====================================================== */}
+        <section
+          id="planet-achievements"
+          data-world-idx={4}
+          ref={(el) => { worldRefs.current[4] = el; }}
+          className="cw-world left"
+          style={{ '--w-accent': WORLDS[4].accent }}
+        >
+          <div className="cw-backdrop-planet left" ref={(el) => { planetRefs.current[4] = el; }}>
+            <GiantPlanet id="achievements" {...WORLDS[4].planet} />
+          </div>
 
-        {/* =======================================
-            PLANET 05 — ACHIEVEMENTS & IMPACT
-            ======================================= */}
-        <section id="planet-achievements" className="vg-section" style={{ '--p-accent': PLANETS.achievements.accent }}>
-          <div className="vg-container">
-            <div className="vg-cp-grid">
-              {competitiveStats.map((st, idx) => (
-                <motion.div
-                  key={st.id}
-                  className="vg-panel vg-cp-card"
-                  style={{ '--card-accent': st.color }}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.4, delay: idx * 0.08 }}
-                >
-                  <div className="vg-cp-headline">{st.headline}</div>
-                  <div>
-                    <div className="vg-cp-platform">{st.platform}</div>
-                    <div className="vg-cp-sub">{st.subtitle}</div>
-                    <div className="vg-cp-detail">{st.detail}</div>
+          <div className="cw-inner">
+            <div className="cw-world-hero-row">
+              <div className="cw-world-head">
+                <div className="cw-world-title">{WORLDS[4].title}</div>
+                <p className="cw-world-invite">{WORLDS[4].invite}</p>
+              </div>
+              <div className="cw-orbit-moon" ref={(el) => { moonRefs.current[4] = el; }}>
+                <div className="cw-moon-kicker">{WORLDS[4].moonLabel}</div>
+                <CraterMoon id="achievements" {...WORLDS[4].moon} size={132} />
+                <div className="cw-moon-title">{WORLDS[4].moonTitle}</div>
+              </div>
+            </div>
+
+            <div className="cw-cp-grid">
+              {competitiveStats.map((st) => (
+                <div key={st.id} className="cw-surface cw-cp-card">
+                  <div className="cw-cp-val" style={{ color: st.color }}>
+                    {st.headline}
                   </div>
-                </motion.div>
+                  <div>
+                    <div className="cw-cp-plat">{st.platform}</div>
+                    <div className="cw-cp-sub" style={{ color: st.color }}>
+                      {st.subtitle}
+                    </div>
+                    <div className="cw-cp-detail">{st.detail}</div>
+                  </div>
+                </div>
               ))}
             </div>
 
-            <div className="vg-impact-grid">
-              {impactMetrics.map((m, idx) => (
-                <motion.div
-                  key={m.label}
-                  className="vg-panel vg-stat-card vg-impact-card"
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.35, delay: idx * 0.05 }}
-                >
-                  <div className="vg-stat-val">
+            <div className="cw-impact-strip">
+              {impactMetrics.map((m) => (
+                <div key={m.label} className="cw-surface cw-impact-item">
+                  <div className="cw-metric-val">
                     {m.prefix || ''}
                     {m.value.toFixed(m.decimals)}
                     {m.suffix}
                   </div>
-                  <div className="vg-stat-label">{m.label}</div>
-                  <div className="vg-stat-sub">{m.note}</div>
-                </motion.div>
+                  <div className="cw-metric-label">{m.label}</div>
+                  <div className="cw-metric-sub">{m.note}</div>
+                </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* FLIGHT 05 → 06: ACHIEVEMENTS → CONTACT */}
-        <FlightCorridor
-          fromPlanet={PLANETS.achievements}
-          toPlanet={PLANETS.contact}
-          welcomeTitle="Welcome to Contact Planet"
-          welcomeText="You've reached the final planet! Here you can copy my email, give me a call, or connect directly on LinkedIn and GitHub."
-        />
+        {/* ======================================================
+            WORLD 06 — PLANET CONTACT (ROSE MIDNIGHT)
+            ====================================================== */}
+        <footer
+          id="planet-contact"
+          data-world-idx={5}
+          ref={(el) => { worldRefs.current[5] = el; }}
+          className="cw-world right cw-footer-world"
+          style={{ '--w-accent': WORLDS[5].accent }}
+        >
+          <div className="cw-backdrop-planet right" ref={(el) => { planetRefs.current[5] = el; }}>
+            <GiantPlanet id="contact" {...WORLDS[5].planet} flip />
+          </div>
 
-        {/* =======================================
-            PLANET 06 — CONTACT
-            ======================================= */}
-        <footer id="planet-contact" className="vg-section vg-footer" style={{ '--p-accent': PLANETS.contact.accent }}>
-          <div className="vg-container">
-            <motion.div
-              className="vg-panel vg-contact-card"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.45 }}
-            >
-              <div className="vg-kicker" style={{ color: PLANETS.contact.accent }}>
-                Final Destination · Contact
+          <div className="cw-inner">
+            <div className="cw-world-hero-row reverse">
+              <div className="cw-world-head">
+                <div className="cw-world-title">{WORLDS[5].title}</div>
+                <p className="cw-world-invite">{WORLDS[5].invite}</p>
               </div>
-              <h2 className="vg-contact-title">Let&apos;s Connect</h2>
-              <p className="vg-contact-sub">
-                Open to QA, testing, AI data quality &amp; software engineering opportunities.
-              </p>
-
-              <div className="vg-contact-grid">
-                <button
-                  type="button"
-                  className="vg-contact-tile"
-                  onClick={handleCopyEmail}
-                >
-                  {copied ? <Check size={20} /> : <Mail size={20} />}
-                  <span className="vg-contact-label">
-                    {copied ? 'Copied!' : 'Email'} <Copy size={11} />
-                  </span>
-                  <span className="vg-contact-value">{profile.email}</span>
-                </button>
-
-                <a href={profile.phoneHref} className="vg-contact-tile">
-                  <Phone size={20} />
-                  <span className="vg-contact-label">Phone</span>
-                  <span className="vg-contact-value">{profile.phone}</span>
-                </a>
-
-                <div className="vg-contact-tile static">
-                  <MapPin size={20} />
-                  <span className="vg-contact-label">Location</span>
-                  <span className="vg-contact-value">{profile.location}</span>
-                </div>
+              <div className="cw-orbit-moon" ref={(el) => { moonRefs.current[5] = el; }}>
+                <div className="cw-moon-kicker">{WORLDS[5].moonLabel}</div>
+                <CraterMoon id="contact" {...WORLDS[5].moon} size={132} />
+                <div className="cw-moon-title">{WORLDS[5].moonTitle}</div>
               </div>
+            </div>
 
-              <div className="vg-contact-links">
-                <a href={profile.linkedin} target="_blank" rel="noreferrer" className="vg-btn-ghost">
-                  <LinkedinIcon size={16} />
-                  <span>LinkedIn</span>
-                </a>
-                <a href={profile.github} target="_blank" rel="noreferrer" className="vg-btn-ghost">
-                  <GithubIcon size={16} />
-                  <span>GitHub</span>
-                </a>
+            <div className="cw-contact-grid">
+              <button type="button" className="cw-surface cw-contact-tile" onClick={handleCopyEmail}>
+                {copied ? <Check size={20} /> : <Mail size={20} />}
+                <span className="cw-contact-k">
+                  {copied ? 'COPIED' : 'EMAIL'} <Copy size={11} />
+                </span>
+                <span className="cw-contact-v">{profile.email}</span>
+              </button>
+
+              <a href={profile.phoneHref} className="cw-surface cw-contact-tile">
+                <Phone size={20} />
+                <span className="cw-contact-k">PHONE</span>
+                <span className="cw-contact-v">{profile.phone}</span>
+              </a>
+
+              <div className="cw-surface cw-contact-tile static">
+                <MapPin size={20} />
+                <span className="cw-contact-k">LOCATION</span>
+                <span className="cw-contact-v">{profile.location}</span>
               </div>
-            </motion.div>
+            </div>
 
-            <div className="vg-copyright">
+            <div className="cw-contact-socials">
+              <a href={profile.linkedin} target="_blank" rel="noreferrer" className="cw-pill-btn">
+                <LinkedinIcon size={15} />
+                <span>LinkedIn</span>
+              </a>
+              <a href={profile.github} target="_blank" rel="noreferrer" className="cw-pill-btn">
+                <GithubIcon size={15} />
+                <span>GitHub</span>
+              </a>
+            </div>
+
+            <div className="cw-copyright">
               © {profile.name} · Galaxy Portfolio
             </div>
           </div>

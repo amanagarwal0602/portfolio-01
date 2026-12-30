@@ -1,303 +1,397 @@
-/* ==========================================================
-   ZERO-LAG FANTASY GALAXY VOYAGE (PURE SCROLL-DRIVEN)
-   - No backdrop-filter blurs
-   - No CSS filter: blur() or drop-shadow()
-   - Only GPU-composited transform, opacity & stroke-dashoffset
-   ========================================================== */
+/* =============================================================
+   CINEMATIC DEEP-SPACE GALAXY PORTFOLIO
+   - Massive wavy-banded ringed planets & cratered moons
+   - Scroll-driven left/right parallax camera + gliding shuttle
+   - Wide-tracked Orbitron sci-fi typography + CABIN ANNOUNCEMENT
+   - Zero backdrop-filter / filter:blur / drop-shadow -> locked 60fps
+   ============================================================= */
 
 html {
   scroll-behavior: smooth;
 }
 
-.vg-shell {
+.cw-shell {
   position: relative;
   min-height: 100vh;
   width: 100%;
-  background: #050712;
-  color: #f4f6fb;
+  color: #f3f7f4;
   font-family: var(--font-body, 'Plus Jakarta Sans', system-ui, sans-serif);
   overflow-x: clip;
+  background: #040605;
 }
 
-/* ---------- Lightweight Starfield & Baked Nebula ---------- */
-.vg-bg {
+/* ---------- Cross-fading Sector Sky Backgrounds ---------- */
+.cw-sky {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse 68% 48% at 50% 8%, rgba(212, 175, 127, 0.12) 0%, transparent 70%),
-    radial-gradient(ellipse 55% 45% at 15% 48%, rgba(56, 189, 248, 0.11) 0%, transparent 72%),
-    radial-gradient(ellipse 60% 48% at 85% 62%, rgba(167, 139, 250, 0.12) 0%, transparent 72%),
-    radial-gradient(ellipse 55% 45% at 50% 92%, rgba(244, 114, 182, 0.1) 0%, transparent 72%),
-    linear-gradient(180deg, #060918 0%, #050711 55%, #070514 100%);
 }
 
-.vg-nebula-static {
+.cw-sky-layer {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 72% 28%, rgba(52, 211, 153, 0.08) 0%, transparent 45%);
+  opacity: 0;
+  transition: opacity 0.85s ease;
+  will-change: opacity;
 }
 
-.vg-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* ---------- Top Navigation Bar ---------- */
-.vg-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.78rem clamp(1rem, 3vw, 2.2rem);
-  background: rgba(6, 9, 20, 0.92);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-}
-
-.vg-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.62rem;
-  text-decoration: none;
-  color: #f8fafc;
-  white-space: nowrap;
-}
-
-.vg-monogram {
-  width: 31px;
-  height: 31px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #060914;
-  background: linear-gradient(135deg, #d4af7f, #f8fafc);
-}
-
-.vg-brand-name {
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 0.92rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.vg-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.vg-nav::-webkit-scrollbar {
-  display: none;
-}
-
-.vg-nav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.38rem;
-  padding: 0.36rem 0.72rem;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  color: rgba(226, 232, 240, 0.72);
-  font-family: var(--font-mono, monospace);
-  font-size: 0.67rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.vg-nav-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--pill-color);
-  opacity: 0.55;
-}
-
-.vg-nav-link:hover {
-  color: #f8fafc;
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.vg-nav-link.active {
-  color: #f8fafc;
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.16);
-}
-
-.vg-nav-link.active .vg-nav-dot {
+.cw-sky-layer.active {
   opacity: 1;
 }
 
-.vg-jungle-btn {
+.cw-starfield {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ---------- Sleek Gliding Space Shuttle Layer (behind readable cards!) ---------- */
+.cw-shuttle-lane {
+  position: fixed;
+  top: 94px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.cw-shuttle-pilot {
+  width: clamp(92px, 11vw, 146px);
+  opacity: 0.9;
+  will-change: transform;
+}
+
+.cw-shuttle-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.cw-shuttle-plume {
+  transform-origin: 68px 48px;
+  animation: cwPlume 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes cwPlume {
+  from { transform: scaleX(0.86); opacity: 0.78; }
+  to { transform: scaleX(1.16); opacity: 1; }
+}
+
+/* ---------- Top HUD: Brand · CABIN ANNOUNCEMENT · Dots & Jungle ---------- */
+.cw-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.95rem clamp(1rem, 3vw, 2.2rem) 1.55rem;
+  background: linear-gradient(180deg, rgba(2, 6, 5, 0.96) 0%, rgba(2, 6, 5, 0.88) 62%, rgba(2, 6, 5, 0) 100%);
+  pointer-events: none;
+}
+
+.cw-hud > * {
+  pointer-events: auto;
+}
+
+.cw-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.8rem;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: rgba(241, 247, 243, 0.92);
+  justify-self: start;
+}
+
+.cw-brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--w-accent);
+  border: 1px solid var(--w-accent);
+  background: rgba(5, 10, 8, 0.82);
+}
+
+.cw-brand-text {
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Exact signature CABIN ANNOUNCEMENT pill from the user's screenshot */
+.cw-announcement {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.56rem 1.35rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(4, 10, 8, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  justify-self: center;
+  white-space: nowrap;
+  transition: border-color 0.4s ease;
+}
+
+.cw-ann-icon {
+  color: var(--w-accent);
+  flex-shrink: 0;
+  transition: color 0.4s ease;
+}
+
+.cw-ann-text {
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #f8fafc;
+}
+
+.cw-hud-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  justify-self: end;
+}
+
+.cw-jump-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.cw-jump-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.cw-jump-dot.active {
+  background: var(--dot-c);
+  transform: scale(1.38);
+}
+
+.cw-jungle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.38rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(5, 10, 8, 0.82);
   color: #e2e8f0;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.67rem;
-  letter-spacing: 0.08em;
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
-  white-space: nowrap;
-  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.2s ease, color 0.2s ease;
 }
 
-.vg-jungle-btn:hover {
-  border-color: rgba(167, 215, 169, 0.55);
+.cw-jungle-btn:hover {
+  border-color: #a7d7a9;
   color: #a7d7a9;
-  background: rgba(122, 158, 112, 0.15);
 }
 
-/* ---------- Main Layout ---------- */
-.vg-main {
+/* ---------- Full-Bleed Planet Worlds ---------- */
+.cw-main {
   position: relative;
   z-index: 10;
 }
 
-.vg-section {
-  padding: 1.5rem clamp(1rem, 3vw, 2.2rem) 3.5rem;
-  scroll-margin-top: 84px;
+.cw-world {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: clamp(8.5rem, 15vh, 11rem) clamp(1rem, 4vw, 3rem) clamp(5rem, 10vh, 7.5rem);
+  overflow: hidden;
+  scroll-margin-top: 0;
 }
 
-.vg-hero-section {
-  padding-top: clamp(2rem, 5vw, 4rem);
-  padding-bottom: 2.5rem;
+/* Giant atmospheric planets anchoring left/right of viewport */
+.cw-backdrop-planet {
+  position: absolute;
+  top: 290px;
+  margin-top: -220px;
+  width: clamp(460px, 58vw, 800px);
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform;
+  opacity: 0.96;
 }
 
-.vg-container {
+.cw-backdrop-planet.left {
+  left: clamp(-210px, -11vw, -70px);
+}
+
+.cw-backdrop-planet.right {
+  right: clamp(-210px, -11vw, -70px);
+}
+
+.gp-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Dedicated open hero row per planet: Title & Invite opposite Cratered Moon */
+.cw-world-hero-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  min-height: 220px;
+  margin-bottom: clamp(1.8rem, 3.5vw, 2.6rem);
+}
+
+.cw-world-hero-row.reverse {
+  flex-direction: row-reverse;
+}
+
+/* Orbiting cratered moons matching the reference screenshot — never clip or overlap cards */
+.cw-orbit-moon {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.32rem;
+  padding-inline: 0.5rem;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.cm-svg {
+  display: block;
+}
+
+.cw-moon-kicker {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(241, 247, 243, 0.76);
+  white-space: nowrap;
+}
+
+.cw-moon-title {
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+/* Foreground World Content */
+.cw-inner {
+  position: relative;
+  z-index: 6;
+  width: 100%;
   max-width: 1180px;
   margin: 0 auto;
 }
 
-/* Fast Opaque-ish Fantasy Cards (ZERO backdrop-filter!) */
-.vg-panel {
-  background: linear-gradient(155deg, rgba(16, 21, 39, 0.94) 0%, rgba(9, 12, 24, 0.96) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 18px;
+.cw-world-head {
+  flex: 1;
+  min-width: 0;
+  max-width: 680px;
 }
 
-.vg-kicker {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
+.cw-world.right .cw-world-head {
+  text-align: right;
+}
+
+.cw-world-title {
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: clamp(1.25rem, 2.8vw, 2.15rem);
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
-  margin-bottom: 0.28rem;
+  color: var(--w-accent);
+  line-height: 1.25;
 }
 
-.vg-invite-line {
-  font-size: clamp(0.95rem, 1.8vw, 1.12rem);
-  color: rgba(241, 245, 249, 0.9);
-  line-height: 1.48;
-  max-width: 62ch;
+.cw-world-invite {
+  margin-top: 0.55rem;
+  font-size: clamp(0.95rem, 1.45vw, 1.08rem);
+  line-height: 1.58;
+  color: rgba(241, 247, 243, 0.88);
 }
 
-/* ---------- Opening Hero: About Me Planet ---------- */
-.vg-hero-banner {
-  display: flex;
-  align-items: center;
-  gap: 1.4rem;
-  margin-bottom: 2rem;
+/* Lightweight Translucent Space Surfaces (ZERO backdrop-filter!) */
+.cw-surface {
+  background: rgba(5, 11, 10, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  transition: transform 0.22s ease, border-color 0.22s ease;
 }
 
-.vg-hero-planet-wrap {
-  position: relative;
-  width: 104px;
-  height: 82px;
-  flex-shrink: 0;
+.cw-surface:hover {
+  border-color: var(--w-accent);
+}
+
+/* ---------- WORLD 01: ABOUT ME ---------- */
+.cw-about-layout {
   display: grid;
-  place-items: center;
-}
-
-.vg-hero-orb {
-  position: relative;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-}
-
-.vg-hero-ring {
-  position: absolute;
-  width: 102px;
-  height: 24px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(212, 175, 127, 0.62);
-  transform: rotate(-16deg);
-  z-index: 2;
-}
-
-.vg-hero-rocket {
-  position: absolute;
-  right: -22px;
-  top: -8px;
-  width: 64px;
-  z-index: 4;
-  will-change: transform, opacity;
-}
-
-.vg-orb-shade {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 28% 24%, transparent 32%, rgba(0, 0, 0, 0.68) 88%);
-}
-
-.vg-bio-grid {
-  display: grid;
-  grid-template-columns: 1.45fr 0.85fr;
-  gap: clamp(1.3rem, 3vw, 2.2rem);
+  grid-template-columns: 1.4fr 0.7fr;
+  gap: clamp(1.6rem, 4vw, 3.2rem);
   align-items: center;
 }
 
-.vg-bio-grid .vg-panel {
-  padding: clamp(1.5rem, 3vw, 2.3rem);
+.cw-open-content {
+  background: rgba(10, 8, 4, 0.68);
+  border: 1px solid rgba(230, 190, 130, 0.22);
+  border-radius: 18px;
+  padding: clamp(1.5rem, 3vw, 2.4rem);
 }
 
-.vg-hero-name {
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+.cw-hero-name {
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  color: #f8fafc;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: #fffdf7;
 }
 
-.vg-hero-tagline {
-  margin-top: 0.65rem;
-  font-size: 0.98rem;
+.cw-hero-tag {
+  margin-top: 0.7rem;
+  font-size: 0.96rem;
   font-weight: 500;
-  color: #d4af7f;
+  color: var(--w-accent);
 }
 
-.vg-hero-objective {
-  margin-top: 0.9rem;
-  font-size: 0.94rem;
-  line-height: 1.65;
-  color: rgba(226, 232, 240, 0.82);
+.cw-hero-bio {
+  margin-top: 0.95rem;
+  font-size: 0.95rem;
+  line-height: 1.66;
+  color: rgba(244, 241, 232, 0.84);
   max-width: 60ch;
 }
 
-.vg-bio-actions {
+.cw-links-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -305,908 +399,644 @@ html {
   margin-top: 1.5rem;
 }
 
-.vg-btn-accent {
+.cw-pill-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.48rem;
-  padding: 0.62rem 1.2rem;
+  padding: 0.58rem 1.15rem;
   border-radius: 999px;
-  background: linear-gradient(135deg, #d4af7f, #f5e2c1);
-  color: #070a14;
-  font-size: 0.84rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform 0.2s ease;
-}
-
-.vg-btn-accent:hover {
-  transform: translateY(-2px);
-}
-
-.vg-btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.58rem 1.05rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.05);
-  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(6, 10, 8, 0.78);
+  color: #f8fafc;
   font-size: 0.84rem;
   font-weight: 500;
   text-decoration: none;
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-.vg-btn-ghost:hover {
-  border-color: rgba(255, 255, 255, 0.4);
-  transform: translateY(-1px);
+.cw-pill-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--w-accent);
 }
 
-.vg-loc-chip {
+.cw-pill-btn.solid {
+  background: var(--w-accent);
+  color: #0b0803;
+  border-color: var(--w-accent);
+  font-weight: 700;
+}
+
+.cw-loc {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.34rem;
   font-family: var(--font-mono, monospace);
   font-size: 0.72rem;
-  color: rgba(203, 213, 225, 0.72);
-  padding: 0.3rem 0.5rem;
+  color: rgba(241, 235, 222, 0.74);
+  padding-left: 0.3rem;
 }
 
-.vg-stats-grid {
-  margin-top: 1.75rem;
-  padding-top: 1.35rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
+.cw-metrics-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.85rem;
+  gap: 1rem;
+  margin-top: 1.85rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid rgba(230, 190, 130, 0.2);
 }
 
-.vg-stat-card {
-  padding: 0.9rem 0.95rem;
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.vg-stat-val {
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 1.5rem;
+.cw-metric-val {
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: clamp(1.25rem, 2.2vw, 1.7rem);
   font-weight: 700;
-  color: #f8fafc;
-  line-height: 1.1;
+  color: #fffdf7;
 }
 
-.vg-stat-label {
+.cw-metric-label {
   font-size: 0.74rem;
-  color: rgba(226, 232, 240, 0.78);
-  margin-top: 0.2rem;
+  color: rgba(241, 235, 222, 0.8);
+  margin-top: 0.18rem;
 }
 
-.vg-stat-sub {
+.cw-metric-sub {
   font-family: var(--font-mono, monospace);
   font-size: 0.62rem;
-  color: var(--p-accent, #d4af7f);
-  margin-top: 0.14rem;
+  color: var(--w-accent);
+  margin-top: 0.12rem;
 }
 
-.vg-portrait-wrap {
+.cw-portrait-box {
   position: relative;
-  width: min(320px, 72vw);
+  width: min(290px, 68vw);
   aspect-ratio: 1;
   margin: 0 auto;
   display: grid;
   place-items: center;
 }
 
-.vg-portrait-ring {
+.cw-portrait-ring {
   position: absolute;
+  inset: -10px;
   border-radius: 50%;
-  pointer-events: none;
+  border: 1.5px dashed rgba(230, 190, 130, 0.55);
+  animation: cwSpin 42s linear infinite;
 }
 
-.vg-portrait-ring.outer {
-  inset: -12px;
-  border: 1px dashed rgba(212, 175, 127, 0.45);
-  animation: vgSpin 38s linear infinite;
-}
-
-.vg-portrait-ring.inner {
-  inset: 0;
-  border: 1.5px solid rgba(212, 175, 127, 0.4);
-}
-
-@keyframes vgSpin {
+@keyframes cwSpin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
-.vg-portrait-circle {
-  width: 90%;
-  height: 90%;
+.cw-portrait-inner {
+  width: 92%;
+  height: 92%;
   border-radius: 50%;
   overflow: hidden;
-  background: #080b16;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 2px solid rgba(230, 190, 130, 0.55);
+  background: #080603;
 }
 
-.vg-portrait-img {
+.cw-portrait-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 42%;
 }
 
-.vg-scroll-hint {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
+.cw-scroll-cue {
   margin-top: 2.6rem;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(212, 175, 127, 0.85);
-}
-
-.vg-scroll-arrow {
-  animation: vgBounce 1.8s ease-in-out infinite;
-}
-
-@keyframes vgBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(5px); }
-}
-
-/* ========================================================
-   FLIGHT CORRIDOR: ROCKET LAUNCH → LAND → EXPAND → INVITE
-   ======================================================== */
-.vg-corridor {
-  padding: clamp(2.8rem, 6vw, 4.5rem) clamp(1rem, 3vw, 2.2rem) 1.6rem;
-}
-
-.vg-corridor-inner {
-  max-width: 1120px;
-  margin: 0 auto;
-}
-
-.vg-flight-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.34rem 0.85rem;
-  border-radius: 999px;
-  background: rgba(14, 19, 36, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-family: var(--font-mono, monospace);
-  font-size: 0.65rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--to-accent);
-  margin-bottom: 0.6rem;
-}
-
-.vg-flight-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--to-accent);
-}
-
-.vg-flight-stage {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1000 / 380;
-  min-height: 220px;
-  overflow: visible;
-}
-
-.vg-flight-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-/* Origin mini-planet */
-.vg-origin-planet {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.45rem;
-  will-change: transform, opacity;
-  pointer-events: none;
-}
-
-.vg-mini-orb {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-}
-
-/* Destination expanding planet */
-.vg-dest-planet {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  will-change: transform, opacity;
-  pointer-events: none;
-}
-
-.vg-dest-orb {
-  position: relative;
-  width: 112px;
-  height: 112px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-}
-
-.vg-dest-ring {
-  position: absolute;
-  top: 40px;
-  width: 176px;
-  height: 36px;
-  border-radius: 50%;
-  border: 2px solid var(--to-accent);
-  opacity: 0.72;
-  transform: rotate(-16deg);
-  pointer-events: none;
-  z-index: 2;
-}
-
-.vg-landing-pulse {
-  position: absolute;
-  width: 132px;
-  height: 132px;
-  border-radius: 50%;
-  border: 2px solid var(--to-accent);
-  opacity: 0;
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
-.vg-planet-caption {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 0.18rem 0.56rem;
-  border-radius: 999px;
-  background: rgba(8, 12, 24, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(226, 232, 240, 0.85);
-  white-space: nowrap;
-}
-
-.vg-planet-caption.dest {
-  color: var(--to-accent);
-  border-color: var(--to-accent);
-}
-
-/* Rocket positioned smoothly along exact Bezier tangent */
-.vg-rocket-mover {
-  position: absolute;
-  width: clamp(62px, 8vw, 96px);
-  z-index: 8;
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
-.vg-rocket-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-.vg-rocket-flame {
-  transform-origin: 34px 30px;
-  animation: vgFlame 0.24s ease-in-out infinite alternate;
-}
-
-@keyframes vgFlame {
-  from { transform: scaleX(0.84); opacity: 0.78; }
-  to { transform: scaleX(1.18); opacity: 1; }
-}
-
-/* Expanding Welcome Invitation Card */
-.vg-welcome-card {
-  max-width: 720px;
-  margin: 0.6rem auto 0;
-  padding: 1.35rem 1.7rem;
-  border-radius: 16px;
   text-align: center;
-  background: linear-gradient(155deg, rgba(16, 22, 42, 0.95) 0%, rgba(8, 12, 24, 0.97) 100%);
-  border: 1px solid var(--to-accent);
-  will-change: transform, opacity;
-}
-
-.vg-welcome-kicker {
-  font-family: var(--font-mono, monospace);
+  font-family: 'Orbitron', var(--font-display), sans-serif;
   font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--to-accent);
-  margin-bottom: 0.35rem;
+  letter-spacing: 0.24em;
+  color: rgba(230, 190, 130, 0.82);
 }
 
-.vg-welcome-title {
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: clamp(1.5rem, 3vw, 2.25rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #f8fafc;
-}
-
-.vg-welcome-text {
-  margin-top: 0.45rem;
-  font-size: 0.94rem;
-  line-height: 1.58;
-  color: rgba(226, 232, 240, 0.84);
-}
-
-/* ---------- Planet 2: SKILLS ---------- */
-.vg-skills-grid {
+/* ---------- WORLD 02: SKILLS ---------- */
+.cw-skills-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2rem;
 }
 
-.vg-skills-bottom {
-  margin-top: 1.25rem;
+.cw-skills-grid .cw-surface {
+  padding: 1.45rem 1.55rem;
 }
 
-.vg-skill-card {
-  padding: 1.55rem 1.7rem;
-  transition: transform 0.25s ease, border-color 0.25s ease;
-}
-
-.vg-skill-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--card-accent, var(--p-accent));
-}
-
-.vg-skill-head {
+.cw-surface-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 1rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.vg-skill-head h3 {
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 1.15rem;
+.cw-surface-head h3 {
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 0.88rem;
   font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f8fafc;
 }
 
-.vg-skill-head span {
+.cw-surface-head span {
   font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  color: var(--card-accent, var(--p-accent));
+  font-size: 0.66rem;
+  color: var(--w-accent);
+  letter-spacing: 0.14em;
 }
 
-.vg-chip-cloud {
+.cw-chip-row {
   display: flex;
   flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.cw-chip {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+  color: #f1f5f9;
+  border: 1px solid rgba(94, 234, 212, 0.4);
+  background: rgba(94, 234, 212, 0.08);
+}
+
+.cw-chip.subtle {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cw-lang-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.5rem;
 }
 
-.vg-chip {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.74rem;
-  padding: 0.36rem 0.8rem;
-  border-radius: 999px;
-  color: #f8fafc;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--card-accent, rgba(255, 255, 255, 0.18));
-}
-
-.vg-chip.soft {
-  border-color: rgba(255, 255, 255, 0.14);
-}
-
-.vg-lang-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.vg-lang-pill {
-  flex: 1;
-  min-width: 110px;
-  padding: 0.75rem 1rem;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.cw-lang-item {
   display: flex;
   flex-direction: column;
-  gap: 0.16rem;
+  gap: 0.15rem;
 }
 
-.vg-lang-pill span {
+.cw-lang-item strong {
+  font-size: 0.86rem;
+}
+
+.cw-lang-item span {
   font-family: var(--font-mono, monospace);
-  font-size: 0.64rem;
-  letter-spacing: 0.08em;
+  font-size: 0.6rem;
+  color: var(--w-accent);
   text-transform: uppercase;
-  color: #38bdf8;
 }
 
-/* ---------- Planet 3: PROJECTS ---------- */
-.vg-filter-bar {
+/* ---------- WORLD 03: PROJECTS ---------- */
+.cw-filters {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 0.5rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.45rem;
 }
 
-.vg-filter-btn {
+.cw-filter-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.42rem;
-  padding: 0.44rem 0.92rem;
+  gap: 0.4rem;
+  padding: 0.42rem 0.9rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(14, 19, 36, 0.9);
-  color: rgba(226, 232, 240, 0.78);
-  font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
+  border: 1px solid rgba(74, 222, 128, 0.28);
+  background: rgba(4, 16, 10, 0.82);
+  color: rgba(226, 245, 232, 0.84);
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.vg-filter-btn span {
-  padding: 0.08rem 0.4rem;
+.cw-filter-btn span {
+  font-family: var(--font-mono, monospace);
+  padding: 0.06rem 0.38rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  font-size: 0.62rem;
+  background: rgba(255, 255, 255, 0.1);
 }
 
-.vg-filter-btn.active {
-  color: #060914;
-  background: #34d399;
-  border-color: #34d399;
+.cw-filter-btn.active {
+  background: #4ade80;
+  color: #03140b;
+  border-color: #4ade80;
   font-weight: 700;
 }
 
-.vg-filter-btn.active span {
-  background: rgba(6, 9, 20, 0.2);
+.cw-filter-btn.active span {
+  background: rgba(3, 20, 11, 0.18);
 }
 
-.vg-projects-grid {
+.cw-projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 1.3rem;
+  grid-template-columns: repeat(auto-fill, minmax(315px, 1fr));
+  gap: 1.2rem;
   align-items: stretch;
 }
 
-.vg-project-card {
+.cw-project-card {
   display: flex;
   flex-direction: column;
-  padding: 1.5rem;
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  padding: 1.42rem 1.48rem;
+  background: rgba(4, 16, 10, 0.78);
+  border-color: rgba(74, 222, 128, 0.18);
 }
 
-.vg-project-card:hover {
+.cw-project-card:hover {
   transform: translateY(-4px);
-  border-color: var(--card-accent, #34d399);
+  border-color: var(--card-accent, #4ade80);
 }
 
-.vg-project-top {
+.cw-project-top {
   display: flex;
   align-items: flex-start;
-  gap: 0.85rem;
-  margin-bottom: 0.9rem;
+  gap: 0.8rem;
+  margin-bottom: 0.82rem;
 }
 
-.vg-project-orb {
-  width: 34px;
-  height: 34px;
+.cw-project-dot {
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   flex-shrink: 0;
   margin-top: 2px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.28);
 }
 
-.vg-project-head {
+.cw-project-head {
   min-width: 0;
   flex: 1;
 }
 
-.vg-project-code-row {
+.cw-project-code-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 
-.vg-project-code {
+.cw-project-code {
   font-family: var(--font-mono, monospace);
   font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  color: var(--card-accent, #34d399);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  color: var(--card-accent, #4ade80);
 }
 
-.vg-project-title {
+.cw-project-title {
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 1.08rem;
+  font-size: 1.06rem;
   font-weight: 600;
-  line-height: 1.24;
-  margin-top: 0.22rem;
+  line-height: 1.25;
+  margin-top: 0.2rem;
   color: #f8fafc;
 }
 
-.vg-project-ctx {
-  font-size: 0.76rem;
-  color: rgba(203, 213, 225, 0.66);
+.cw-project-ctx {
+  font-size: 0.74rem;
+  color: rgba(209, 232, 217, 0.68);
   margin-top: 0.14rem;
 }
 
-.vg-tag-row {
+.cw-tag-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.36rem;
-  margin-bottom: 0.85rem;
+  gap: 0.35rem;
+  margin-bottom: 0.78rem;
 }
 
-.vg-tag {
+.cw-tag {
   font-family: var(--font-mono, monospace);
-  font-size: 0.64rem;
-  padding: 0.2rem 0.54rem;
+  font-size: 0.62rem;
+  padding: 0.18rem 0.52rem;
   border-radius: 999px;
-  color: rgba(226, 232, 240, 0.86);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  color: rgba(235, 248, 240, 0.88);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.13);
 }
 
-.vg-bullets {
+.cw-bullets {
   list-style: none;
   display: grid;
-  gap: 0.42rem;
-  margin: 0 0 1.05rem;
+  gap: 0.38rem;
+  margin: 0 0 1rem;
   padding: 0;
   flex: 1;
 }
 
-.vg-bullets-compact {
+.cw-bullets.compact {
   margin-bottom: 0;
 }
 
-.vg-bullets li {
+.cw-bullets li {
   position: relative;
-  padding-left: 0.95rem;
-  font-size: 0.82rem;
+  padding-left: 0.9rem;
+  font-size: 0.81rem;
   line-height: 1.5;
-  color: rgba(203, 213, 225, 0.82);
+  color: rgba(220, 235, 226, 0.82);
 }
 
-.vg-bullets li::before {
+.cw-bullets li::before {
   content: '';
   position: absolute;
   left: 0;
   top: 0.62em;
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
-  background: var(--card-accent, var(--p-accent));
+  background: var(--card-accent, var(--w-accent));
 }
 
-.vg-project-actions {
+.cw-card-actions {
   display: flex;
   align-items: center;
   gap: 0.55rem;
   margin-top: auto;
-  padding-top: 0.85rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 0.82rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* ---------- Planet 4: EXPERIENCE ---------- */
-.vg-timeline {
+/* ---------- WORLD 04: EXPERIENCE ---------- */
+.cw-timeline {
   display: grid;
-  gap: 1.15rem;
+  gap: 1.1rem;
 }
 
-.vg-milestone-card {
+.cw-milestone {
   display: flex;
   align-items: flex-start;
-  gap: 1.15rem;
-  padding: 1.5rem 1.7rem;
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  gap: 1.1rem;
+  padding: 1.42rem 1.6rem;
+  background: rgba(12, 6, 26, 0.78);
+  border-color: rgba(196, 181, 253, 0.2);
 }
 
-.vg-milestone-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--card-accent, #a78bfa);
-}
-
-.vg-milestone-orb {
-  width: 48px;
-  height: 48px;
+.cw-milestone-orb {
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.28);
 }
 
-.vg-milestone-body {
+.cw-milestone-body {
   min-width: 0;
   flex: 1;
 }
 
-.vg-milestone-meta {
+.cw-milestone-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.42rem;
   font-family: var(--font-mono, monospace);
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--card-accent, #a78bfa);
-  margin-bottom: 0.24rem;
+  color: var(--card-accent, #c4b5fd);
+  margin-bottom: 0.2rem;
 }
 
-.vg-milestone-title {
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 1.24rem;
-  font-weight: 600;
-  color: #f8fafc;
-}
-
-.vg-milestone-org {
-  font-size: 0.88rem;
-  color: rgba(203, 213, 225, 0.72);
-  margin: 0.18rem 0 0.75rem;
-}
-
-/* ---------- Planet 5: ACHIEVEMENTS ---------- */
-.vg-cp-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.25rem;
-  margin-bottom: 1.25rem;
-}
-
-.vg-cp-card {
-  display: flex;
-  align-items: center;
-  gap: 1.35rem;
-  padding: 1.75rem 2rem;
-  transition: transform 0.25s ease, border-color 0.25s ease;
-}
-
-.vg-cp-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--card-accent, #fb923c);
-}
-
-.vg-cp-headline {
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: clamp(2rem, 3.6vw, 2.75rem);
-  font-weight: 700;
-  color: var(--card-accent);
-  white-space: nowrap;
-}
-
-.vg-cp-platform {
+.cw-milestone-title {
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
   font-size: 1.2rem;
   font-weight: 600;
 }
 
-.vg-cp-sub {
+.cw-milestone-org {
+  font-size: 0.86rem;
+  color: rgba(226, 218, 248, 0.74);
+  margin: 0.16rem 0 0.7rem;
+}
+
+/* ---------- WORLD 05: ACHIEVEMENTS ---------- */
+.cw-cp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.2rem;
+  margin-bottom: 1.2rem;
+}
+
+.cw-cp-card {
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  padding: 1.7rem 1.9rem;
+  background: rgba(22, 8, 5, 0.78);
+  border-color: rgba(253, 186, 116, 0.22);
+}
+
+.cw-cp-val {
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cw-cp-plat {
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.cw-cp-sub {
   font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--card-accent);
-  margin: 0.18rem 0 0.3rem;
+  margin: 0.2rem 0 0.3rem;
 }
 
-.vg-cp-detail {
-  font-size: 0.85rem;
-  color: rgba(203, 213, 225, 0.74);
+.cw-cp-detail {
+  font-size: 0.84rem;
+  color: rgba(244, 226, 216, 0.78);
 }
 
-.vg-impact-grid {
+.cw-impact-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1rem;
 }
 
-.vg-impact-card {
-  padding: 1.25rem 1.3rem;
+.cw-impact-item {
+  padding: 1.25rem 1.35rem;
+  background: rgba(22, 8, 5, 0.76);
+  border-color: rgba(253, 186, 116, 0.18);
 }
 
-/* ---------- Planet 6: CONTACT ---------- */
-.vg-footer {
-  padding-bottom: 3rem;
+/* ---------- WORLD 06: CONTACT ---------- */
+.cw-footer-world {
+  padding-bottom: 4rem;
 }
 
-.vg-contact-card {
-  max-width: 780px;
-  margin: 0 auto;
-  padding: clamp(1.8rem, 4vw, 2.7rem);
-  text-align: center;
-}
-
-.vg-contact-title {
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: clamp(1.75rem, 3.4vw, 2.4rem);
-  font-weight: 700;
-  color: #f8fafc;
-}
-
-.vg-contact-sub {
-  margin-top: 0.45rem;
-  font-size: 0.94rem;
-  color: rgba(203, 213, 225, 0.78);
-}
-
-.vg-contact-grid {
+.cw-contact-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-  margin: 1.85rem 0;
+  gap: 1.1rem;
+  margin-bottom: 1.8rem;
 }
 
-.vg-contact-tile {
+.cw-contact-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.42rem;
-  padding: 1.2rem 1rem;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  color: #f1f5f9;
+  text-align: center;
+  gap: 0.45rem;
+  padding: 1.5rem 1.2rem;
+  color: #f8fafc;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  background: rgba(22, 6, 16, 0.78);
+  border-color: rgba(249, 168, 212, 0.22);
 }
 
-.vg-contact-tile svg {
-  color: #f472b6;
+.cw-contact-tile svg {
+  color: var(--w-accent);
 }
 
-.vg-contact-tile:not(.static):hover {
-  transform: translateY(-2px);
-  border-color: #f472b6;
-}
-
-.vg-contact-tile.static {
+.cw-contact-tile.static {
   cursor: default;
 }
 
-.vg-contact-label {
+.cw-contact-k {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.64rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #f472b6;
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  color: var(--w-accent);
 }
 
-.vg-contact-value {
-  font-size: 0.82rem;
+.cw-contact-v {
+  font-size: 0.86rem;
   word-break: break-word;
-  color: #e2e8f0;
 }
 
-.vg-contact-links {
+.cw-contact-socials {
   display: flex;
   justify-content: center;
   gap: 0.85rem;
 }
 
-.vg-copyright {
+.cw-copyright {
   text-align: center;
-  margin-top: 2rem;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.7rem;
-  color: rgba(203, 213, 225, 0.5);
+  margin-top: 2.6rem;
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  color: rgba(241, 232, 238, 0.54);
+  text-transform: uppercase;
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 960px) {
-  .vg-bio-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .vg-portrait-wrap {
-    order: -1;
-    width: min(240px, 60vw);
-  }
-
-  .vg-stats-grid,
-  .vg-impact-grid {
+@media (max-width: 1024px) {
+  .cw-skills-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .vg-skills-grid,
-  .vg-cp-grid,
-  .vg-contact-grid {
+  .cw-about-layout {
     grid-template-columns: 1fr;
+  }
+
+  .cw-portrait-box {
+    order: -1;
+    width: min(220px, 56vw);
+  }
+
+  .cw-world-hero-row,
+  .cw-world-hero-row.reverse {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 0;
+    gap: 1.1rem;
+  }
+
+  .cw-orbit-moon {
+    display: none;
   }
 }
 
-@media (max-width: 720px) {
-  .vg-brand-name,
-  .vg-jungle-btn span {
+@media (max-width: 820px) {
+  .cw-hud {
+    grid-template-columns: auto 1fr auto;
+    gap: 0.5rem;
+    padding: 0.72rem 0.75rem;
+  }
+
+  .cw-brand-text,
+  .cw-jump-dots,
+  .cw-jungle-btn span {
     display: none;
   }
 
-  .vg-header {
-    gap: 0.5rem;
-    padding: 0.65rem 0.75rem;
+  .cw-announcement {
+    padding: 0.42rem 0.82rem;
+    gap: 0.4rem;
+    max-width: 100%;
+    overflow: hidden;
   }
 
-  .vg-nav-link {
-    padding: 0.32rem 0.56rem;
-    font-size: 0.61rem;
+  .cw-ann-text {
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .vg-hero-banner {
+  .cw-shuttle-lane {
+    top: 72px;
+  }
+
+  .cw-shuttle-pilot {
+    width: 78px;
+  }
+
+  .cw-world {
+    padding-top: 8.8rem;
+  }
+
+  .cw-world.right .cw-world-head {
+    text-align: left;
+    margin-left: 0;
+  }
+
+  .cw-backdrop-planet {
+    width: 440px;
+    opacity: 0.65;
+  }
+
+  .cw-metrics-strip,
+  .cw-impact-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .cw-skills-grid,
+  .cw-cp-grid,
+  .cw-contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cw-milestone,
+  .cw-cp-card {
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.85rem;
-  }
-
-  .vg-flight-stage {
-    min-height: 200px;
-  }
-
-  .vg-dest-orb {
-    width: 74px;
-    height: 74px;
-  }
-
-  .vg-dest-ring {
-    top: 25px;
-    width: 118px;
-    height: 24px;
-  }
-
-  .vg-landing-pulse {
-    width: 92px;
-    height: 92px;
-  }
-
-  .vg-mini-orb {
-    width: 32px;
-    height: 32px;
-  }
-
-  .vg-milestone-card {
-    flex-direction: column;
-    gap: 0.8rem;
-  }
-
-  .vg-cp-card {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
+    gap: 0.75rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vg-portrait-ring.outer,
-  .vg-scroll-arrow,
-  .vg-rocket-flame {
+  .cw-portrait-ring,
+  .cw-shuttle-plume {
     animation: none;
   }
   html {
