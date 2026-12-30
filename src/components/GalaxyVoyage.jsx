@@ -155,9 +155,165 @@ const WORLDS = [
   },
 ];
 
-// Natural encounters & realistic 3.6s-4.8s travel durations per hop (no forced labels!)
-const HOP_ENCOUNTERS = ['comet', 'galaxy', 'alien', 'asteroids', 'binary'];
-const HOP_DURATIONS = [3600, 4100, 4400, 3800, 4200];
+// 6 COMPLETELY UNIQUE flight profiles (variable unhurried durations 4.6s–9.2s, distinct maneuvers, unique extra background worlds!)
+const HOP_PROFILES = [
+  // 0: About Me -> Skills (4.6s): calm wide sweep drifting gently LEFT with comet dust
+  {
+    duration: 4600,
+    encounter: 'comet',
+    extraWorlds: [],
+    motion: (raw, s) => ({
+      yaw: -Math.sin(raw * Math.PI) * 0.46 * s,
+      pitch: -Math.sin(raw * Math.PI) * 0.14 * s,
+      bank: -Math.sin(raw * Math.PI) * 14 * s,
+      rx: 0.5 - Math.sin(raw * Math.PI) * 0.11 * s,
+      ry: 0.66 - Math.sin(raw * Math.PI) * 0.05,
+    }),
+  },
+  // 1: Skills -> Projects (6.2s): slow diving curve RIGHT past Spiral Galaxy + unique Frosty Ice Exoplanet
+  {
+    duration: 6200,
+    encounter: 'galaxy',
+    extraWorlds: [
+      {
+        start: 0.14,
+        end: 0.72,
+        x0: 0.16,
+        y0: -0.22,
+        x1: 0.56,
+        y1: 0.04,
+        r0: 8,
+        r1: 68,
+        light: '#e0f2fe',
+        mid: '#38bdf8',
+        dark: '#0c4a6e',
+        ring: '#bae6fd',
+        hasRing: true,
+        ringTilt: 0.34,
+      },
+    ],
+    motion: (raw, s) => ({
+      yaw: Math.pow(Math.sin(raw * Math.PI), 0.9) * 0.52 * s,
+      pitch: Math.sin(raw * Math.PI * 1.2) * 0.18 * s,
+      bank: Math.cos(raw * Math.PI * 0.9) * 17 * s,
+      rx: 0.5 + Math.sin(raw * Math.PI) * 0.13 * s,
+      ry: 0.68 + Math.sin(raw * Math.PI) * 0.04,
+    }),
+  },
+  // 2: Projects -> Experience (7.4s): wide majestic slingshot left -> high center -> right past Alien Craft + 2 UNIQUE exoplanets
+  {
+    duration: 7400,
+    encounter: 'alien',
+    extraWorlds: [
+      {
+        start: 0.08,
+        end: 0.56,
+        x0: -0.14,
+        y0: 0.12,
+        x1: -0.58,
+        y1: -0.12,
+        r0: 10,
+        r1: 82,
+        light: '#fca5a5',
+        mid: '#991b1b',
+        dark: '#3b0a0a',
+        hasRing: false,
+      },
+      {
+        start: 0.42,
+        end: 0.88,
+        x0: 0.18,
+        y0: -0.28,
+        x1: 0.54,
+        y1: -0.06,
+        r0: 8,
+        r1: 58,
+        light: '#d9f99d',
+        mid: '#4d7c0f',
+        dark: '#1a2e05',
+        ring: '#bef264',
+        hasRing: true,
+        ringTilt: -0.38,
+      },
+    ],
+    motion: (raw, s) => ({
+      yaw: Math.sin(raw * Math.PI * 2) * 0.48 * s,
+      pitch: -Math.cos(raw * Math.PI * 2) * 0.16 * s,
+      bank: Math.sin(raw * Math.PI * 2 + 0.6) * 18 * s,
+      rx: 0.5 - Math.sin(raw * Math.PI * 2) * 0.12 * s,
+      ry: 0.65 - Math.sin(raw * Math.PI) * 0.08,
+    }),
+  },
+  // 3: Experience -> Achievements (5.4s): steady low-altitude weave threading asteroids + dark Volcanic ringed world
+  {
+    duration: 5400,
+    encounter: 'asteroids',
+    extraWorlds: [
+      {
+        start: 0.22,
+        end: 0.82,
+        x0: 0.26,
+        y0: 0.18,
+        x1: 0.62,
+        y1: -0.04,
+        r0: 9,
+        r1: 72,
+        light: '#fed7aa',
+        mid: '#57534e',
+        dark: '#1c1917',
+        ring: '#fb923c',
+        hasRing: true,
+        ringTilt: 0.18,
+      },
+    ],
+    motion: (raw, s) => ({
+      yaw: Math.sin(raw * Math.PI * 3) * 0.26 * s,
+      pitch: Math.sin(raw * Math.PI * 2) * 0.09 * s,
+      bank: Math.cos(raw * Math.PI * 3) * 11 * s,
+      rx: 0.5 + Math.sin(raw * Math.PI * 3) * 0.08 * s,
+      ry: 0.7 + Math.cos(raw * Math.PI * 2) * 0.025,
+    }),
+  },
+  // 4: Achievements -> Contact (6.6s): grand high-altitude arc over Binary Stars + Pearl-Lavender world
+  {
+    duration: 6600,
+    encounter: 'binary',
+    extraWorlds: [
+      {
+        start: 0.18,
+        end: 0.76,
+        x0: -0.22,
+        y0: -0.24,
+        x1: -0.58,
+        y1: 0.06,
+        r0: 8,
+        r1: 64,
+        light: '#f5d0fe',
+        mid: '#7e22ce',
+        dark: '#2e1065',
+        ring: '#f0abfc',
+        hasRing: true,
+        ringTilt: -0.14,
+      },
+    ],
+    motion: (raw, s) => ({
+      yaw: Math.sin(raw * Math.PI * 1.4) * 0.38 * s,
+      pitch: -Math.sin(raw * Math.PI) * 0.24 * s,
+      bank: Math.sin(raw * Math.PI * 1.4) * -13 * s,
+      rx: 0.5 - Math.sin(raw * Math.PI * 1.4) * 0.09 * s,
+      ry: 0.62 - Math.sin(raw * Math.PI) * 0.09,
+    }),
+  },
+];
+
+// Serene unhurried grand-tour return path when flying across multiple planets back to top
+const GRAND_TOUR_MOTION = (raw, s) => ({
+  yaw: Math.sin(raw * Math.PI * 2.5) * 0.34 * s,
+  pitch: Math.sin(raw * Math.PI * 1.8) * 0.1 * s,
+  bank: Math.cos(raw * Math.PI * 2.5) * 11 * s,
+  rx: 0.5 + Math.sin(raw * Math.PI * 2.5) * 0.075 * s,
+  ry: 0.68 + Math.sin(raw * Math.PI * 1.8) * 0.03,
+});
 
 const STATUS_CLASS = {
   Completed: 'completed',
@@ -191,6 +347,7 @@ export default function GalaxyVoyage({ onNavigate }) {
     pitch: 0,
     accent: WORLDS[0].accent,
     encounter: null,
+    extraWorlds: [],
     passPlanets: [],
     rocketX: 0.5,
     rocketY: 0.65,
@@ -222,6 +379,7 @@ export default function GalaxyVoyage({ onNavigate }) {
     flightRef.current.pitch = 0;
     flightRef.current.accent = WORLDS[targetIdx].accent;
     flightRef.current.encounter = null;
+    flightRef.current.extraWorlds = [];
     flightRef.current.passPlanets = [];
 
     document.body.style.overflow = '';
@@ -269,13 +427,18 @@ export default function GalaxyVoyage({ onNavigate }) {
         }
       }
 
-      const hopIdx = Math.min(HOP_ENCOUNTERS.length - 1, Math.min(fromIdx, targetIdx));
-      const encounter = passPlanets.length > 0 ? 'galaxy' : HOP_ENCOUNTERS[hopIdx];
+      const hopIdx = Math.min(HOP_PROFILES.length - 1, Math.min(fromIdx, targetIdx));
+      const profileCfg = HOP_PROFILES[hopIdx];
+      const isMulti = passPlanets.length > 0;
+
+      const encounter = isMulti ? null : profileCfg.encounter;
+      const extraWorlds = isMulti ? [] : profileCfg.extraWorlds;
       const duration = isReturnLoop
-        ? 4800
-        : passPlanets.length > 1
-          ? 4400
-          : HOP_DURATIONS[hopIdx] || 4000;
+        ? 9200
+        : isMulti
+          ? Math.max(5800, passPlanets.length * 2250 + 1800)
+          : profileCfg.duration;
+      const motionFn = isMulti ? GRAND_TOUR_MOTION : profileCfg.motion;
 
       flightActiveRef.current = true;
       edgeAccRef.current = 0;
@@ -285,6 +448,7 @@ export default function GalaxyVoyage({ onNavigate }) {
       flightRef.current.progress = 0;
       flightRef.current.accent = to.accent;
       flightRef.current.encounter = encounter;
+      flightRef.current.extraWorlds = extraWorlds;
       flightRef.current.passPlanets = passPlanets;
 
       setFlightMeta({
@@ -300,35 +464,49 @@ export default function GalaxyVoyage({ onNavigate }) {
       const startTime = performance.now();
       let swapped = false;
       let arrivedAnnounced = false;
-      const steerSign = fromIdx % 2 === 0 ? 1 : -1;
+      let lastPassIdx = -1;
 
       const tick = (now) => {
         const raw = Math.min(1, (now - startTime) / duration);
         flightRef.current.progress = raw;
 
-        // Smooth acceleration -> cruising -> deceleration
+        // Calm, unhurried acceleration -> serene cruise -> gentle deceleration
         const speedCurve = Math.sin(raw * Math.PI);
-        flightRef.current.speed = 0.08 + Math.pow(speedCurve, 0.85) * 1.48;
+        flightRef.current.speed = 0.08 + Math.pow(speedCurve, 0.85) * (isMulti ? 1.18 : 1.32);
 
-        // Organic 3rd-person banking & steering curves (left -> right -> level onto planet)
-        const yaw = Math.sin(raw * Math.PI * 2) * 0.42 * steerSign * speedCurve;
-        const pitch = Math.sin(raw * Math.PI * 1.5) * 0.14 * speedCurve;
-        const bank = Math.cos(raw * Math.PI * 2) * 16 * steerSign * speedCurve;
+        // Unique maneuver profile per hop!
+        const m = motionFn(raw, speedCurve);
+        const { yaw, pitch, bank, rx, ry } = m;
 
         flightRef.current.yaw = yaw;
         flightRef.current.pitch = pitch;
         flightRef.current.bank = bank;
 
-        // Rocket glides right in 3rd-person lower-center chase perspective
-        const rxPct = 0.5 + Math.sin(raw * Math.PI * 2) * 0.095 * steerSign;
+        const rxPct = rx;
         const ryPct =
-          raw < 0.18
-            ? 0.86 - (raw / 0.18) * 0.2
-            : raw > 0.8
-              ? 0.66 - ((raw - 0.8) / 0.2) * 0.16
-              : 0.66 + Math.sin(raw * Math.PI * 2) * 0.03;
+          raw < 0.14
+            ? 0.88 - (raw / 0.14) * (0.88 - ry)
+            : raw > 0.82
+              ? ry - ((raw - 0.82) / 0.18) * 0.16
+              : ry;
         flightRef.current.rocketX = rxPct;
         flightRef.current.rocketY = ryPct;
+
+        // Live passing planet announcement during slow multi-planet / return-to-top flights!
+        if (isMulti && raw > 0.14 && raw < 0.84) {
+          const pIdx = Math.min(
+            passPlanets.length - 1,
+            Math.floor(((raw - 0.14) / 0.7) * passPlanets.length)
+          );
+          if (pIdx !== lastPassIdx) {
+            lastPassIdx = pIdx;
+            setFlightMeta({
+              toWorld: to,
+              fromWorld: from,
+              announcement: `PASSING ${passPlanets[pIdx].title}`,
+            });
+          }
+        }
 
         if (rocketWrapRef.current) {
           const rScale =

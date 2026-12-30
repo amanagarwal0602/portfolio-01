@@ -1,21 +1,20 @@
 import { useEffect, useRef } from 'react';
 
-// Generates a natural logarithmic-spiral galaxy made of 260 tiny stars & dust specks
 function createSpiralGalaxyPoints() {
   const pts = [];
   const arms = 2;
-  for (let i = 0; i < 260; i++) {
+  for (let i = 0; i < 280; i++) {
     const arm = i % arms;
-    const t = Math.pow(Math.random(), 0.72); // denser near core
-    const radius = t * 1.0;
-    const spin = t * 4.2 + arm * Math.PI;
-    const spread = (Math.random() - 0.5) * (0.28 + t * 0.55);
+    const t = Math.pow(Math.random(), 0.72);
+    const radius = t;
+    const spin = t * 4.4 + arm * Math.PI;
+    const spread = (Math.random() - 0.5) * (0.28 + t * 0.52);
     const angle = spin + spread;
     pts.push({
       x: Math.cos(angle) * radius,
-      y: Math.sin(angle) * radius * 0.44, // tilted ellipse
-      r: (1 - t * 0.6) * (0.6 + Math.random() * 1.5),
-      alpha: (1 - t * 0.72) * (0.3 + Math.random() * 0.65),
+      y: Math.sin(angle) * radius * 0.42,
+      r: (1 - t * 0.6) * (0.55 + Math.random() * 1.45),
+      alpha: (1 - t * 0.72) * (0.28 + Math.random() * 0.62),
       color:
         t < 0.2
           ? '#fff6dc'
@@ -29,70 +28,95 @@ function createSpiralGalaxyPoints() {
   return pts;
 }
 
-// Generates organic faceted micro-asteroids (soft dark silhouettes, no comic borders)
 function createAsteroids() {
-  return Array.from({ length: 10 }, (_, i) => {
+  return Array.from({ length: 12 }, (_, i) => {
     const side = i % 2 === 0 ? -1 : 1;
     const verts = 7 + (i % 3);
     const shape = Array.from({ length: verts }, (_, v) => {
       const a = (v / verts) * Math.PI * 2;
-      const rad = 0.68 + ((Math.sin(i * 13.7 + v * 5.3) + 1) * 0.5) * 0.42;
+      const rad = 0.66 + ((Math.sin(i * 17.3 + v * 5.9) + 1) * 0.5) * 0.44;
       return { x: Math.cos(a) * rad, y: Math.sin(a) * rad };
     });
     return {
-      x: side * (0.26 + Math.random() * 0.95),
-      y: (Math.random() - 0.5) * 1.1,
-      z: 0.25 + (i / 10) * 1.3,
-      size: 10 + Math.random() * 24,
+      x: side * (0.24 + Math.random() * 0.96),
+      y: (Math.random() - 0.5) * 1.15,
+      z: 0.25 + (i / 12) * 1.4,
+      size: 9 + Math.random() * 24,
       rot: Math.random() * Math.PI * 2,
-      rotSpeed: (Math.random() - 0.5) * 0.012,
       shape,
     };
   });
 }
 
-function drawDistantPlanet(ctx, x, y, r, light, mid, dark, hasRing) {
+function drawPlanetSphere(ctx, x, y, r, cfg, label = null, labelAlpha = 0) {
   ctx.save();
   ctx.translate(x, y);
 
-  // Faint atmospheric glow
-  const halo = ctx.createRadialGradient(0, 0, r * 0.7, 0, 0, r * 1.65);
-  halo.addColorStop(0, `${light}2e`);
+  // Soft atmospheric halo
+  const halo = ctx.createRadialGradient(0, 0, r * 0.68, 0, 0, r * 1.72);
+  halo.addColorStop(0, `${cfg.light}32`);
   halo.addColorStop(1, 'transparent');
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(0, 0, r * 1.65, 0, Math.PI * 2);
+  ctx.arc(0, 0, r * 1.72, 0, Math.PI * 2);
   ctx.fill();
 
-  if (hasRing) {
+  const tilt = cfg.ringTilt ?? -0.26;
+  if (cfg.hasRing) {
     ctx.save();
-    ctx.rotate(-0.26);
-    ctx.strokeStyle = `${light}55`;
-    ctx.lineWidth = Math.max(1, r * 0.035);
+    ctx.rotate(tilt);
+    ctx.strokeStyle = `${cfg.ring || cfg.light}55`;
+    ctx.lineWidth = Math.max(1, r * 0.036);
     ctx.beginPath();
-    ctx.ellipse(0, 0, r * 1.75, r * 0.42, 0, Math.PI, Math.PI * 2);
+    ctx.ellipse(0, 0, r * 1.78, r * 0.4, 0, Math.PI, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
 
+  // Spherical shaded body
   const body = ctx.createRadialGradient(-r * 0.34, -r * 0.32, r * 0.1, 0, 0, r);
-  body.addColorStop(0, light);
-  body.addColorStop(0.5, mid);
-  body.addColorStop(1, dark);
+  body.addColorStop(0, cfg.light);
+  body.addColorStop(0.5, cfg.mid);
+  body.addColorStop(1, cfg.dark);
   ctx.fillStyle = body;
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, Math.PI * 2);
   ctx.fill();
 
-  if (hasRing) {
+  // Subtle organic cloud band across the middle
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = `${cfg.dark}44`;
+  ctx.beginPath();
+  ctx.ellipse(0, r * 0.18, r * 1.15, r * 0.18, -0.14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = `${cfg.light}1c`;
+  ctx.beginPath();
+  ctx.ellipse(-r * 0.1, -r * 0.24, r * 1.1, r * 0.14, -0.14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  if (cfg.hasRing) {
     ctx.save();
-    ctx.rotate(-0.26);
-    ctx.strokeStyle = `${light}88`;
-    ctx.lineWidth = Math.max(1.2, r * 0.04);
+    ctx.rotate(tilt);
+    ctx.strokeStyle = `${cfg.ring || cfg.light}8c`;
+    ctx.lineWidth = Math.max(1.2, r * 0.042);
     ctx.beginPath();
-    ctx.ellipse(0, 0, r * 1.75, r * 0.42, 0, 0, Math.PI);
+    ctx.ellipse(0, 0, r * 1.78, r * 0.4, 0, 0, Math.PI);
     ctx.stroke();
     ctx.restore();
+  }
+
+  // Clean subtle wide-tracked name ONLY for real portfolio planets during slow return tour!
+  if (label && labelAlpha > 0.06 && r > 22) {
+    ctx.globalAlpha = labelAlpha;
+    ctx.font = `600 ${Math.round(Math.max(11, Math.min(16, r * 0.16)))}px Orbitron, "Space Grotesk", sans-serif`;
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(label, 0, r + Math.max(14, r * 0.22));
   }
 
   ctx.restore();
@@ -117,9 +141,8 @@ export default function SpaceFlightCanvas({ flightRef }) {
 
     const tints = ['#ffffff', '#eaf2ff', '#d4e6ff', '#fff3d6', '#e6dcff', '#d2fff0'];
 
-    // Real 3D star coordinates around the camera
     const makeStars = () => {
-      const count = width < 768 ? 130 : 250;
+      const count = width < 768 ? 130 : 260;
       return Array.from({ length: count }, () => ({
         x: (Math.random() - 0.5) * 2.2,
         y: (Math.random() - 0.5) * 1.8,
@@ -133,7 +156,7 @@ export default function SpaceFlightCanvas({ flightRef }) {
 
     const galaxyPts = createSpiralGalaxyPoints();
     const asteroids = createAsteroids();
-    const trail = []; // subtle natural ion contrail particles
+    const trail = [];
     let stars = makeStars();
     let timer = 0;
 
@@ -169,6 +192,7 @@ export default function SpaceFlightCanvas({ flightRef }) {
         pitch: 0,
         accent: '#e6be82',
         encounter: null,
+        extraWorlds: [],
         passPlanets: [],
         rocketX: 0.5,
         rocketY: 0.65,
@@ -182,28 +206,27 @@ export default function SpaceFlightCanvas({ flightRef }) {
 
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle camera roll opposite the rocket's banking angle (true 3rd-person feel!)
       ctx.save();
       ctx.translate(vpX, vpY);
-      ctx.rotate(-(fs.bank || 0) * 0.0085);
+      ctx.rotate(-(fs.bank || 0) * 0.009);
 
-      // Soft volumetric ambient nebula dust floating subtly in deep space
-      const nebDriftX = Math.sin(t * 0.08) * 30 - (fs.yaw || 0) * 90;
-      const nebDriftY = Math.cos(t * 0.07) * 18 - (fs.pitch || 0) * 60;
-      const neb = ctx.createRadialGradient(nebDriftX, nebDriftY, 20, nebDriftX, nebDriftY, Math.max(width, height) * 0.58);
+      // Soft volumetric ambient nebula mist
+      const nebX = Math.sin(t * 0.08) * 28 - (fs.yaw || 0) * 96;
+      const nebY = Math.cos(t * 0.07) * 16 - (fs.pitch || 0) * 64;
+      const neb = ctx.createRadialGradient(nebX, nebY, 20, nebX, nebY, Math.max(width, height) * 0.6);
       neb.addColorStop(0, `${fs.accent}1f`);
       neb.addColorStop(0.45, 'rgba(56, 48, 112, 0.08)');
       neb.addColorStop(1, 'transparent');
       ctx.fillStyle = neb;
       ctx.fillRect(-width, -height, width * 2, height * 2);
 
-      // 3D Starfield rushing smoothly toward the camera
+      // 3D Starfield
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
         const prevZ = s.z;
-        s.z -= speed * dt * (active ? 1.85 : 0.07);
-        s.x -= (fs.yaw || 0) * dt * 0.16;
-        s.y -= (fs.pitch || 0) * dt * 0.12;
+        s.z -= speed * dt * (active ? 1.55 : 0.06);
+        s.x -= (fs.yaw || 0) * dt * 0.18;
+        s.y -= (fs.pitch || 0) * dt * 0.14;
 
         if (s.z <= 0.06) {
           s.z = 1.9 + Math.random() * 0.25;
@@ -218,48 +241,60 @@ export default function SpaceFlightCanvas({ flightRef }) {
         const twinkle = active ? 1 : 0.72 + Math.sin(t * s.speed + s.phase) * 0.28;
         ctx.globalAlpha = depthAlpha * twinkle;
 
-        if (active && speed > 0.28) {
+        if (active && speed > 0.22) {
           const px = (s.x / prevZ) * focal;
           const py = (s.y / prevZ) * focal;
-          const stretch = Math.min(4.8, 1 + speed * 2.2);
+          const stretch = Math.min(4.2, 1 + speed * 1.9);
           ctx.strokeStyle = s.color;
-          ctx.lineWidth = Math.max(0.7, (1.85 - s.z) * 0.9);
+          ctx.lineWidth = Math.max(0.7, (1.85 - s.z) * 0.88);
           ctx.beginPath();
           ctx.moveTo(px, py);
           ctx.lineTo(sx + (sx - px) * stretch, sy + (sy - py) * stretch);
           ctx.stroke();
         } else {
           ctx.fillStyle = s.color;
-          const radius = Math.max(0.45, (1.9 - s.z) * s.size * 0.78);
           ctx.beginPath();
-          ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+          ctx.arc(sx, sy, Math.max(0.45, (1.9 - s.z) * s.size * 0.78), 0, Math.PI * 2);
           ctx.fill();
         }
       }
       ctx.globalAlpha = 1;
 
-      // Natural deep-space encounters rendered organically INSIDE the 3D starfield (NO stickers, NO badges!)
       if (active) {
         const p = fs.progress || 0;
-        const envAlpha = Math.sin(Math.min(1, Math.max(0, (p - 0.08) / 0.84)) * Math.PI);
+        const envAlpha = Math.sin(Math.min(1, Math.max(0, (p - 0.06) / 0.88)) * Math.PI);
 
-        // 1. Natural particle Spiral Galaxy drifting far off to the side
+        // Unique unvisited distant background worlds unique to THIS specific hop!
+        const extras = fs.extraWorlds || [];
+        for (let i = 0; i < extras.length; i++) {
+          const ew = extras[i];
+          const local = (p - ew.start) / (ew.end - ew.start);
+          if (local <= 0 || local >= 1) continue;
+          const alpha = Math.sin(local * Math.PI) * 0.9;
+          const ex = (ew.x0 + (ew.x1 - ew.x0) * local) * width;
+          const ey = (ew.y0 + (ew.y1 - ew.y0) * local) * height;
+          const er = ew.r0 + Math.pow(local, 1.45) * (ew.r1 - ew.r0);
+          ctx.globalAlpha = alpha;
+          drawPlanetSphere(ctx, ex, ey, er, ew);
+          ctx.globalAlpha = 1;
+        }
+
+        // Natural deep-space encounter for single hops
         if (fs.encounter === 'galaxy' && envAlpha > 0.02) {
-          const gx = (-0.52 + p * 0.14) * width;
-          const gy = (-0.2 + p * 0.06) * height;
-          const gScale = 85 + p * 170;
+          const gx = (-0.54 + p * 0.16) * width;
+          const gy = (-0.22 + p * 0.08) * height;
+          const gScale = 95 + p * 185;
           ctx.save();
           ctx.translate(gx, gy);
-          ctx.rotate(-0.34 + p * 0.14);
-          const core = ctx.createRadialGradient(0, 0, 2, 0, 0, gScale * 0.55);
+          ctx.rotate(-0.34 + p * 0.16);
+          const core = ctx.createRadialGradient(0, 0, 2, 0, 0, gScale * 0.56);
           core.addColorStop(0, `rgba(255, 248, 224, ${0.42 * envAlpha})`);
           core.addColorStop(0.45, `rgba(167, 139, 250, ${0.18 * envAlpha})`);
           core.addColorStop(1, 'transparent');
           ctx.fillStyle = core;
           ctx.beginPath();
-          ctx.arc(0, 0, gScale * 0.55, 0, Math.PI * 2);
+          ctx.arc(0, 0, gScale * 0.56, 0, Math.PI * 2);
           ctx.fill();
-
           for (let i = 0; i < galaxyPts.length; i++) {
             const gp = galaxyPts[i];
             ctx.globalAlpha = gp.alpha * envAlpha * 0.85;
@@ -272,32 +307,25 @@ export default function SpaceFlightCanvas({ flightRef }) {
           ctx.globalAlpha = 1;
         }
 
-        // 2. Subtle, eerie, believable distant Alien Craft silhouette drifting smoothly (no cheesy beam!)
         if (fs.encounter === 'alien' && envAlpha > 0.05) {
-          const ux = (0.42 - p * 0.24) * width;
-          const uy = (-0.18 + Math.sin(p * Math.PI * 2) * 0.05) * height;
-          const uSize = 36 + Math.sin(p * Math.PI) * 58;
+          const ux = (0.44 - p * 0.28) * width;
+          const uy = (-0.16 + Math.sin(p * Math.PI * 2.2) * 0.06) * height;
+          const uSize = 34 + Math.sin(p * Math.PI) * 58;
           ctx.save();
           ctx.translate(ux, uy);
-          ctx.rotate(-0.12 + Math.sin(t * 1.4) * 0.04);
+          ctx.rotate(-0.1 + Math.sin(t * 1.4) * 0.04);
           ctx.globalAlpha = envAlpha * 0.88;
-
-          // Faint ambient cyan glow underneath hull
           const uGlow = ctx.createRadialGradient(0, uSize * 0.08, 2, 0, uSize * 0.08, uSize * 1.45);
-          uGlow.addColorStop(0, 'rgba(94, 234, 212, 0.28)');
+          uGlow.addColorStop(0, 'rgba(94, 234, 212, 0.26)');
           uGlow.addColorStop(1, 'transparent');
           ctx.fillStyle = uGlow;
           ctx.beginPath();
           ctx.arc(0, uSize * 0.08, uSize * 1.45, 0, Math.PI * 2);
           ctx.fill();
-
-          // Translucent glass dome
-          ctx.fillStyle = 'rgba(125, 211, 252, 0.35)';
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.34)';
           ctx.beginPath();
           ctx.arc(0, -uSize * 0.04, uSize * 0.36, Math.PI, Math.PI * 2);
           ctx.fill();
-
-          // Dark metallic saucer silhouette
           const uHull = ctx.createLinearGradient(-uSize, 0, uSize, 0);
           uHull.addColorStop(0, '#0f172a');
           uHull.addColorStop(0.46, '#475569');
@@ -306,8 +334,6 @@ export default function SpaceFlightCanvas({ flightRef }) {
           ctx.beginPath();
           ctx.ellipse(0, 0, uSize, uSize * 0.2, 0, 0, Math.PI * 2);
           ctx.fill();
-
-          // Soft pulsing rim beacons
           for (let l = -2; l <= 2; l++) {
             const pulse = 0.35 + 0.65 * Math.abs(Math.sin(t * 4 + l * 0.9));
             ctx.globalAlpha = envAlpha * pulse;
@@ -320,18 +346,17 @@ export default function SpaceFlightCanvas({ flightRef }) {
           ctx.globalAlpha = 1;
         }
 
-        // 3. Soft tumbling distant asteroids drifting out past the viewport edges
         if (fs.encounter === 'asteroids' && envAlpha > 0.04) {
           for (let i = 0; i < asteroids.length; i++) {
             const a = asteroids[i];
-            const az = Math.max(0.18, a.z - p * 0.85);
+            const az = Math.max(0.18, a.z - p * 0.9);
             const ax = (a.x / az) * focal * 0.62;
             const ay = (a.y / az) * focal * 0.56;
             const ar = a.size / az;
             ctx.save();
             ctx.translate(ax, ay);
-            ctx.rotate(a.rot + t * 0.45 * (i % 2 === 0 ? 1 : -1));
-            ctx.globalAlpha = envAlpha * Math.min(0.85, 0.42 / az);
+            ctx.rotate(a.rot + t * 0.42 * (i % 2 === 0 ? 1 : -1));
+            ctx.globalAlpha = envAlpha * Math.min(0.85, 0.44 / az);
             ctx.fillStyle = i % 2 === 0 ? '#1e2430' : '#2c2f3b';
             ctx.beginPath();
             a.shape.forEach((pt, vi) => {
@@ -348,12 +373,11 @@ export default function SpaceFlightCanvas({ flightRef }) {
           ctx.globalAlpha = 1;
         }
 
-        // 4. Natural soft comet dust arc sweeping far ahead
         if (fs.encounter === 'comet' && envAlpha > 0.04) {
-          const cx = (-0.36 + p * 0.72) * width;
-          const cy = (-0.28 + p * 0.2) * height;
-          const tail = ctx.createLinearGradient(cx, cy, cx - 260, cy - 110);
-          tail.addColorStop(0, `rgba(224, 242, 254, ${0.72 * envAlpha})`);
+          const cx = (-0.42 + p * 0.84) * width;
+          const cy = (-0.3 + p * 0.24) * height;
+          const tail = ctx.createLinearGradient(cx, cy, cx - 280, cy - 115);
+          tail.addColorStop(0, `rgba(224, 242, 254, ${0.76 * envAlpha})`);
           tail.addColorStop(0.35, `rgba(94, 234, 212, ${0.28 * envAlpha})`);
           tail.addColorStop(1, 'transparent');
           ctx.strokeStyle = tail;
@@ -361,10 +385,9 @@ export default function SpaceFlightCanvas({ flightRef }) {
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(cx, cy);
-          ctx.lineTo(cx - 260, cy - 110);
+          ctx.lineTo(cx - 280, cy - 115);
           ctx.stroke();
-
-          ctx.globalAlpha = envAlpha * 0.9;
+          ctx.globalAlpha = envAlpha * 0.92;
           ctx.fillStyle = '#f8fafc';
           ctx.beginPath();
           ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
@@ -372,12 +395,11 @@ export default function SpaceFlightCanvas({ flightRef }) {
           ctx.globalAlpha = 1;
         }
 
-        // 5. Distant binary star system glowing organically off-center
         if (fs.encounter === 'binary' && envAlpha > 0.04) {
-          const bx = (0.28 - p * 0.12) * width;
-          const by = (-0.18 + p * 0.05) * height;
-          const orbit = 38 + p * 22;
-          const ang = t * 0.9;
+          const bx = (0.28 - p * 0.14) * width;
+          const by = (-0.18 + p * 0.06) * height;
+          const orbit = 40 + p * 26;
+          const ang = t * 0.85;
           const drawStar = (ox, oy, rad, inner, outer) => {
             const g = ctx.createRadialGradient(ox, oy, 1, ox, oy, rad * 4.5);
             g.addColorStop(0, inner);
@@ -390,39 +412,58 @@ export default function SpaceFlightCanvas({ flightRef }) {
             ctx.fill();
           };
           drawStar(bx + Math.cos(ang) * orbit, by + Math.sin(ang) * orbit * 0.45, 16, '#fff', 'rgba(125,211,252,0.48)');
-          drawStar(bx - Math.cos(ang) * orbit, by - Math.sin(ang) * orbit * 0.45, 19, '#fff', 'rgba(253,186,116,0.5)');
+          drawStar(bx - Math.cos(ang) * orbit, by - Math.sin(ang) * orbit * 0.45, 20, '#fff', 'rgba(253,186,116,0.5)');
           ctx.globalAlpha = 1;
         }
 
-        // Distant intermediate planets silently gliding past on multi-planet trips (e.g. Contact -> About Me)
+        // SLOWLY passing portfolio planets WITH clean subtle names during return / multi-planet flights!
         const pp = fs.passPlanets || [];
         for (let i = 0; i < pp.length; i++) {
           const slot = (i + 1) / (pp.length + 1);
-          const local = (p - slot + 0.24) / 0.48;
+          const span = Math.max(0.32, 0.9 / Math.max(2, pp.length));
+          const local = (p - (slot - span * 0.5)) / span;
           if (local <= 0 || local >= 1) continue;
+
           const side = i % 2 === 0 ? -1 : 1;
-          const px = side * (0.14 + local * 0.62) * width;
-          const py = (-0.16 + local * 0.22) * height;
-          const pr = 10 + Math.pow(local, 1.45) * 140;
-          ctx.globalAlpha = Math.sin(local * Math.PI) * 0.92;
-          drawDistantPlanet(ctx, px, py, pr, pp[i].planet.lightColor, pp[i].planet.midColor, pp[i].planet.darkColor, true);
+          const px = side * (0.1 + Math.pow(local, 1.1) * 0.52) * width;
+          const py = (-0.18 + local * 0.24) * height;
+          const pr = 12 + Math.pow(local, 1.35) * 124;
+          const alpha = Math.sin(local * Math.PI);
+
+          ctx.globalAlpha = alpha * 0.96;
+          drawPlanetSphere(
+            ctx,
+            px,
+            py,
+            pr,
+            {
+              light: pp[i].planet.lightColor,
+              mid: pp[i].planet.midColor,
+              dark: pp[i].planet.darkColor,
+              ring: pp[i].planet.ringColor,
+              hasRing: true,
+              ringTilt: i % 2 === 0 ? -0.24 : 0.22,
+            },
+            pp[i].title,
+            alpha
+          );
           ctx.globalAlpha = 1;
         }
       }
 
       ctx.restore();
 
-      // Subtle glowing ion contrail flowing behind the 3rd-person rocket during active flight
+      // Subtle engine ion contrail streaming behind the rocket
       if (active && fs.speed > 0.12) {
         const rx = width * (fs.rocketX ?? 0.5);
         const ry = height * (fs.rocketY ?? 0.65);
         trail.push({ x: rx, y: ry + 26, life: 1, r: 4 + Math.random() * 4, c: fs.accent });
-        if (trail.length > 28) trail.shift();
+        if (trail.length > 32) trail.shift();
       }
       for (let i = trail.length - 1; i >= 0; i--) {
         const tr = trail[i];
-        tr.life -= dt * 2.4;
-        tr.y += dt * (active ? 190 : 40);
+        tr.life -= dt * 2.1;
+        tr.y += dt * (active ? 165 : 40);
         if (tr.life <= 0) {
           trail.splice(i, 1);
           continue;
