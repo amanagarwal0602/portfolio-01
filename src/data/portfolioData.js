@@ -280,7 +280,7 @@ export const projects = [
     id: 'internship-hub',
     code: '09',
     category: 'Web App',
-    status: 'In Progress',
+    status: 'Completed',
     title: 'InternHub Management Platform',
     year: '2025',
     context: 'Remote Internship System',
