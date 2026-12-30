@@ -896,11 +896,97 @@ body {
 }
 
 /* ================================
-   PROJECTS CAROUSEL
+   PROJECTS CARD GRID
    ================================ */
 .projects-section {
   position: relative;
   padding: 7rem 0;
+}
+
+.projects-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.project-grid-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.65rem;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(16, 19, 28, 0.92) 0%, rgba(9, 11, 16, 0.96) 100%);
+  border: 1px solid var(--border-subtle);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.project-grid-card:hover {
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 55%, transparent);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+}
+
+.project-card-meta {
+  min-width: 0;
+}
+
+.project-highlights {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+  flex: 1;
+}
+
+.project-highlights li {
+  font-size: 0.82rem;
+}
+
+.project-highlights li::before {
+  background: var(--bullet-color, var(--accent));
+}
+
+.project-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.project-icon-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.44rem 0.85rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.project-icon-link:hover {
+  background: var(--card-accent, var(--accent));
+  border-color: var(--card-accent, var(--accent));
+  color: #06070a;
+  transform: translateY(-1px);
+}
+
+.project-icon-link.secondary {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.project-icon-link.secondary:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--border-strong);
 }
 
 .projects-carousel-shell {

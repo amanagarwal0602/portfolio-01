@@ -576,13 +576,15 @@
 
 .j-herbarium-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 2rem;
-  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 1.65rem;
+  align-items: stretch;
 }
 
 .j-specimen-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
   padding: 2rem 2.1rem;
   border-radius: 6px;
   background:
@@ -592,13 +594,55 @@
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
 }
 
-.j-specimen-card:nth-child(even) {
-  margin-top: 2.5rem;
-}
-
 .j-specimen-card:hover {
   transform: translateY(-5px);
   border-color: rgba(200, 169, 107, 0.48);
+}
+
+.j-specimen-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: auto;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(200, 169, 107, 0.16);
+  position: relative;
+  z-index: 2;
+}
+
+.j-specimen-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  font-family: var(--j-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--j-gold);
+  background: rgba(200, 169, 107, 0.08);
+  border: 1px solid rgba(200, 169, 107, 0.32);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.j-specimen-link:hover {
+  background: var(--j-gold);
+  color: #08100a;
+  border-color: var(--j-gold);
+}
+
+.j-specimen-link.secondary {
+  color: var(--j-muted);
+  background: transparent;
+  border-color: rgba(188, 209, 180, 0.22);
+}
+
+.j-specimen-link.secondary:hover {
+  color: var(--j-text);
+  background: rgba(188, 209, 180, 0.1);
+  border-color: rgba(188, 209, 180, 0.45);
 }
 
 .j-specimen-top {

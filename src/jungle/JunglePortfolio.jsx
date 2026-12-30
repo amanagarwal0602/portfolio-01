@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Copy, Mail, MapPin, Phone } from 'lucide-react';
+import { Check, Copy, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from '../components/BrandIcons';
 import JungleCanvas from './JungleCanvas';
 import { AnimalIcon } from './JungleIcons';
@@ -338,6 +338,37 @@ export default function JunglePortfolio({ onNavigate }) {
                         </li>
                       ))}
                     </ul>
+
+                    {(p.githubUrl || p.liveUrl) && (
+                      <div className="j-specimen-actions">
+                        {p.githubUrl && (
+                          <a
+                            href={p.githubUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="j-specimen-link"
+                            aria-label={`View ${p.title} source code on GitHub`}
+                            title="View source code on GitHub"
+                          >
+                            <GithubIcon size={15} />
+                            <span>Code</span>
+                          </a>
+                        )}
+                        {p.liveUrl && (
+                          <a
+                            href={p.liveUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="j-specimen-link secondary"
+                            aria-label={`Open ${p.title} live demo`}
+                            title="Open live demo"
+                          >
+                            <ExternalLink size={14} />
+                            <span>Live</span>
+                          </a>
+                        )}
+                      </div>
+                    )}
                   </motion.article>
                 ))}
               </div>
