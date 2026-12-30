@@ -230,33 +230,67 @@ export default function GalaxyVoyage({ onNavigate }) {
       const encounter = ENCOUNTERS[encounterCountRef.current % ENCOUNTERS.length];
       encounterCountRef.current += 1;
 
+      // Compute exact intermediate planets to fly past during multi-planet jumps
+      // (e.g. Planet Contact -> Planet About Me passes Achievements, Experience, Projects, Skills!)
+      const passBy = [];
+      if (Math.abs(targetIdx - fromIdx) > 1) {
+        const step = direction;
+        for (let i = fromIdx + step; i !== targetIdx; i += step) {
+          passBy.push(WORLDS[i]);
+        }
+      }
+
       document.body.style.overflow = 'hidden';
-      setTransit({ from, to, phase: 'ignition', direction, encounter });
+      setTransit({ from, to, phase: 'ignition', direction, encounter, passBy, activePassIdx: -1 });
       setShaking(true);
 
-      // Phase 2: Big rocket leaves origin planet, crosses unique galaxy/alien encounter, target grows from tiny star
+      const warpStart = 480;
+      const perPassMs = 540;
+      const warpDuration = passBy.length > 0 ? passBy.length * perPassMs + 340 : 1240;
+      const landingStart = warpStart + warpDuration;
+
+      // Phase 2: Big rocket leaves origin planet; multi-jump zips past every intermediate planet in order!
       timersRef.current.push(
         window.setTimeout(() => {
           setShaking(false);
-          setTransit({ from, to, phase: 'warp', direction, encounter });
+          setTransit({
+            from,
+            to,
+            phase: 'warp',
+            direction,
+            encounter,
+            passBy,
+            activePassIdx: passBy.length > 0 ? 0 : -1,
+          });
           setActiveIdx(targetIdx);
           activeIdxRef.current = targetIdx;
           window.scrollTo({ top: 0, behavior: 'auto' });
-        }, 480)
+        }, warpStart)
       );
+
+      // Cycle through each intermediate passing planet outside the window
+      if (passBy.length > 1) {
+        for (let pIdx = 1; pIdx < passBy.length; pIdx++) {
+          timersRef.current.push(
+            window.setTimeout(() => {
+              setTransit((prev) => (prev ? { ...prev, activePassIdx: pIdx } : prev));
+            }, warpStart + pIdx * perPassMs)
+          );
+        }
+      }
 
       // Phase 3: Entering planet atmosphere, touchdown shockwave & landing vibration
       timersRef.current.push(
         window.setTimeout(() => {
-          setTransit({ from, to, phase: 'landing', direction, encounter });
+          setTransit({ from, to, phase: 'landing', direction, encounter, passBy, activePassIdx: -1 });
           setShaking(true);
-        }, 1720)
+        }, landingStart)
       );
 
       timersRef.current.push(
         window.setTimeout(() => {
           setShaking(false);
-        }, 2120)
+        }, landingStart + 400)
       );
 
       // Phase 4: Reveal pure destination planet environment cleanly
@@ -266,7 +300,7 @@ export default function GalaxyVoyage({ onNavigate }) {
           setTransit(null);
           transitActiveRef.current = false;
           cooldownUntilRef.current = performance.now() + 950;
-        }, 2400)
+        }, landingStart + 680)
       );
     },
     [clearTransitTimers, finishTransit]
@@ -309,10 +343,11 @@ export default function GalaxyVoyage({ onNavigate }) {
       const atBottom = scrollY >= maxScroll - 8;
       const atTop = scrollY <= 4;
 
-      if (e.deltaY > 12 && atBottom && activeIdxRef.current < WORLDS.length - 1) {
+      if (e.deltaY > 12 && atBottom) {
         edgeAccumulatorRef.current += e.deltaY;
         if (edgeAccumulatorRef.current > 65) {
-          launchMovieTransit(activeIdxRef.current + 1);
+          const target = activeIdxRef.current < WORLDS.length - 1 ? activeIdxRef.current + 1 : 0;
+          launchMovieTransit(target);
         }
       } else if (e.deltaY < -12 && atTop && activeIdxRef.current > 0) {
         edgeAccumulatorRef.current += Math.abs(e.deltaY);
@@ -339,8 +374,9 @@ export default function GalaxyVoyage({ onNavigate }) {
       const scrollY = window.scrollY;
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
 
-      if (dy > 0 && scrollY >= maxScroll - 14 && activeIdxRef.current < WORLDS.length - 1) {
-        launchMovieTransit(activeIdxRef.current + 1);
+      if (dy > 0 && scrollY >= maxScroll - 14) {
+        const target = activeIdxRef.current < WORLDS.length - 1 ? activeIdxRef.current + 1 : 0;
+        launchMovieTransit(target);
       } else if (dy < 0 && scrollY <= 8 && activeIdxRef.current > 0) {
         launchMovieTransit(activeIdxRef.current - 1);
       }
@@ -901,9 +937,9 @@ export default function GalaxyVoyage({ onNavigate }) {
               </>
             )}
 
-            {/* Distant star horizon with exact next planet name — still NO spoilers/preview of its UI! */}
-            {nextWorld && (
-              <div className="cw-star-horizon">
+            {/* Distant star horizon with exact next planet name — or golden return home beacon from the very last planet! */}
+            <div className="cw-star-horizon">
+              {nextWorld ? (
                 <button
                   type="button"
                   className="cw-star-beacon bottom"
@@ -916,8 +952,21 @@ export default function GalaxyVoyage({ onNavigate }) {
                     Scroll down to launch to {nextWorld.title} <ArrowDown size={13} />
                   </span>
                 </button>
-              </div>
-            )}
+              ) : (
+                <button
+                  type="button"
+                  className="cw-star-beacon bottom"
+                  style={{ '--beacon-c': WORLDS[0].accent }}
+                  onClick={() => launchMovieTransit(0)}
+                  aria-label="Launch back to Planet About Me"
+                >
+                  <span className="cw-distant-star" />
+                  <span className="cw-star-label">
+                    Launch back to {WORLDS[0].title} (Fly past all planets) <ArrowUp size={13} />
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
         </section>
       </main>

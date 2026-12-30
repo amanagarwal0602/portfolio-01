@@ -19,8 +19,10 @@ const STREAKS = [
 export default function PlanetTransitOverlay({ transit, onSkip }) {
   if (!transit) return null;
 
-  const { from, to, phase, direction, encounter } = transit;
+  const { from, to, phase, direction, encounter, passBy = [], activePassIdx = -1 } = transit;
   const isReverse = direction < 0;
+  const currentPassPlanet = activePassIdx >= 0 ? passBy[activePassIdx] : null;
+  const isMultiJump = passBy.length > 0;
 
   const announcement = isReverse
     ? phase === 'ignition'
@@ -69,8 +71,28 @@ export default function PlanetTransitOverlay({ transit, onSkip }) {
         <GiantPlanet id={`tm-orig-${from.id}`} {...from.planet} flip={isReverse} />
       </div>
 
-      {/* Unique mid-flight deep-space encounter (Galaxy / Alien UFO / Asteroids / Comets / Binary Stars) */}
-      {encounter && (
+      {/* Unique mid-flight encounter for single hops, OR live passing intermediate planets for multi-planet jumps! */}
+      {isMultiJump && phase === 'warp' && currentPassPlanet && (
+        <div
+          key={currentPassPlanet.id}
+          className={`tm-passby-slot ${isReverse ? 'rev' : 'fwd'}`}
+          aria-hidden="true"
+        >
+          <GiantPlanet
+            id={`tm-pass-${currentPassPlanet.id}`}
+            {...currentPassPlanet.planet}
+            flip={isReverse}
+          />
+          <span
+            className="tm-passby-label"
+            style={{ color: currentPassPlanet.accent, borderColor: currentPassPlanet.accent }}
+          >
+            {currentPassPlanet.title}
+          </span>
+        </div>
+      )}
+
+      {!isMultiJump && encounter && (
         <div className={`tm-encounter-slot ${phase === 'warp' ? 'visible' : ''}`}>
           <SpaceEncounter type={encounter.id} accent={to.accent} />
         </div>
@@ -96,10 +118,14 @@ export default function PlanetTransitOverlay({ transit, onSkip }) {
           <Volume2 size={14} className="cw-ann-icon" />
           <span className="cw-ann-text">{announcement}</span>
         </div>
-        {phase === 'warp' && encounter && (
+        {phase === 'warp' && (currentPassPlanet || encounter) && (
           <div className="tm-radar-tag">
             <span className="tm-radar-dot" />
-            <span>{encounter.tag}</span>
+            <span>
+              {currentPassPlanet
+                ? `PASSING ${currentPassPlanet.title}`
+                : encounter.tag}
+            </span>
           </div>
         )}
       </div>

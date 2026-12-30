@@ -1749,3 +1749,72 @@ html {
     padding-left: 1rem;
   }
 }
+
+/* =============================================================
+   MULTI-PLANET FLYBY (PASSING INTERMEDIATE PLANETS)
+   ============================================================= */
+.tm-passby-slot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(230px, 32vw, 430px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  z-index: 6;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: tmPassFwd 0.56s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.tm-passby-slot.rev {
+  animation-name: tmPassRev;
+}
+
+.tm-passby-label {
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: rgba(3, 6, 10, 0.85);
+  white-space: nowrap;
+}
+
+@keyframes tmPassFwd {
+  0% {
+    opacity: 0;
+    transform: translate3d(26vw, -58%, 0) scale(0.3);
+  }
+  28% {
+    opacity: 1;
+  }
+  74% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-78vw, -44%, 0) scale(1.08);
+  }
+}
+
+@keyframes tmPassRev {
+  0% {
+    opacity: 0;
+    transform: translate3d(-78vw, -58%, 0) scale(0.3);
+  }
+  28% {
+    opacity: 1;
+  }
+  74% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(26vw, -44%, 0) scale(1.08);
+  }
+}
