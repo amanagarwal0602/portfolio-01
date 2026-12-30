@@ -290,7 +290,7 @@ export const projects = [
       'Mentor evaluation panel for monitoring student submissions and feedback.',
     ],
     githubUrl: 'https://github.com/amanagarwal0602/internship-hub',
-    liveUrl: 'https://internship-hub-topaz.vercel.app',
+    liveUrl: 'https://internship-hub-rho.vercel.app',
     theme: {
       core: 'radial-gradient(circle at 32% 28%, #ccfbf1 0%, #14b8a6 36%, #115e59 74%, #042f2e 100%)',
       accent: '#2DD4BF',
