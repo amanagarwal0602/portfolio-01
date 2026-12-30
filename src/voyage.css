@@ -1,455 +1,303 @@
-/* ============================================
-   FANTASY GALAXY VOYAGE — SPACE SHUTTLE THEME
-   ============================================ */
+/* ==========================================================
+   ZERO-LAG FANTASY GALAXY VOYAGE (PURE SCROLL-DRIVEN)
+   - No backdrop-filter blurs
+   - No CSS filter: blur() or drop-shadow()
+   - Only GPU-composited transform, opacity & stroke-dashoffset
+   ========================================================== */
 
-.voyage-shell {
-  position: relative;
-  height: 100vh;
-  height: 100dvh;
-  width: 100%;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  background: radial-gradient(circle at 50% 15%, #11152c 0%, #070914 55%, #03040a 100%);
-  color: #f4f6fb;
-  font-family: var(--font-sans, 'Inter', system-ui, sans-serif);
+html {
+  scroll-behavior: smooth;
 }
 
-/* ---------- Galaxy Background ---------- */
-.voyage-bg {
+.vg-shell {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  background: #050712;
+  color: #f4f6fb;
+  font-family: var(--font-body, 'Plus Jakarta Sans', system-ui, sans-serif);
+  overflow-x: clip;
+}
+
+/* ---------- Lightweight Starfield & Baked Nebula ---------- */
+.vg-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 48% at 50% 8%, rgba(212, 175, 127, 0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 45% at 15% 48%, rgba(56, 189, 248, 0.11) 0%, transparent 72%),
+    radial-gradient(ellipse 60% 48% at 85% 62%, rgba(167, 139, 250, 0.12) 0%, transparent 72%),
+    radial-gradient(ellipse 55% 45% at 50% 92%, rgba(244, 114, 182, 0.1) 0%, transparent 72%),
+    linear-gradient(180deg, #060918 0%, #050711 55%, #070514 100%);
 }
 
-.voyage-nebula-glow {
-  position: absolute;
-  top: -22%;
-  left: 50%;
-  width: min(1150px, 130vw);
-  height: min(760px, 90vh);
-  transform: translateX(-50%);
-  background: radial-gradient(
-    ellipse at center,
-    color-mix(in srgb, var(--nebula-accent, #d4af7f) 24%, transparent) 0%,
-    rgba(99, 102, 241, 0.14) 38%,
-    rgba(236, 72, 153, 0.06) 62%,
-    transparent 76%
-  );
-  filter: blur(55px);
-  transition: background 0.9s ease;
-}
-
-.voyage-nebula-band {
+.vg-nebula-static {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 14% 78%, rgba(56, 189, 248, 0.12) 0%, transparent 40%),
-    radial-gradient(circle at 86% 68%, rgba(167, 139, 250, 0.13) 0%, transparent 42%),
-    radial-gradient(circle at 74% 18%, rgba(244, 114, 182, 0.08) 0%, transparent 36%);
+  background: radial-gradient(circle at 72% 28%, rgba(52, 211, 153, 0.08) 0%, transparent 45%);
 }
 
-.voyage-starfield {
+.vg-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  display: block;
 }
 
-/* ---------- Top Flight Deck HUD ---------- */
-.voyage-hud {
-  position: relative;
-  z-index: 30;
+/* ---------- Top Navigation Bar ---------- */
+.vg-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.85rem clamp(1rem, 3vw, 2.2rem);
-  background: rgba(6, 9, 20, 0.62);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  flex-shrink: 0;
+  padding: 0.78rem clamp(1rem, 3vw, 2.2rem);
+  background: rgba(6, 9, 20, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
 }
 
-.voyage-brand {
+.vg-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  background: none;
-  border: none;
+  gap: 0.62rem;
+  text-decoration: none;
   color: #f8fafc;
-  cursor: pointer;
-  padding: 0;
   white-space: nowrap;
 }
 
-.voyage-monogram {
-  width: 32px;
-  height: 32px;
+.vg-monogram {
+  width: 31px;
+  height: 31px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   font-family: var(--font-mono, monospace);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   color: #060914;
-  background: linear-gradient(135deg, var(--p-accent), #f8fafc);
-  box-shadow: 0 0 18px var(--p-glow);
-  transition: background 0.5s ease, box-shadow 0.5s ease;
+  background: linear-gradient(135deg, #d4af7f, #f8fafc);
 }
 
-.voyage-brand-name {
+.vg-brand-name {
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-.voyage-planet-nav {
+.vg-nav {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.25rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 0.25rem;
   overflow-x: auto;
   scrollbar-width: none;
 }
 
-.voyage-planet-nav::-webkit-scrollbar {
+.vg-nav::-webkit-scrollbar {
   display: none;
 }
 
-.voyage-nav-pill {
+.vg-nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.38rem 0.78rem;
+  gap: 0.38rem;
+  padding: 0.36rem 0.72rem;
   border-radius: 999px;
   border: 1px solid transparent;
-  background: transparent;
   color: rgba(226, 232, 240, 0.72);
   font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
+  font-size: 0.67rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  cursor: pointer;
+  text-decoration: none;
   white-space: nowrap;
-  transition: all 0.25s ease;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.voyage-nav-dot {
+.vg-nav-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--pill-color);
   opacity: 0.55;
-  transition: opacity 0.25s ease, box-shadow 0.25s ease;
 }
 
-.voyage-nav-pill:hover {
+.vg-nav-link:hover {
   color: #f8fafc;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.05);
 }
 
-.voyage-nav-pill.active {
+.vg-nav-link.active {
   color: #f8fafc;
-  background: color-mix(in srgb, var(--pill-color) 18%, rgba(15, 23, 42, 0.8));
-  border-color: color-mix(in srgb, var(--pill-color) 50%, transparent);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
-.voyage-nav-pill.active .voyage-nav-dot {
+.vg-nav-link.active .vg-nav-dot {
   opacity: 1;
-  box-shadow: 0 0 10px var(--pill-color);
 }
 
-.voyage-theme-btn {
+.vg-jungle-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.42rem 0.8rem;
+  padding: 0.4rem 0.8rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.05);
   color: #e2e8f0;
   font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
+  font-size: 0.67rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
-.voyage-theme-btn:hover {
+.vg-jungle-btn:hover {
   border-color: rgba(167, 215, 169, 0.55);
   color: #a7d7a9;
-  background: rgba(122, 158, 112, 0.14);
+  background: rgba(122, 158, 112, 0.15);
 }
 
-/* ---------- Warp Toast Banner ---------- */
-.voyage-warp-banner {
-  position: fixed;
-  top: 74px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 45;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.46rem 1.05rem;
-  border-radius: 999px;
-  background: rgba(10, 14, 28, 0.9);
-  border: 1px solid color-mix(in srgb, var(--p-accent) 60%, transparent);
-  box-shadow: 0 0 28px var(--p-glow);
-  font-family: var(--font-mono, monospace);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--p-accent);
-  pointer-events: none;
-}
-
-.voyage-warp-icon {
-  animation: shuttlePulse 0.45s ease-in-out infinite alternate;
-}
-
-@keyframes shuttlePulse {
-  from { transform: translateX(-1px) rotate(12deg); }
-  to { transform: translateX(3px) rotate(18deg); }
-}
-
-/* ---------- Scrollable Active Planet Stage ---------- */
-.voyage-stage {
+/* ---------- Main Layout ---------- */
+.vg-main {
   position: relative;
   z-index: 10;
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: clamp(1.2rem, 3vw, 2.2rem) clamp(1rem, 3vw, 2.2rem) 2.5rem;
-  scroll-behavior: smooth;
 }
 
-.voyage-stage::-webkit-scrollbar {
-  width: 6px;
+.vg-section {
+  padding: 1.5rem clamp(1rem, 3vw, 2.2rem) 3.5rem;
+  scroll-margin-top: 84px;
 }
 
-.voyage-stage::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
+.vg-hero-section {
+  padding-top: clamp(2rem, 5vw, 4rem);
+  padding-bottom: 2.5rem;
 }
 
-.voyage-container {
+.vg-container {
   max-width: 1180px;
   margin: 0 auto;
 }
 
-/* ---------- Planet Orbit Header + Shuttle ---------- */
-.voyage-planet-header {
-  display: flex;
-  align-items: center;
-  gap: clamp(1.25rem, 3.5vw, 2.6rem);
-  margin-bottom: clamp(1.4rem, 3vw, 2.2rem);
+/* Fast Opaque-ish Fantasy Cards (ZERO backdrop-filter!) */
+.vg-panel {
+  background: linear-gradient(155deg, rgba(16, 21, 39, 0.94) 0%, rgba(9, 12, 24, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
 }
 
-.voyage-orb-stage {
+.vg-kicker {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 0.28rem;
+}
+
+.vg-invite-line {
+  font-size: clamp(0.95rem, 1.8vw, 1.12rem);
+  color: rgba(241, 245, 249, 0.9);
+  line-height: 1.48;
+  max-width: 62ch;
+}
+
+/* ---------- Opening Hero: About Me Planet ---------- */
+.vg-hero-banner {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  margin-bottom: 2rem;
+}
+
+.vg-hero-planet-wrap {
   position: relative;
-  width: 118px;
-  height: 92px;
+  width: 104px;
+  height: 82px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
 }
 
-.voyage-orb-halo {
-  position: absolute;
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--p-glow) 0%, transparent 72%);
-  filter: blur(12px);
-  pointer-events: none;
-}
-
-.voyage-orb-body {
+.vg-hero-orb {
   position: relative;
-  width: 72px;
-  height: 72px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow: inset -12px -12px 24px rgba(0, 0, 0, 0.62), 0 0 28px var(--p-glow);
-  animation: orbFloat 6s ease-in-out infinite;
 }
 
-.voyage-orb-shadow {
+.vg-hero-ring {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 28% 24%, transparent 32%, rgba(0, 0, 0, 0.7) 88%);
-}
-
-.voyage-orb-glint {
-  position: absolute;
-  top: 12px;
-  left: 16px;
-  width: 18px;
-  height: 10px;
+  width: 102px;
+  height: 24px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.28);
-  filter: blur(4px);
-  transform: rotate(-28deg);
-}
-
-.voyage-orb-ring {
-  position: absolute;
-  width: 116px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1.5px solid color-mix(in srgb, var(--p-accent) 65%, transparent);
-  transform: rotate(-18deg);
-  box-shadow: 0 0 12px var(--p-glow);
-  pointer-events: none;
+  border: 1.5px solid rgba(212, 175, 127, 0.62);
+  transform: rotate(-16deg);
   z-index: 2;
 }
 
-@keyframes orbFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-
-.voyage-shuttle-dock {
+.vg-hero-rocket {
   position: absolute;
-  right: -28px;
+  right: -22px;
   top: -8px;
-  width: 78px;
+  width: 64px;
   z-index: 4;
-  pointer-events: none;
-  filter: drop-shadow(0 0 10px var(--p-glow));
+  will-change: transform, opacity;
 }
 
-.shuttle-craft {
-  width: 100%;
+.vg-orb-shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 28% 24%, transparent 32%, rgba(0, 0, 0, 0.68) 88%);
 }
 
-.shuttle-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-.shuttle-plume {
-  transform-origin: 50px 43px;
-  animation: flameFlicker 0.28s ease-in-out infinite alternate;
-}
-
-.shuttle-plume.boost {
-  transform: scaleX(1.55) scaleY(1.22);
-}
-
-@keyframes flameFlicker {
-  from { transform: scaleX(0.88); opacity: 0.78; }
-  to { transform: scaleX(1.16); opacity: 1; }
-}
-
-.voyage-planet-meta {
-  min-width: 0;
-}
-
-.voyage-sector {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42rem;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--p-accent);
-  margin-bottom: 0.28rem;
-}
-
-.voyage-planet-name {
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.06;
-  background: linear-gradient(120deg, #ffffff 10%, var(--p-accent) 95%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.voyage-atmosphere {
-  font-size: 0.88rem;
-  color: rgba(203, 213, 225, 0.72);
-  margin-top: 0.18rem;
-}
-
-/* ---------- Shared Glass Card Look ---------- */
-.voyage-glass-card,
-.voyage-bio-card,
-.voyage-project-card,
-.voyage-milestone-card,
-.voyage-cp-card,
-.voyage-contact-card {
-  background: linear-gradient(155deg, rgba(16, 22, 42, 0.74) 0%, rgba(7, 10, 22, 0.86) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-radius: 20px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.36);
-}
-
-/* ---------- Planet 1: BIO ---------- */
-.voyage-bio-grid {
+.vg-bio-grid {
   display: grid;
   grid-template-columns: 1.45fr 0.85fr;
-  gap: clamp(1.4rem, 3vw, 2.4rem);
+  gap: clamp(1.3rem, 3vw, 2.2rem);
   align-items: center;
 }
 
-.voyage-bio-card {
-  padding: clamp(1.6rem, 3.2vw, 2.4rem);
+.vg-bio-grid .vg-panel {
+  padding: clamp(1.5rem, 3vw, 2.3rem);
 }
 
-.voyage-bio-kicker {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--p-accent);
-  margin-bottom: 0.6rem;
-}
-
-.voyage-hero-name {
+.vg-hero-name {
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  font-size: clamp(2.1rem, 4.4vw, 3.35rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.05;
   color: #f8fafc;
 }
 
-.voyage-hero-tagline {
+.vg-hero-tagline {
   margin-top: 0.65rem;
   font-size: 0.98rem;
   font-weight: 500;
-  color: var(--p-accent);
+  color: #d4af7f;
 }
 
-.voyage-hero-objective {
+.vg-hero-objective {
   margin-top: 0.9rem;
   font-size: 0.94rem;
   line-height: 1.65;
-  color: rgba(226, 232, 240, 0.8);
+  color: rgba(226, 232, 240, 0.82);
   max-width: 60ch;
 }
 
-.voyage-bio-actions {
+.vg-bio-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -457,223 +305,423 @@
   margin-top: 1.5rem;
 }
 
-.voyage-launch-cta {
+.vg-btn-accent {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.68rem 1.28rem;
+  gap: 0.48rem;
+  padding: 0.62rem 1.2rem;
   border-radius: 999px;
-  border: none;
-  background: linear-gradient(135deg, var(--p-accent), #f8fafc);
-  color: #070914;
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 0.88rem;
+  background: linear-gradient(135deg, #d4af7f, #f5e2c1);
+  color: #070a14;
+  font-size: 0.84rem;
   font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 0 26px var(--p-glow);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  text-decoration: none;
+  transition: transform 0.2s ease;
 }
 
-.voyage-launch-cta:hover {
+.vg-btn-accent:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 36px var(--p-glow);
 }
 
-.voyage-social-btn {
+.vg-btn-ghost {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.6rem 1rem;
+  padding: 0.58rem 1.05rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.05);
-  color: #e2e8f0;
-  font-size: 0.82rem;
+  color: #f1f5f9;
+  font-size: 0.84rem;
   font-weight: 500;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
-.voyage-social-btn:hover {
-  border-color: var(--p-accent);
-  color: var(--p-accent);
+.vg-btn-ghost:hover {
+  border-color: rgba(255, 255, 255, 0.4);
   transform: translateY(-1px);
 }
 
-.voyage-loc-chip {
+.vg-loc-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   font-family: var(--font-mono, monospace);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   color: rgba(203, 213, 225, 0.72);
-  padding: 0.35rem 0.6rem;
+  padding: 0.3rem 0.5rem;
 }
 
-.voyage-stats-grid {
-  margin-top: 1.8rem;
-  padding-top: 1.4rem;
+.vg-stats-grid {
+  margin-top: 1.75rem;
+  padding-top: 1.35rem;
   border-top: 1px solid rgba(255, 255, 255, 0.09);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.9rem;
+  gap: 0.85rem;
 }
 
-.voyage-stat-crystal {
-  padding: 0.95rem 1rem;
-  border-radius: 14px;
+.vg-stat-card {
+  padding: 0.9rem 0.95rem;
+  border-radius: 13px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: border-color 0.25s ease, transform 0.25s ease;
 }
 
-.voyage-stat-crystal:hover {
-  border-color: color-mix(in srgb, var(--p-accent) 48%, transparent);
-  transform: translateY(-3px);
-}
-
-.voyage-stat-val {
+.vg-stat-val {
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 1.55rem;
+  font-size: 1.5rem;
   font-weight: 700;
   color: #f8fafc;
   line-height: 1.1;
 }
 
-.voyage-stat-label {
-  font-size: 0.75rem;
-  color: rgba(226, 232, 240, 0.8);
-  margin-top: 0.22rem;
+.vg-stat-label {
+  font-size: 0.74rem;
+  color: rgba(226, 232, 240, 0.78);
+  margin-top: 0.2rem;
 }
 
-.voyage-stat-sub {
+.vg-stat-sub {
   font-family: var(--font-mono, monospace);
-  font-size: 0.64rem;
-  color: var(--p-accent);
-  opacity: 0.85;
+  font-size: 0.62rem;
+  color: var(--p-accent, #d4af7f);
   margin-top: 0.14rem;
 }
 
-.voyage-portrait-frame {
+.vg-portrait-wrap {
   position: relative;
-  width: min(330px, 76vw);
+  width: min(320px, 72vw);
   aspect-ratio: 1;
   margin: 0 auto;
   display: grid;
   place-items: center;
 }
 
-.voyage-portrait-ring {
+.vg-portrait-ring {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
 }
 
-.voyage-portrait-ring.outer {
-  inset: -14px;
-  border: 1px dashed color-mix(in srgb, var(--p-accent) 48%, transparent);
-  animation: spinOrbit 36s linear infinite;
+.vg-portrait-ring.outer {
+  inset: -12px;
+  border: 1px dashed rgba(212, 175, 127, 0.45);
+  animation: vgSpin 38s linear infinite;
 }
 
-.voyage-portrait-ring.inner {
+.vg-portrait-ring.inner {
   inset: 0;
-  border: 1.5px solid color-mix(in srgb, var(--p-accent) 42%, transparent);
-  box-shadow: 0 0 42px var(--p-glow);
+  border: 1.5px solid rgba(212, 175, 127, 0.4);
 }
 
-@keyframes spinOrbit {
+@keyframes vgSpin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
-.voyage-portrait-circle {
+.vg-portrait-circle {
   width: 90%;
   height: 90%;
   border-radius: 50%;
   overflow: hidden;
-  background: #070a14;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #080b16;
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-.voyage-portrait-img {
+.vg-portrait-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 42%;
 }
 
-/* ---------- Planet 2: SKILLS ---------- */
-.voyage-skills-wrap {
-  display: grid;
-  gap: 1.25rem;
+.vg-scroll-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 2.6rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(212, 175, 127, 0.85);
 }
 
-.voyage-skills-grid {
+.vg-scroll-arrow {
+  animation: vgBounce 1.8s ease-in-out infinite;
+}
+
+@keyframes vgBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+/* ========================================================
+   FLIGHT CORRIDOR: ROCKET LAUNCH → LAND → EXPAND → INVITE
+   ======================================================== */
+.vg-corridor {
+  padding: clamp(2.8rem, 6vw, 4.5rem) clamp(1rem, 3vw, 2.2rem) 1.6rem;
+}
+
+.vg-corridor-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.vg-flight-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.34rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(14, 19, 36, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--to-accent);
+  margin-bottom: 0.6rem;
+}
+
+.vg-flight-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--to-accent);
+}
+
+.vg-flight-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 380;
+  min-height: 220px;
+  overflow: visible;
+}
+
+.vg-flight-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Origin mini-planet */
+.vg-origin-planet {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.vg-mini-orb {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* Destination expanding planet */
+.vg-dest-planet {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.vg-dest-orb {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.vg-dest-ring {
+  position: absolute;
+  top: 40px;
+  width: 176px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--to-accent);
+  opacity: 0.72;
+  transform: rotate(-16deg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.vg-landing-pulse {
+  position: absolute;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  border: 2px solid var(--to-accent);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.vg-planet-caption {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.56rem;
+  border-radius: 999px;
+  background: rgba(8, 12, 24, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(226, 232, 240, 0.85);
+  white-space: nowrap;
+}
+
+.vg-planet-caption.dest {
+  color: var(--to-accent);
+  border-color: var(--to-accent);
+}
+
+/* Rocket positioned smoothly along exact Bezier tangent */
+.vg-rocket-mover {
+  position: absolute;
+  width: clamp(62px, 8vw, 96px);
+  z-index: 8;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.vg-rocket-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.vg-rocket-flame {
+  transform-origin: 34px 30px;
+  animation: vgFlame 0.24s ease-in-out infinite alternate;
+}
+
+@keyframes vgFlame {
+  from { transform: scaleX(0.84); opacity: 0.78; }
+  to { transform: scaleX(1.18); opacity: 1; }
+}
+
+/* Expanding Welcome Invitation Card */
+.vg-welcome-card {
+  max-width: 720px;
+  margin: 0.6rem auto 0;
+  padding: 1.35rem 1.7rem;
+  border-radius: 16px;
+  text-align: center;
+  background: linear-gradient(155deg, rgba(16, 22, 42, 0.95) 0%, rgba(8, 12, 24, 0.97) 100%);
+  border: 1px solid var(--to-accent);
+  will-change: transform, opacity;
+}
+
+.vg-welcome-kicker {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--to-accent);
+  margin-bottom: 0.35rem;
+}
+
+.vg-welcome-title {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
+}
+
+.vg-welcome-text {
+  margin-top: 0.45rem;
+  font-size: 0.94rem;
+  line-height: 1.58;
+  color: rgba(226, 232, 240, 0.84);
+}
+
+/* ---------- Planet 2: SKILLS ---------- */
+.vg-skills-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 1.25rem;
 }
 
-.voyage-glass-card {
+.vg-skills-bottom {
+  margin-top: 1.25rem;
+}
+
+.vg-skill-card {
   padding: 1.55rem 1.7rem;
   transition: transform 0.25s ease, border-color 0.25s ease;
 }
 
-.voyage-glass-card:hover {
-  transform: translateY(-4px);
-  border-color: color-mix(in srgb, var(--card-accent, var(--p-accent)) 55%, transparent);
+.vg-skill-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--card-accent, var(--p-accent));
 }
 
-.voyage-skill-head {
+.vg-skill-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   margin-bottom: 1rem;
-  padding-bottom: 0.65rem;
+  padding-bottom: 0.6rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.voyage-skill-head h3 {
+.vg-skill-head h3 {
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
   font-size: 1.15rem;
   font-weight: 600;
 }
 
-.voyage-skill-head span {
+.vg-skill-head span {
   font-family: var(--font-mono, monospace);
   font-size: 0.68rem;
-  color: var(--card-accent, var(--p-accent));
   letter-spacing: 0.16em;
+  color: var(--card-accent, var(--p-accent));
 }
 
-.voyage-chip-cloud {
+.vg-chip-cloud {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.voyage-skill-chip {
+.vg-chip {
   font-family: var(--font-mono, monospace);
   font-size: 0.74rem;
   padding: 0.36rem 0.8rem;
   border-radius: 999px;
-  color: #f1f5f9;
-  background: color-mix(in srgb, var(--card-accent, var(--p-accent)) 14%, rgba(255, 255, 255, 0.04));
-  border: 1px solid color-mix(in srgb, var(--card-accent, var(--p-accent)) 36%, transparent);
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--card-accent, rgba(255, 255, 255, 0.18));
 }
 
-.voyage-skill-chip.soft {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.12);
+.vg-chip.soft {
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
-.voyage-lang-row {
+.vg-lang-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
 }
 
-.voyage-lang-pill {
+.vg-lang-pill {
   flex: 1;
   min-width: 110px;
   padding: 0.75rem 1rem;
@@ -682,107 +730,102 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   flex-direction: column;
-  gap: 0.18rem;
+  gap: 0.16rem;
 }
 
-.voyage-lang-pill strong {
-  font-size: 0.92rem;
-}
-
-.voyage-lang-pill span {
+.vg-lang-pill span {
   font-family: var(--font-mono, monospace);
-  font-size: 0.65rem;
-  color: var(--p-accent);
-  text-transform: uppercase;
+  font-size: 0.64rem;
   letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #38bdf8;
 }
 
 /* ---------- Planet 3: PROJECTS ---------- */
-.voyage-filter-bar {
+.vg-filter-bar {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.5rem;
-  margin-bottom: 1.35rem;
+  margin-bottom: 1.5rem;
 }
 
-.voyage-filter-btn {
+.vg-filter-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.42rem 0.9rem;
+  gap: 0.42rem;
+  padding: 0.44rem 0.92rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(12, 16, 30, 0.7);
-  color: rgba(226, 232, 240, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(14, 19, 36, 0.9);
+  color: rgba(226, 232, 240, 0.78);
   font-family: var(--font-mono, monospace);
   font-size: 0.68rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.voyage-filter-btn span {
-  padding: 0.08rem 0.38rem;
+.vg-filter-btn span {
+  padding: 0.08rem 0.4rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   font-size: 0.62rem;
 }
 
-.voyage-filter-btn.active {
+.vg-filter-btn.active {
   color: #060914;
-  background: var(--p-accent);
-  border-color: var(--p-accent);
+  background: #34d399;
+  border-color: #34d399;
   font-weight: 700;
 }
 
-.voyage-filter-btn.active span {
+.vg-filter-btn.active span {
   background: rgba(6, 9, 20, 0.2);
 }
 
-.voyage-projects-grid {
+.vg-projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.3rem;
   align-items: stretch;
 }
 
-.voyage-project-card {
+.vg-project-card {
   display: flex;
   flex-direction: column;
-  padding: 1.45rem 1.5rem;
-  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+  padding: 1.5rem;
+  transition: transform 0.25s ease, border-color 0.25s ease;
 }
 
-.voyage-project-card:hover {
-  transform: translateY(-5px);
-  border-color: color-mix(in srgb, var(--card-accent, var(--p-accent)) 60%, transparent);
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), 0 0 24px color-mix(in srgb, var(--card-accent, var(--p-accent)) 14%, transparent);
+.vg-project-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--card-accent, #34d399);
 }
 
-.voyage-project-top {
+.vg-project-top {
   display: flex;
   align-items: flex-start;
   gap: 0.85rem;
   margin-bottom: 0.9rem;
 }
 
-.voyage-project-orb {
+.vg-project-orb {
   width: 34px;
   height: 34px;
   border-radius: 50%;
   flex-shrink: 0;
   margin-top: 2px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: inset -6px -6px 12px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
-.voyage-project-head {
+.vg-project-head {
   min-width: 0;
   flex: 1;
 }
 
-.voyage-project-code-row {
+.vg-project-code-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -790,47 +833,47 @@
   gap: 0.4rem;
 }
 
-.voyage-project-code {
+.vg-project-code {
   font-family: var(--font-mono, monospace);
   font-size: 0.62rem;
   letter-spacing: 0.1em;
-  color: var(--card-accent, var(--p-accent));
+  color: var(--card-accent, #34d399);
   text-transform: uppercase;
 }
 
-.voyage-project-title {
+.vg-project-title {
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
   font-size: 1.08rem;
   font-weight: 600;
   line-height: 1.24;
-  margin-top: 0.2rem;
+  margin-top: 0.22rem;
   color: #f8fafc;
 }
 
-.voyage-project-ctx {
+.vg-project-ctx {
   font-size: 0.76rem;
   color: rgba(203, 213, 225, 0.66);
-  margin-top: 0.16rem;
+  margin-top: 0.14rem;
 }
 
-.voyage-project-tags {
+.vg-tag-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-bottom: 0.8rem;
+  gap: 0.36rem;
+  margin-bottom: 0.85rem;
 }
 
-.voyage-project-tag {
+.vg-tag {
   font-family: var(--font-mono, monospace);
   font-size: 0.64rem;
   padding: 0.2rem 0.54rem;
   border-radius: 999px;
-  color: rgba(226, 232, 240, 0.84);
+  color: rgba(226, 232, 240, 0.86);
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.11);
 }
 
-.voyage-bullet-list {
+.vg-bullets {
   list-style: none;
   display: grid;
   gap: 0.42rem;
@@ -839,7 +882,11 @@
   flex: 1;
 }
 
-.voyage-bullet-list li {
+.vg-bullets-compact {
+  margin-bottom: 0;
+}
+
+.vg-bullets li {
   position: relative;
   padding-left: 0.95rem;
   font-size: 0.82rem;
@@ -847,7 +894,7 @@
   color: rgba(203, 213, 225, 0.82);
 }
 
-.voyage-bullet-list li::before {
+.vg-bullets li::before {
   content: '';
   position: absolute;
   left: 0;
@@ -858,7 +905,7 @@
   background: var(--card-accent, var(--p-accent));
 }
 
-.voyage-project-actions {
+.vg-project-actions {
   display: flex;
   align-items: center;
   gap: 0.55rem;
@@ -867,13 +914,13 @@
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* ---------- Planet 4: JOURNEY ---------- */
-.voyage-timeline {
+/* ---------- Planet 4: EXPERIENCE ---------- */
+.vg-timeline {
   display: grid;
   gap: 1.15rem;
 }
 
-.voyage-milestone-card {
+.vg-milestone-card {
   display: flex;
   align-items: flex-start;
   gap: 1.15rem;
@@ -881,26 +928,25 @@
   transition: transform 0.25s ease, border-color 0.25s ease;
 }
 
-.voyage-milestone-card:hover {
-  transform: translateX(6px);
-  border-color: color-mix(in srgb, var(--card-accent, var(--p-accent)) 55%, transparent);
+.vg-milestone-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--card-accent, #a78bfa);
 }
 
-.voyage-milestone-orb {
+.vg-milestone-orb {
   width: 48px;
   height: 48px;
   border-radius: 50%;
   flex-shrink: 0;
   border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow: inset -8px -8px 16px rgba(0, 0, 0, 0.55), 0 0 20px color-mix(in srgb, var(--card-accent) 30%, transparent);
 }
 
-.voyage-milestone-body {
+.vg-milestone-body {
   min-width: 0;
   flex: 1;
 }
 
-.voyage-milestone-meta {
+.vg-milestone-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
@@ -908,54 +954,45 @@
   font-size: 0.66rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--card-accent, var(--p-accent));
-  margin-bottom: 0.25rem;
+  color: var(--card-accent, #a78bfa);
+  margin-bottom: 0.24rem;
 }
 
-.voyage-milestone-title {
+.vg-milestone-title {
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
   font-size: 1.24rem;
   font-weight: 600;
   color: #f8fafc;
 }
 
-.voyage-milestone-org {
+.vg-milestone-org {
   font-size: 0.88rem;
   color: rgba(203, 213, 225, 0.72);
   margin: 0.18rem 0 0.75rem;
 }
 
-.voyage-milestone-body .voyage-bullet-list {
-  margin-top: 0.75rem;
-  margin-bottom: 0;
-}
-
-/* ---------- Planet 5: ARENA (STATS) ---------- */
-.voyage-arena-wrap {
-  display: grid;
-  gap: 1.4rem;
-}
-
-.voyage-cp-grid {
+/* ---------- Planet 5: ACHIEVEMENTS ---------- */
+.vg-cp-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 1.25rem;
+  margin-bottom: 1.25rem;
 }
 
-.voyage-cp-card {
+.vg-cp-card {
   display: flex;
   align-items: center;
   gap: 1.35rem;
-  padding: 1.8rem 2rem;
+  padding: 1.75rem 2rem;
   transition: transform 0.25s ease, border-color 0.25s ease;
 }
 
-.voyage-cp-card:hover {
-  transform: translateY(-4px);
-  border-color: color-mix(in srgb, var(--card-accent) 55%, transparent);
+.vg-cp-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--card-accent, #fb923c);
 }
 
-.voyage-cp-headline {
+.vg-cp-headline {
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
   font-size: clamp(2rem, 3.6vw, 2.75rem);
   font-weight: 700;
@@ -963,13 +1000,13 @@
   white-space: nowrap;
 }
 
-.voyage-cp-platform {
+.vg-cp-platform {
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
   font-size: 1.2rem;
   font-weight: 600;
 }
 
-.voyage-cp-sub {
+.vg-cp-sub {
   font-family: var(--font-mono, monospace);
   font-size: 0.68rem;
   letter-spacing: 0.12em;
@@ -978,75 +1015,82 @@
   margin: 0.18rem 0 0.3rem;
 }
 
-.voyage-cp-detail {
+.vg-cp-detail {
   font-size: 0.85rem;
   color: rgba(203, 213, 225, 0.74);
 }
 
-.voyage-impact-grid {
+.vg-impact-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1rem;
 }
 
+.vg-impact-card {
+  padding: 1.25rem 1.3rem;
+}
+
 /* ---------- Planet 6: CONTACT ---------- */
-.voyage-contact-card {
+.vg-footer {
+  padding-bottom: 3rem;
+}
+
+.vg-contact-card {
   max-width: 780px;
   margin: 0 auto;
-  padding: clamp(1.8rem, 4vw, 2.8rem);
+  padding: clamp(1.8rem, 4vw, 2.7rem);
   text-align: center;
 }
 
-.voyage-contact-title {
+.vg-contact-title {
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
   font-size: clamp(1.75rem, 3.4vw, 2.4rem);
   font-weight: 700;
   color: #f8fafc;
 }
 
-.voyage-contact-sub {
-  margin-top: 0.5rem;
+.vg-contact-sub {
+  margin-top: 0.45rem;
   font-size: 0.94rem;
-  color: rgba(203, 213, 225, 0.76);
+  color: rgba(203, 213, 225, 0.78);
 }
 
-.voyage-contact-grid {
+.vg-contact-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
-  margin: 1.9rem 0;
+  margin: 1.85rem 0;
 }
 
-.voyage-contact-tile {
+.vg-contact-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.45rem;
-  padding: 1.25rem 1rem;
-  border-radius: 16px;
+  gap: 0.42rem;
+  padding: 1.2rem 1rem;
+  border-radius: 14px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.11);
   color: #f1f5f9;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-.voyage-contact-tile svg {
-  color: var(--p-accent);
+.vg-contact-tile svg {
+  color: #f472b6;
 }
 
-.voyage-contact-tile:not(.static):hover {
-  transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--p-accent) 55%, transparent);
-  background: color-mix(in srgb, var(--p-accent) 10%, rgba(255, 255, 255, 0.04));
+.vg-contact-tile:not(.static):hover {
+  transform: translateY(-2px);
+  border-color: #f472b6;
 }
 
-.voyage-contact-tile.static {
+.vg-contact-tile.static {
   cursor: default;
 }
 
-.voyage-contact-label {
+.vg-contact-label {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -1054,173 +1098,118 @@
   font-size: 0.64rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--p-accent);
+  color: #f472b6;
 }
 
-.voyage-contact-value {
+.vg-contact-value {
   font-size: 0.82rem;
   word-break: break-word;
   color: #e2e8f0;
 }
 
-.voyage-contact-links {
+.vg-contact-links {
   display: flex;
   justify-content: center;
   gap: 0.85rem;
 }
 
-/* ---------- Bottom Warp Dock ---------- */
-.voyage-dock {
-  position: relative;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.72rem clamp(1rem, 3vw, 2.2rem);
-  background: rgba(6, 9, 20, 0.74);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  flex-shrink: 0;
-}
-
-.voyage-dock-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42rem;
-  padding: 0.5rem 0.95rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.05);
-  color: #f1f5f9;
+.vg-copyright {
+  text-align: center;
+  margin-top: 2rem;
   font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.voyage-dock-btn:hover {
-  border-color: var(--p-accent);
-  color: var(--p-accent);
-  transform: translateY(-1px);
-}
-
-.voyage-dock-btn.next {
-  background: color-mix(in srgb, var(--p-accent) 16%, rgba(15, 23, 42, 0.85));
-  border-color: color-mix(in srgb, var(--p-accent) 52%, transparent);
-}
-
-.voyage-dock-progress {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.voyage-dock-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  border: none;
-  background: rgba(255, 255, 255, 0.2);
-  cursor: pointer;
-  transition: all 0.25s ease;
-}
-
-.voyage-dock-dot.active {
-  width: 24px;
-  background: var(--pill-color);
-  box-shadow: 0 0 10px var(--pill-color);
-}
-
-.voyage-dock-counter {
-  margin-left: 0.4rem;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
-  color: rgba(203, 213, 225, 0.66);
+  font-size: 0.7rem;
+  color: rgba(203, 213, 225, 0.5);
 }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
-  .voyage-bio-grid {
+  .vg-bio-grid {
     grid-template-columns: 1fr;
   }
 
-  .voyage-portrait-frame {
+  .vg-portrait-wrap {
     order: -1;
     width: min(240px, 60vw);
   }
 
-  .voyage-stats-grid,
-  .voyage-impact-grid {
+  .vg-stats-grid,
+  .vg-impact-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .voyage-skills-grid,
-  .voyage-cp-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .voyage-contact-grid {
+  .vg-skills-grid,
+  .vg-cp-grid,
+  .vg-contact-grid {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 720px) {
-  .voyage-brand-name,
-  .voyage-dock-label {
+  .vg-brand-name,
+  .vg-jungle-btn span {
     display: none;
   }
 
-  .voyage-hud {
+  .vg-header {
     gap: 0.5rem;
     padding: 0.65rem 0.75rem;
   }
 
-  .voyage-nav-pill {
-    padding: 0.34rem 0.58rem;
-    font-size: 0.62rem;
+  .vg-nav-link {
+    padding: 0.32rem 0.56rem;
+    font-size: 0.61rem;
   }
 
-  .voyage-theme-btn span {
-    display: none;
-  }
-
-  .voyage-planet-header {
-    gap: 1.1rem;
-  }
-
-  .voyage-orb-stage {
-    width: 92px;
-    height: 76px;
-  }
-
-  .voyage-orb-body {
-    width: 58px;
-    height: 58px;
-  }
-
-  .voyage-orb-ring {
-    width: 92px;
-    height: 22px;
-  }
-
-  .voyage-shuttle-dock {
-    width: 58px;
-    right: -18px;
-    top: -6px;
-  }
-
-  .voyage-milestone-card {
+  .vg-hero-banner {
     flex-direction: column;
+    align-items: flex-start;
     gap: 0.85rem;
   }
 
-  .voyage-cp-card {
+  .vg-flight-stage {
+    min-height: 200px;
+  }
+
+  .vg-dest-orb {
+    width: 74px;
+    height: 74px;
+  }
+
+  .vg-dest-ring {
+    top: 25px;
+    width: 118px;
+    height: 24px;
+  }
+
+  .vg-landing-pulse {
+    width: 92px;
+    height: 92px;
+  }
+
+  .vg-mini-orb {
+    width: 32px;
+    height: 32px;
+  }
+
+  .vg-milestone-card {
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .vg-cp-card {
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.6rem;
+    gap: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vg-portrait-ring.outer,
+  .vg-scroll-arrow,
+  .vg-rocket-flame {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }

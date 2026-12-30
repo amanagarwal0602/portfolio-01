@@ -13,7 +13,7 @@ export default function App() {
   const isJungle = route === '/jungle';
 
   useEffect(() => {
-    document.title = isJungle ? 'Amit Agarwal • Jungle Portfolio' : 'Amit Agarwal • Galactic Odyssey';
+    document.title = isJungle ? 'Amit Agarwal • Jungle Portfolio' : 'Amit Agarwal • Galaxy Portfolio';
   }, [isJungle]);
 
   useEffect(() => {
