@@ -191,6 +191,7 @@ export default function GalaxyVoyage({ onNavigate }) {
   const gapRefs = useRef([]);
   const gapRocketRefs = useRef([]);
   const gapEncRefs = useRef([]);
+  const activeIdxRef = useRef(0);
   const autoScrollRafRef = useRef(0);
 
   const activeWorld = WORLDS[activeIdx];
@@ -260,28 +261,6 @@ export default function GalaxyVoyage({ onNavigate }) {
     };
   }, [stopAutoScroll]);
 
-  // Active planet tracking for sky atmosphere & CABIN ANNOUNCEMENT pill
-  useEffect(() => {
-    const sections = worldRefs.current.filter(Boolean);
-    if (!sections.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const hit = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (hit) {
-          const idx = Number(hit.target.dataset.worldIdx);
-          if (!Number.isNaN(idx)) setActiveIdx(idx);
-        }
-      },
-      { rootMargin: '-22% 0px -36% 0px', threshold: [0.05, 0.25, 0.5] }
-    );
-
-    sections.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
   // Single ultra-smooth RAF scroll engine (ZERO React re-renders during scroll!):
   // 1. Moves each giant ringed planet & moon smoothly horizontally
   // 2. Flies the REAL vertical rocket straight down each Deep Space Voyage Gap (lifting off pad -> encountering galaxy/UFO/asteroids -> landing on next planet!)
@@ -296,6 +275,9 @@ export default function GalaxyVoyage({ onNavigate }) {
       ticking = false;
       const vh = window.innerHeight || 800;
 
+      let bestIdx = activeIdxRef.current;
+      let bestDist = Infinity;
+
       // Planets + moons + landing card expansion
       for (let i = 0; i < WORLDS.length; i++) {
         const sec = worldRefs.current[i];
@@ -305,6 +287,11 @@ export default function GalaxyVoyage({ onNavigate }) {
         if (!sec) continue;
 
         const rect = sec.getBoundingClientRect();
+        const centerDist = Math.abs(rect.top + Math.min(rect.height, vh) * 0.5 - vh * 0.5);
+        if (centerDist < bestDist) {
+          bestDist = centerDist;
+          bestIdx = i;
+        }
         if (rect.bottom < -vh * 0.6 || rect.top > vh * 1.6) continue;
 
         const effectiveH = Math.min(rect.height, vh);
@@ -358,6 +345,11 @@ export default function GalaxyVoyage({ onNavigate }) {
           eEl.style.transform = `translate3d(${ex.toFixed(1)}px, 0, 0) scale(${eSc.toFixed(3)})`;
           eEl.style.opacity = Math.min(1, eOp).toFixed(3);
         }
+      }
+
+      if (bestIdx !== activeIdxRef.current) {
+        activeIdxRef.current = bestIdx;
+        setActiveIdx(bestIdx);
       }
     };
 

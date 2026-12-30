@@ -63,7 +63,7 @@ export default function LandingRocket({ accentColor = '#4ade80', firing = false,
         x="60"
         y="84"
         textAnchor="middle"
-        fill={accentColor}
+        fill="#0f172a"
         fontSize="13"
         fontWeight="700"
         fontFamily="Orbitron, Space Grotesk, sans-serif"
