@@ -156,14 +156,42 @@ const WORLDS = [
   },
 ];
 
-// Each real gap between planets has its own unique distance & space encounter!
+// Each real gap between planets has a VAST cosmic distance & unique space encounter!
 const VOYAGE_GAPS = [
-  { heightVh: 78, encounter: 'comet-shower', tag: 'CROSSING COMET STREAM', align: 'right' },
-  { heightVh: 112, encounter: 'spiral-galaxy', tag: 'PASSING SPIRAL GALAXY', align: 'left' },
-  { heightVh: 146, encounter: 'alien-ufo', tag: 'ALIEN CRAFT DETECTED', align: 'right' },
-  { heightVh: 94, encounter: 'asteroid-belt', tag: 'NAVIGATING ASTEROID FIELD', align: 'left' },
-  { heightVh: 124, encounter: 'binary-pulsar', tag: 'ORBITING BINARY STARS', align: 'right' },
+  { heightVh: 170, encounter: 'comet-shower', tag: 'CROSSING COMET STREAM', align: 'right', curveDir: 1 },
+  { heightVh: 205, encounter: 'spiral-galaxy', tag: 'PASSING SPIRAL GALAXY', align: 'left', curveDir: -1 },
+  { heightVh: 240, encounter: 'alien-ufo', tag: 'ALIEN CRAFT DETECTED', align: 'right', curveDir: 1 },
+  { heightVh: 185, encounter: 'asteroid-belt', tag: 'NAVIGATING ASTEROID FIELD', align: 'left', curveDir: -1 },
+  { heightVh: 215, encounter: 'binary-pulsar', tag: 'ORBITING BINARY STARS', align: 'right', curveDir: 1 },
 ];
+
+const VB_W = 1000;
+const VB_H = 1000;
+
+function getGapCurve(dir) {
+  return {
+    p0: { x: 500, y: 0 },
+    p1: { x: 500 + dir * 420, y: 270 },
+    p2: { x: 500 - dir * 420, y: 690 },
+    p3: { x: 500, y: 1000 },
+  };
+}
+
+function cubicPt(t, c) {
+  const mt = 1 - t;
+  return {
+    x: mt * mt * mt * c.p0.x + 3 * mt * mt * t * c.p1.x + 3 * mt * t * t * c.p2.x + t * t * t * c.p3.x,
+    y: mt * mt * mt * c.p0.y + 3 * mt * mt * t * c.p1.y + 3 * mt * t * t * c.p2.y + t * t * t * c.p3.y,
+  };
+}
+
+function cubicVel(t, c) {
+  const mt = 1 - t;
+  return {
+    x: 3 * mt * mt * (c.p1.x - c.p0.x) + 6 * mt * t * (c.p2.x - c.p1.x) + 3 * t * t * (c.p3.x - c.p2.x),
+    y: 3 * mt * mt * (c.p1.y - c.p0.y) + 6 * mt * t * (c.p2.y - c.p1.y) + 3 * t * t * (c.p3.y - c.p2.y),
+  };
+}
 
 const STATUS_CLASS = {
   Completed: 'completed',
@@ -190,7 +218,10 @@ export default function GalaxyVoyage({ onNavigate }) {
   const expandRefs = useRef([]);
   const gapRefs = useRef([]);
   const gapRocketRefs = useRef([]);
+  const gapTrailRefs = useRef([]);
   const gapEncRefs = useRef([]);
+  const gapDotRefs = useRef([]);
+  const gapPlanetRefs = useRef([]);
   const activeIdxRef = useRef(0);
   const autoScrollRafRef = useRef(0);
 
@@ -216,8 +247,8 @@ export default function GalaxyVoyage({ onNavigate }) {
       const distance = Math.abs(targetY - startY);
       if (distance < 10) return;
 
-      // Duration scales naturally with real distance so closer planets arrive sooner!
-      const duration = Math.min(3400, Math.max(1050, distance * 0.48));
+      // Duration scales naturally with real vast distance (clamped so it feels cinematic yet brisk!)
+      const duration = Math.min(4200, Math.max(1850, distance * 0.62));
       const startTime = performance.now();
       setAutoFlyingTo(WORLDS[targetIdx].title);
 
@@ -320,28 +351,68 @@ export default function GalaxyVoyage({ onNavigate }) {
         }
       }
 
-      // Real on-page rocket flying through each inter-planet gap!
+      // Real on-page rocket flying along winding left-right S-curve with exact nose-forward tangent!
       for (let g = 0; g < VOYAGE_GAPS.length; g++) {
         const gap = gapRefs.current[g];
         const rEl = gapRocketRefs.current[g];
+        const tEl = gapTrailRefs.current[g];
         const eEl = gapEncRefs.current[g];
+        const dotEl = gapDotRefs.current[g];
+        const apEl = gapPlanetRefs.current[g];
         if (!gap || !rEl) continue;
 
         const rect = gap.getBoundingClientRect();
-        if (rect.bottom < -vh * 0.4 || rect.top > vh * 1.4) continue;
+        if (rect.bottom < -vh * 0.5 || rect.top > vh * 1.5) continue;
 
-        const prog = Math.max(0, Math.min(1, (vh * 0.85 - rect.top) / (rect.height + vh * 0.32)));
-        const travelY = prog * (rect.height - 135);
-        const swayX = Math.sin(prog * Math.PI * 2) * (g % 2 === 0 ? 48 : -48);
-        const tilt = Math.cos(prog * Math.PI * 2) * (g % 2 === 0 ? 11 : -11) + (prog > 0.1 && prog < 0.9 ? 0 : 0);
-        const sc = 0.96 + Math.sin(prog * Math.PI) * 0.24;
+        const curve = getGapCurve(VOYAGE_GAPS[g].curveDir);
+        const prog = Math.max(0, Math.min(1, (vh * 0.68 - rect.top) / (rect.height + vh * 0.08)));
 
-        rEl.style.transform = `translate3d(${swayX.toFixed(1)}px, ${travelY.toFixed(1)}px, 0) rotate(${tilt.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+        const pos = cubicPt(prog, curve);
+        const vel = cubicVel(prog, curve);
 
+        // Compute exact screen-space tangent angle so rocket nose ALWAYS faces movement direction!
+        const sx = rect.width / VB_W;
+        const sy = rect.height / VB_H;
+        const rawAngle = Math.atan2(vel.y * sy, vel.x * sx) * (180 / Math.PI);
+        // Smooth vertical departure off the bottom edge of the previous card (90deg down)
+        const departBlend = Math.min(1, prog / 0.12);
+        const angle = 90 + (rawAngle - 90) * departBlend;
+
+        const rScale = 0.88 + Math.sin(prog * Math.PI) * 0.28;
+        rEl.style.left = `${(pos.x / VB_W) * 100}%`;
+        rEl.style.top = `${(pos.y / VB_H) * 100}%`;
+        rEl.style.transform = `translate3d(-50%, -50%, 0) rotate(${angle.toFixed(1)}deg) scale(${rScale.toFixed(3)})`;
+
+        // Draw glowing flight trail right behind the rocket
+        if (tEl) {
+          const totalLen = Number(tEl.dataset.len) || 1400;
+          tEl.style.strokeDasharray = `${totalLen}`;
+          tEl.style.strokeDashoffset = `${(totalLen * (1 - prog)).toFixed(1)}`;
+        }
+
+        // First the next planet is ONLY a tiny glowing dot...
+        if (dotEl) {
+          const dotOpacity = prog < 0.28 ? 0.55 + prog * 1.6 : Math.max(0, 1 - (prog - 0.28) / 0.26);
+          const dotScale = 0.7 + prog * 1.6;
+          dotEl.style.opacity = dotOpacity.toFixed(3);
+          dotEl.style.transform = `translate3d(-50%, 50%, 0) scale(${dotScale.toFixed(3)})`;
+        }
+
+        // ...then it smoothly ENLARGES into a massive glowing ringed planet as you approach!
+        if (apEl) {
+          const growRaw = Math.max(0, Math.min(1, (prog - 0.18) / 0.72));
+          const growEased = Math.pow(growRaw, 1.55);
+          const pScale = 0.03 + growEased * 1.05;
+          const pOp = Math.min(1, growRaw * 1.8);
+          apEl.style.transform = `translate3d(-50%, 42%, 0) scale(${pScale.toFixed(3)})`;
+          apEl.style.opacity = pOp.toFixed(3);
+        }
+
+        // Mid-space encounter drifts gracefully past
         if (eEl) {
-          const ex = (prog - 0.5) * (VOYAGE_GAPS[g].align === 'left' ? 75 : -75);
-          const eSc = 0.88 + Math.sin(prog * Math.PI) * 0.18;
-          const eOp = Math.max(0.25, Math.sin(prog * Math.PI) * 1.15);
+          const ex = (prog - 0.5) * (VOYAGE_GAPS[g].align === 'left' ? 95 : -95);
+          const eSc = 0.84 + Math.sin(prog * Math.PI) * 0.22;
+          const eOp = Math.max(0.15, Math.sin(prog * Math.PI) * 1.15);
           eEl.style.transform = `translate3d(${ex.toFixed(1)}px, 0, 0) scale(${eSc.toFixed(3)})`;
           eEl.style.opacity = Math.min(1, eOp).toFixed(3);
         }
@@ -755,7 +826,7 @@ export default function GalaxyVoyage({ onNavigate }) {
             style={{ '--next-c': WORLDS[0].accent }}
             onClick={() => flyToPlanet(0)}
           >
-            <LandingRocket accentColor={WORLDS[0].accent} className="cw-pad-rocket" />
+            <LandingRocket accentColor={WORLDS[0].accent} className="cw-pad-rocket-up" />
             <span>
               Launch back to {WORLDS[0].title} <ArrowUp size={13} />
             </span>
@@ -883,7 +954,7 @@ export default function GalaxyVoyage({ onNavigate }) {
                     {renderPlanetContent(world, idx)}
                   </div>
 
-                  {/* Launch Horizon CTA right at the bottom of the planet's last card! */}
+                  {/* Launch Horizon CTA docked cleanly right on the bottom edge of the planet's last card! */}
                   {nextWorld && (
                     <div className="cw-launch-row">
                       <button
@@ -900,41 +971,91 @@ export default function GalaxyVoyage({ onNavigate }) {
                 </div>
               </section>
 
-              {/* REAL OPEN DEEP SPACE VOYAGE GAP (different distance & encounter for every hop!) */}
-              {gap && nextWorld && (
-                <div
-                  className="cw-voyage-gap"
-                  style={{ height: `${gap.heightVh}vh`, '--next-c': nextWorld.accent }}
-                  ref={(el) => { gapRefs.current[idx] = el; }}
-                  aria-hidden="true"
-                >
-                  {/* Curved planet departure surface horizon at the top of the gap */}
-                  <div className="cw-surface-arc top" style={{ borderColor: world.accent }} />
-
-                  {/* Vertical launch trajectory light beam */}
-                  <div className="cw-flight-beam" />
-
-                  {/* Unique mid-space encounter (Comet / Spiral Galaxy / Alien UFO / Asteroids / Binary Stars) */}
+              {/* VAST DEEP SPACE VOYAGE GAP (170vh-240vh): winding S-curve rocket -> dot enlarges into planet! */}
+              {gap && nextWorld && (() => {
+                const c = getGapCurve(gap.curveDir);
+                const dPath = `M ${c.p0.x} ${c.p0.y} C ${c.p1.x} ${c.p1.y}, ${c.p2.x} ${c.p2.y}, ${c.p3.x} ${c.p3.y}`;
+                return (
                   <div
-                    className={`cw-gap-encounter ${gap.align}`}
-                    ref={(el) => { gapEncRefs.current[idx] = el; }}
+                    className="cw-voyage-gap"
+                    style={{ height: `${gap.heightVh}vh`, '--next-c': nextWorld.accent }}
+                    ref={(el) => { gapRefs.current[idx] = el; }}
+                    aria-hidden="true"
                   >
-                    <SpaceEncounter type={gap.encounter} accent={nextWorld.accent} />
-                    <span className="cw-gap-tag">{gap.tag}</span>
-                  </div>
+                    {/* Faint docked launch collar flush at top edge (under the previous planet's last card) */}
+                    <div className="cw-surface-arc top" style={{ borderColor: world.accent }} />
 
-                  {/* The REAL standing rocket lifting off, flying through the gap & landing on the next planet! */}
-                  <div
-                    className="cw-gap-rocket"
-                    ref={(el) => { gapRocketRefs.current[idx] = el; }}
-                  >
-                    <LandingRocket accentColor={nextWorld.accent} firing />
-                  </div>
+                    {/* Winding S-curve dashed guide + live glowing trajectory trail */}
+                    <svg
+                      viewBox={`0 0 ${VB_W} ${VB_H}`}
+                      preserveAspectRatio="none"
+                      className="cw-curve-svg"
+                    >
+                      <path
+                        d={dPath}
+                        fill="none"
+                        stroke="rgba(255,255,255,0.1)"
+                        strokeWidth="2"
+                        strokeDasharray="6 12"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                      <path
+                        ref={(el) => {
+                          gapTrailRefs.current[idx] = el;
+                          if (el && !el.dataset.len) {
+                            el.dataset.len = String(Math.round(el.getTotalLength()));
+                          }
+                        }}
+                        d={dPath}
+                        fill="none"
+                        stroke={nextWorld.accent}
+                        strokeWidth="2.8"
+                        strokeLinecap="round"
+                        opacity="0.86"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    </svg>
 
-                  {/* Curved arrival planet horizon crest at the bottom of the gap */}
-                  <div className="cw-surface-arc bottom" style={{ borderColor: nextWorld.accent }} />
-                </div>
-              )}
+                    {/* Unique space encounter drifting past along the long journey */}
+                    <div
+                      className={`cw-gap-encounter ${gap.align}`}
+                      ref={(el) => { gapEncRefs.current[idx] = el; }}
+                    >
+                      <SpaceEncounter type={gap.encounter} accent={nextWorld.accent} />
+                      <span className="cw-gap-tag">{gap.tag}</span>
+                    </div>
+
+                    {/* Next planet starts as a TINY DOT ahead... */}
+                    <div
+                      className="cw-gap-star-dot"
+                      ref={(el) => { gapDotRefs.current[idx] = el; }}
+                    />
+
+                    {/* ...and ENLARGES smoothly into the full giant ringed planet! */}
+                    <div
+                      className="cw-gap-approach-planet"
+                      ref={(el) => { gapPlanetRefs.current[idx] = el; }}
+                    >
+                      <GiantPlanet
+                        id={`gap-dest-${nextWorld.id}`}
+                        {...nextWorld.planet}
+                        flip={nextWorld.side === 'right'}
+                      />
+                    </div>
+
+                    {/* SLEEK ROCKET following the exact curve — nose ALWAYS pointed in movement direction! */}
+                    <div
+                      className="cw-curve-rocket"
+                      ref={(el) => { gapRocketRefs.current[idx] = el; }}
+                    >
+                      <LandingRocket accentColor={nextWorld.accent} firing />
+                    </div>
+
+                    {/* Curved arrival planet horizon crest at the bottom of the gap */}
+                    <div className="cw-surface-arc bottom" style={{ borderColor: nextWorld.accent }} />
+                  </div>
+                );
+              })()}
             </div>
           );
         })}
