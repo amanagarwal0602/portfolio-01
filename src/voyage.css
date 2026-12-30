@@ -2433,3 +2433,154 @@ html {
     width: 300px;
   }
 }
+
+/* =============================================================
+   TRUE 3RD-PERSON FULL-UNIVERSE FLIGHT ENGINE STYLES
+   - Seamless full-screen 3D starfield canvas
+   - No modal overlay, no dotted line, no forced sticker tags
+   - Pure natural scroll cues (including scroll-once-more loop on Contact!)
+   ============================================================= */
+.sf-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Distant pinpoint star that smoothly grows into the approaching ringed planet */
+.tp-dest-star {
+  position: fixed;
+  top: 48%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 36px 14px var(--dest-c);
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.tp-dest-planet {
+  position: fixed;
+  top: 48%;
+  left: 50%;
+  width: clamp(460px, 60vw, 840px);
+  margin-left: calc(clamp(460px, 60vw, 840px) * -0.5);
+  margin-top: calc(clamp(460px, 60vw, 840px) * -0.35);
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Sleek 3rd-person chase-cam rocket (only visible during flight!) */
+.tp-rocket-wrap {
+  position: fixed;
+  left: 50%;
+  top: 66%;
+  width: clamp(200px, 24vw, 330px);
+  z-index: 25;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.tp-rocket-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.tp-plume {
+  transform-origin: 140px 132px;
+  animation: tpPlume 0.16s ease-in-out infinite alternate;
+}
+
+.tp-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tpCore 0.18s ease-in-out infinite alternate;
+}
+
+@keyframes tpPlume {
+  from { transform: scaleY(0.84) scaleX(0.92); opacity: 0.82; }
+  to { transform: scaleY(1.2) scaleX(1.06); opacity: 1; }
+}
+
+@keyframes tpCore {
+  from { transform: scale(0.9); opacity: 0.85; }
+  to { transform: scale(1.16); opacity: 1; }
+}
+
+/* Minimal skip cue ONLY while actively flying */
+.tp-skip-hint {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 55;
+  padding: 0.36rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(5, 8, 14, 0.72);
+  color: rgba(241, 245, 249, 0.82);
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+  cursor: pointer;
+}
+
+.tp-skip-hint:hover {
+  border-color: var(--w-accent);
+  color: var(--w-accent);
+}
+
+/* Pure subtle scroll cue lines (NO big buttons, NO spoilers!) */
+.cw-scroll-cue-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  font-family: 'Orbitron', var(--font-display), sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.86;
+  pointer-events: none;
+}
+
+.cw-scroll-cue-line.top {
+  justify-content: flex-start;
+  margin-bottom: 1rem;
+  opacity: 0.68;
+}
+
+.cw-scroll-cue-line.bottom {
+  margin-top: 2.8rem;
+}
+
+.cw-world.is-about .cw-scroll-cue-line.bottom {
+  margin-top: 0.85rem;
+}
+
+.cw-cue-star {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 12px 3px var(--cue-c);
+  animation: cwStarPulse 2s ease-in-out infinite;
+}
+
+/* Smooth transform origin for receding / entering world */
+.cw-main {
+  will-change: transform, opacity;
+  transform-origin: center center;
+}

@@ -14,10 +14,9 @@ import {
   Volume2,
 } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './BrandIcons';
-import GalaxyVoyageCanvas from './GalaxyVoyageCanvas';
-import LandingRocket from './LandingRocket';
 import { CraterMoon, GiantPlanet } from './PlanetArt';
-import SpaceEncounter from './SpaceEncounters';
+import SpaceFlightCanvas from './SpaceFlightCanvas';
+import ThirdPersonRocket from './ThirdPersonRocket';
 import starPortrait from '../assets/amit-star-portrait.jpg';
 import {
   certificates,
@@ -58,7 +57,7 @@ const WORLDS = [
     id: 'planet-skills',
     short: 'Skills',
     title: 'PLANET SKILLS',
-    announcement: 'APPROACHING PLANET SKILLS',
+    announcement: 'WELCOME TO PLANET SKILLS',
     invite: "Here you'll explore my programming languages, core CS foundations, tools, and AI quality skills.",
     moonLabel: 'MOON OF PLANET SKILLS',
     moonTitle: 'AI & QUALITY',
@@ -78,7 +77,7 @@ const WORLDS = [
     id: 'planet-projects',
     short: 'Projects',
     title: 'PLANET PROJECTS',
-    announcement: 'LANDING ON PLANET PROJECTS',
+    announcement: 'WELCOME TO PLANET PROJECTS',
     invite: "Here you'll explore all 11 builds — status badges, live demos, and clickable GitHub code links.",
     moonLabel: 'MOON OF PLANET PROJECTS',
     moonTitle: '11 BUILDS & CODE',
@@ -98,7 +97,7 @@ const WORLDS = [
     id: 'planet-experience',
     short: 'Experience',
     title: 'PLANET EXPERIENCE',
-    announcement: 'ENTERING PLANET EXPERIENCE',
+    announcement: 'WELCOME TO PLANET EXPERIENCE',
     invite: "Here you'll trace my internship at MidCentury Labs, AI voice data work, SIH 2025, and studies.",
     moonLabel: 'MOON OF EXPERIENCE',
     moonTitle: 'MIDCENTURY LABS',
@@ -118,7 +117,7 @@ const WORLDS = [
     id: 'planet-achievements',
     short: 'Achievements',
     title: 'PLANET ACHIEVEMENTS',
-    announcement: 'ARRIVING AT PLANET ACHIEVEMENTS',
+    announcement: 'WELCOME TO PLANET ACHIEVEMENTS',
     invite: "Here you'll see my CodeChef 3-Star rating, 115+ LeetCode problems, impact, and certificates.",
     moonLabel: 'MOON OF ACHIEVEMENTS',
     moonTitle: '3★ CODECHEF',
@@ -156,42 +155,9 @@ const WORLDS = [
   },
 ];
 
-// Each real gap between planets has a VAST cosmic distance & unique space encounter!
-const VOYAGE_GAPS = [
-  { heightVh: 170, encounter: 'comet-shower', tag: 'CROSSING COMET STREAM', align: 'right', curveDir: 1 },
-  { heightVh: 205, encounter: 'spiral-galaxy', tag: 'PASSING SPIRAL GALAXY', align: 'left', curveDir: -1 },
-  { heightVh: 240, encounter: 'alien-ufo', tag: 'ALIEN CRAFT DETECTED', align: 'right', curveDir: 1 },
-  { heightVh: 185, encounter: 'asteroid-belt', tag: 'NAVIGATING ASTEROID FIELD', align: 'left', curveDir: -1 },
-  { heightVh: 215, encounter: 'binary-pulsar', tag: 'ORBITING BINARY STARS', align: 'right', curveDir: 1 },
-];
-
-const VB_W = 1000;
-const VB_H = 1000;
-
-function getGapCurve(dir) {
-  return {
-    p0: { x: 500, y: 0 },
-    p1: { x: 500 + dir * 420, y: 270 },
-    p2: { x: 500 - dir * 420, y: 690 },
-    p3: { x: 500, y: 1000 },
-  };
-}
-
-function cubicPt(t, c) {
-  const mt = 1 - t;
-  return {
-    x: mt * mt * mt * c.p0.x + 3 * mt * mt * t * c.p1.x + 3 * mt * t * t * c.p2.x + t * t * t * c.p3.x,
-    y: mt * mt * mt * c.p0.y + 3 * mt * mt * t * c.p1.y + 3 * mt * t * t * c.p2.y + t * t * t * c.p3.y,
-  };
-}
-
-function cubicVel(t, c) {
-  const mt = 1 - t;
-  return {
-    x: 3 * mt * mt * (c.p1.x - c.p0.x) + 6 * mt * t * (c.p2.x - c.p1.x) + 3 * t * t * (c.p3.x - c.p2.x),
-    y: 3 * mt * mt * (c.p1.y - c.p0.y) + 6 * mt * t * (c.p2.y - c.p1.y) + 3 * t * t * (c.p3.y - c.p2.y),
-  };
-}
+// Natural encounters & realistic 3.6s-4.8s travel durations per hop (no forced labels!)
+const HOP_ENCOUNTERS = ['comet', 'galaxy', 'alien', 'asteroids', 'binary'];
+const HOP_DURATIONS = [3600, 4100, 4400, 3800, 4200];
 
 const STATUS_CLASS = {
   Completed: 'completed',
@@ -201,101 +167,347 @@ const STATUS_CLASS = {
 
 const PROJECT_FILTERS = ['All', 'Completed', 'In Progress', 'Prototype'];
 
-function easeInOutCubic(t) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
-
 export default function GalaxyVoyage({ onNavigate }) {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [flightMeta, setFlightMeta] = useState(null); // { toWorld, announcement } only during active flight
   const [projectFilter, setProjectFilter] = useState('All');
   const [showAllCerts, setShowAllCerts] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [autoFlyingTo, setAutoFlyingTo] = useState(null);
 
-  const worldRefs = useRef([]);
-  const planetRefs = useRef([]);
-  const moonRefs = useRef([]);
-  const expandRefs = useRef([]);
-  const gapRefs = useRef([]);
-  const gapRocketRefs = useRef([]);
-  const gapTrailRefs = useRef([]);
-  const gapEncRefs = useRef([]);
-  const gapDotRefs = useRef([]);
-  const gapPlanetRefs = useRef([]);
   const activeIdxRef = useRef(0);
-  const autoScrollRafRef = useRef(0);
+  const flightActiveRef = useRef(false);
+  const flightRafRef = useRef(0);
+  const cooldownUntilRef = useRef(0);
+  const edgeAccRef = useRef(0);
+  const touchStartYRef = useRef(null);
+
+  // Shared real-time 3D flight state read directly by SpaceFlightCanvas (0 React re-renders per frame!)
+  const flightRef = useRef({
+    active: false,
+    progress: 0,
+    speed: 0.04,
+    bank: 0,
+    yaw: 0,
+    pitch: 0,
+    accent: WORLDS[0].accent,
+    encounter: null,
+    passPlanets: [],
+    rocketX: 0.5,
+    rocketY: 0.65,
+  });
+
+  // Direct DOM refs animated at locked 60fps during 3rd-person flight
+  const worldWrapRef = useRef(null);
+  const backdropPlanetRef = useRef(null);
+  const moonRef = useRef(null);
+  const rocketWrapRef = useRef(null);
+  const destStarRef = useRef(null);
+  const destPlanetRef = useRef(null);
 
   const activeWorld = WORLDS[activeIdx];
+  const prevWorld = activeIdx > 0 ? WORLDS[activeIdx - 1] : null;
+  const nextWorld = activeIdx < WORLDS.length - 1 ? WORLDS[activeIdx + 1] : null;
 
-  const stopAutoScroll = useCallback(() => {
-    if (autoScrollRafRef.current) {
-      window.cancelAnimationFrame(autoScrollRafRef.current);
-      autoScrollRafRef.current = 0;
+  const completeFlight = useCallback((targetIdx) => {
+    if (flightRafRef.current) {
+      window.cancelAnimationFrame(flightRafRef.current);
+      flightRafRef.current = 0;
     }
-    setAutoFlyingTo(null);
+
+    flightActiveRef.current = false;
+    flightRef.current.active = false;
+    flightRef.current.speed = 0.04;
+    flightRef.current.bank = 0;
+    flightRef.current.yaw = 0;
+    flightRef.current.pitch = 0;
+    flightRef.current.accent = WORLDS[targetIdx].accent;
+    flightRef.current.encounter = null;
+    flightRef.current.passPlanets = [];
+
+    document.body.style.overflow = '';
+    setActiveIdx(targetIdx);
+    activeIdxRef.current = targetIdx;
+    setFlightMeta(null);
+    edgeAccRef.current = 0;
+    cooldownUntilRef.current = performance.now() + 900;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+
+    if (worldWrapRef.current) {
+      worldWrapRef.current.style.opacity = '1';
+      worldWrapRef.current.style.transform = 'translate3d(0, 0, 0) scale(1)';
+    }
+    if (rocketWrapRef.current) {
+      rocketWrapRef.current.style.opacity = '0';
+    }
+    if (destStarRef.current) destStarRef.current.style.opacity = '0';
+    if (destPlanetRef.current) destPlanetRef.current.style.opacity = '0';
   }, []);
 
-  // Real smooth auto-scroll flight straight down (or up!) through the actual galaxy page
-  const flyToPlanet = useCallback(
+  // Seamless 3.6s - 4.8s 3rd-person spacecraft flight (NO modal box, NO dotted line, WHOLE universe moves with the rocket!)
+  const launchFlight = useCallback(
     (targetIdx) => {
-      const targetEl = worldRefs.current[targetIdx];
-      if (!targetEl) return;
+      const fromIdx = activeIdxRef.current;
+      if (targetIdx === fromIdx || flightActiveRef.current) return;
 
-      stopAutoScroll();
-      const startY = window.scrollY;
-      const targetY = Math.max(0, targetEl.offsetTop);
-      const distance = Math.abs(targetY - startY);
-      if (distance < 10) return;
+      const prefersReduced =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        completeFlight(targetIdx);
+        return;
+      }
 
-      // Duration scales naturally with real vast distance (clamped so it feels cinematic yet brisk!)
-      const duration = Math.min(4200, Math.max(1850, distance * 0.62));
+      const from = WORLDS[fromIdx];
+      const to = WORLDS[targetIdx];
+      const isReturnLoop = fromIdx === WORLDS.length - 1 && targetIdx === 0;
+      const direction = targetIdx > fromIdx ? 1 : -1;
+
+      // Intermediate worlds to silently glide past during multi-planet trips (including Contact -> About Me!)
+      const passPlanets = [];
+      if (Math.abs(targetIdx - fromIdx) > 1) {
+        for (let i = fromIdx + direction; i !== targetIdx; i += direction) {
+          passPlanets.push(WORLDS[i]);
+        }
+      }
+
+      const hopIdx = Math.min(HOP_ENCOUNTERS.length - 1, Math.min(fromIdx, targetIdx));
+      const encounter = passPlanets.length > 0 ? 'galaxy' : HOP_ENCOUNTERS[hopIdx];
+      const duration = isReturnLoop
+        ? 4800
+        : passPlanets.length > 1
+          ? 4400
+          : HOP_DURATIONS[hopIdx] || 4000;
+
+      flightActiveRef.current = true;
+      edgeAccRef.current = 0;
+      document.body.style.overflow = 'hidden';
+
+      flightRef.current.active = true;
+      flightRef.current.progress = 0;
+      flightRef.current.accent = to.accent;
+      flightRef.current.encounter = encounter;
+      flightRef.current.passPlanets = passPlanets;
+
+      setFlightMeta({
+        toWorld: to,
+        fromWorld: from,
+        announcement: isReturnLoop
+          ? 'RETURNING TO PLANET ABOUT ME'
+          : direction < 0
+            ? `RETURNING TO ${to.title}`
+            : `FLYING TO ${to.title}`,
+      });
+
       const startTime = performance.now();
-      setAutoFlyingTo(WORLDS[targetIdx].title);
+      let swapped = false;
+      let arrivedAnnounced = false;
+      const steerSign = fromIdx % 2 === 0 ? 1 : -1;
 
-      const step = (now) => {
-        const progress = Math.min(1, (now - startTime) / duration);
-        const eased = easeInOutCubic(progress);
-        window.scrollTo({ top: startY + (targetY - startY) * eased, behavior: 'auto' });
+      const tick = (now) => {
+        const raw = Math.min(1, (now - startTime) / duration);
+        flightRef.current.progress = raw;
 
-        if (progress < 1) {
-          autoScrollRafRef.current = window.requestAnimationFrame(step);
+        // Smooth acceleration -> cruising -> deceleration
+        const speedCurve = Math.sin(raw * Math.PI);
+        flightRef.current.speed = 0.08 + Math.pow(speedCurve, 0.85) * 1.48;
+
+        // Organic 3rd-person banking & steering curves (left -> right -> level onto planet)
+        const yaw = Math.sin(raw * Math.PI * 2) * 0.42 * steerSign * speedCurve;
+        const pitch = Math.sin(raw * Math.PI * 1.5) * 0.14 * speedCurve;
+        const bank = Math.cos(raw * Math.PI * 2) * 16 * steerSign * speedCurve;
+
+        flightRef.current.yaw = yaw;
+        flightRef.current.pitch = pitch;
+        flightRef.current.bank = bank;
+
+        // Rocket glides right in 3rd-person lower-center chase perspective
+        const rxPct = 0.5 + Math.sin(raw * Math.PI * 2) * 0.095 * steerSign;
+        const ryPct =
+          raw < 0.18
+            ? 0.86 - (raw / 0.18) * 0.2
+            : raw > 0.8
+              ? 0.66 - ((raw - 0.8) / 0.2) * 0.16
+              : 0.66 + Math.sin(raw * Math.PI * 2) * 0.03;
+        flightRef.current.rocketX = rxPct;
+        flightRef.current.rocketY = ryPct;
+
+        if (rocketWrapRef.current) {
+          const rScale =
+            raw < 0.2
+              ? 1.0 + (raw / 0.2) * 0.16
+              : raw > 0.72
+                ? 1.16 * (1 - ((raw - 0.72) / 0.28) * 0.88)
+                : 1.16;
+          const rOp = raw < 0.08 ? raw / 0.08 : raw > 0.9 ? Math.max(0, 1 - (raw - 0.9) / 0.1) : 1;
+          rocketWrapRef.current.style.opacity = rOp.toFixed(3);
+          rocketWrapRef.current.style.left = `${(rxPct * 100).toFixed(2)}%`;
+          rocketWrapRef.current.style.top = `${(ryPct * 100).toFixed(2)}%`;
+          rocketWrapRef.current.style.transform = `translate3d(-50%, -50%, 0) rotate(${bank.toFixed(1)}deg) scale(${rScale.toFixed(3)})`;
+        }
+
+        // Phase A (0 -> 0.24): Departing planet smoothly recedes & tilts away behind camera
+        if (raw < 0.24 && worldWrapRef.current) {
+          const d = raw / 0.24;
+          const ease = d * d;
+          worldWrapRef.current.style.opacity = (1 - ease).toFixed(3);
+          worldWrapRef.current.style.transform = `translate3d(${(-yaw * 80).toFixed(1)}px, ${(-ease * 95).toFixed(1)}px, 0) scale(${(1 - ease * 0.14).toFixed(3)})`;
+        }
+
+        // Swap hidden DOM content cleanly mid-flight while camera is in open deep space
+        if (raw >= 0.42 && !swapped) {
+          swapped = true;
+          setActiveIdx(targetIdx);
+          activeIdxRef.current = targetIdx;
+          window.scrollTo({ top: 0, behavior: 'auto' });
+          if (worldWrapRef.current) {
+            worldWrapRef.current.style.opacity = '0';
+          }
+        }
+
+        // Tiny pinpoint star dead-ahead in deep space...
+        if (destStarRef.current) {
+          const starOp =
+            raw < 0.16
+              ? 0
+              : raw < 0.4
+                ? (raw - 0.16) / 0.24
+                : Math.max(0, 1 - (raw - 0.4) / 0.3);
+          const starSc = 0.6 + raw * 2.2;
+          destStarRef.current.style.opacity = starOp.toFixed(3);
+          destStarRef.current.style.transform = `translate3d(${(-yaw * 140).toFixed(1)}px, ${(-pitch * 80).toFixed(1)}px, 0) scale(${starSc.toFixed(3)})`;
+        }
+
+        // ...continuously enlarges into the full giant ringed planet!
+        if (destPlanetRef.current) {
+          const growRaw = Math.max(0, Math.min(1, (raw - 0.28) / 0.62));
+          const growEased = Math.pow(growRaw, 1.9);
+          const pScale = 0.025 + growEased * 1.45;
+          const pOp =
+            raw < 0.28
+              ? 0
+              : raw < 0.8
+                ? Math.min(1, growRaw * 2.1)
+                : Math.max(0, 1 - (raw - 0.8) / 0.18);
+          destPlanetRef.current.style.opacity = pOp.toFixed(3);
+          destPlanetRef.current.style.transform = `translate3d(${(-yaw * 180).toFixed(1)}px, ${(-pitch * 90).toFixed(1)}px, 0) scale(${pScale.toFixed(3)})`;
+        }
+
+        // Update cabin announcement softly right before atmosphere arrival
+        if (raw >= 0.78 && !arrivedAnnounced) {
+          arrivedAnnounced = true;
+          setFlightMeta({
+            toWorld: to,
+            fromWorld: from,
+            announcement: `LANDING ON ${to.title}`,
+          });
+        }
+
+        // Phase C (0.78 -> 1.0): New planet's cards smoothly expand & settle right in place!
+        if (raw >= 0.78 && worldWrapRef.current) {
+          const enter = (raw - 0.78) / 0.22;
+          const eased = 1 - Math.pow(1 - enter, 3);
+          worldWrapRef.current.style.opacity = eased.toFixed(3);
+          worldWrapRef.current.style.transform = `translate3d(0, ${((1 - eased) * 28).toFixed(1)}px, 0) scale(${(0.94 + eased * 0.06).toFixed(3)})`;
+        }
+
+        if (raw < 1) {
+          flightRafRef.current = window.requestAnimationFrame(tick);
         } else {
-          autoScrollRafRef.current = 0;
-          setAutoFlyingTo(null);
+          completeFlight(targetIdx);
         }
       };
 
-      autoScrollRafRef.current = window.requestAnimationFrame(step);
+      flightRafRef.current = window.requestAnimationFrame(tick);
     },
-    [stopAutoScroll]
+    [completeFlight]
   );
 
-  // Cancel auto-scroll instantly on Space, Escape, or manual wheel/touch
+  // Clean up on unmount
+  useEffect(() => {
+    return () => {
+      if (flightRafRef.current) window.cancelAnimationFrame(flightRafRef.current);
+      document.body.style.overflow = '';
+    };
+  }, []);
+
+  // Space / Escape instantly finishes flight onto target planet
   useEffect(() => {
     const onKey = (e) => {
-      if ((e.code === 'Space' || e.key === ' ' || e.key === 'Escape') && autoScrollRafRef.current) {
+      if ((e.code === 'Space' || e.key === ' ' || e.key === 'Escape') && flightActiveRef.current) {
         e.preventDefault();
-        stopAutoScroll();
+        const target = flightMeta?.toWorld
+          ? WORLDS.findIndex((w) => w.id === flightMeta.toWorld.id)
+          : activeIdxRef.current;
+        completeFlight(target >= 0 ? target : activeIdxRef.current);
       }
     };
-    const onManual = () => {
-      if (autoScrollRafRef.current) stopAutoScroll();
-    };
     window.addEventListener('keydown', onKey);
-    window.addEventListener('wheel', onManual, { passive: true });
-    window.addEventListener('touchstart', onManual, { passive: true });
-    return () => {
-      stopAutoScroll();
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('wheel', onManual);
-      window.removeEventListener('touchstart', onManual);
-    };
-  }, [stopAutoScroll]);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [flightMeta, completeFlight]);
 
-  // Single ultra-smooth RAF scroll engine (ZERO React re-renders during scroll!):
-  // 1. Moves each giant ringed planet & moon smoothly horizontally
-  // 2. Flies the REAL vertical rocket straight down each Deep Space Voyage Gap (lifting off pad -> encountering galaxy/UFO/asteroids -> landing on next planet!)
-  // 3. Gently EXPANDS each planet's card grid open as the rocket lands!
+  // Automatic scroll-boundary launch:
+  // Scroll down past any planet -> automatically flies to next planet (and Contact -> loops home to About Me!)
+  // Scroll up at top of any planet -> automatically flies back to previous planet!
+  useEffect(() => {
+    const canLaunch = () => !flightActiveRef.current && performance.now() >= cooldownUntilRef.current;
+
+    const onWheel = (e) => {
+      if (!canLaunch()) return;
+      const vh = window.innerHeight || 800;
+      const scrollY = window.scrollY;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+      const atBottom = scrollY >= maxScroll - 8;
+      const atTop = scrollY <= 4;
+
+      if (e.deltaY > 10 && atBottom) {
+        edgeAccRef.current += e.deltaY;
+        if (edgeAccRef.current > 48) {
+          const nextIdx = activeIdxRef.current < WORLDS.length - 1 ? activeIdxRef.current + 1 : 0;
+          launchFlight(nextIdx);
+        }
+      } else if (e.deltaY < -10 && atTop && activeIdxRef.current > 0) {
+        edgeAccRef.current += Math.abs(e.deltaY);
+        if (edgeAccRef.current > 48) {
+          launchFlight(activeIdxRef.current - 1);
+        }
+      } else {
+        edgeAccRef.current = 0;
+      }
+    };
+
+    const onTouchStart = (e) => {
+      touchStartYRef.current = e.touches[0]?.clientY ?? null;
+    };
+
+    const onTouchEnd = (e) => {
+      if (!canLaunch() || touchStartYRef.current === null) return;
+      const endY = e.changedTouches[0]?.clientY ?? touchStartYRef.current;
+      const dy = touchStartYRef.current - endY;
+      touchStartYRef.current = null;
+      if (Math.abs(dy) < 48) return;
+
+      const vh = window.innerHeight || 800;
+      const scrollY = window.scrollY;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+
+      if (dy > 0 && scrollY >= maxScroll - 14) {
+        const nextIdx = activeIdxRef.current < WORLDS.length - 1 ? activeIdxRef.current + 1 : 0;
+        launchFlight(nextIdx);
+      } else if (dy < 0 && scrollY <= 8 && activeIdxRef.current > 0) {
+        launchFlight(activeIdxRef.current - 1);
+      }
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [launchFlight]);
+
+  // Subtle parallax inside the landed planet when scrolling tall sections (Projects / Achievements)
   useEffect(() => {
     const prefersReduced =
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -304,125 +516,19 @@ export default function GalaxyVoyage({ onNavigate }) {
     let ticking = false;
     const update = () => {
       ticking = false;
+      if (flightActiveRef.current) return;
       const vh = window.innerHeight || 800;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const dir = activeWorld.side === 'left' ? 1 : -1;
 
-      let bestIdx = activeIdxRef.current;
-      let bestDist = Infinity;
-
-      // Planets + moons + landing card expansion
-      for (let i = 0; i < WORLDS.length; i++) {
-        const sec = worldRefs.current[i];
-        const pEl = planetRefs.current[i];
-        const mEl = moonRefs.current[i];
-        const expEl = expandRefs.current[i];
-        if (!sec) continue;
-
-        const rect = sec.getBoundingClientRect();
-        const centerDist = Math.abs(rect.top + Math.min(rect.height, vh) * 0.5 - vh * 0.5);
-        if (centerDist < bestDist) {
-          bestDist = centerDist;
-          bestIdx = i;
-        }
-        if (rect.bottom < -vh * 0.6 || rect.top > vh * 1.6) continue;
-
-        const effectiveH = Math.min(rect.height, vh);
-        const offset = Math.max(-1.4, Math.min(1.4, (rect.top + effectiveH * 0.5 - vh * 0.5) / vh));
-        const dir = WORLDS[i].side === 'left' ? 1 : -1;
-
-        if (pEl) {
-          const px = -offset * 95 * dir;
-          const py = offset * 36;
-          const sc = 0.92 + (1 - Math.min(1, Math.abs(offset))) * 0.14;
-          pEl.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
-        }
-
-        if (mEl) {
-          const mx = offset * 42 * dir;
-          const my = offset * 14;
-          mEl.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0)`;
-        }
-
-        // Smoothly EXPAND planet's cards/info when arriving onto that planet!
-        if (expEl && i > 0) {
-          const enter = Math.max(0, Math.min(1, (vh * 0.92 - rect.top) / (vh * 0.55)));
-          const eased = 1 - Math.pow(1 - enter, 3);
-          expEl.style.opacity = (0.18 + eased * 0.82).toFixed(3);
-          expEl.style.transform = `translate3d(0, ${((1 - eased) * 28).toFixed(1)}px, 0) scale(${(0.94 + eased * 0.06).toFixed(3)})`;
-        }
+      if (backdropPlanetRef.current) {
+        const px = ratio * -85 * dir;
+        const py = ratio * 32;
+        backdropPlanetRef.current.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) scale(${(1 + ratio * 0.06).toFixed(3)})`;
       }
-
-      // Real on-page rocket flying along winding left-right S-curve with exact nose-forward tangent!
-      for (let g = 0; g < VOYAGE_GAPS.length; g++) {
-        const gap = gapRefs.current[g];
-        const rEl = gapRocketRefs.current[g];
-        const tEl = gapTrailRefs.current[g];
-        const eEl = gapEncRefs.current[g];
-        const dotEl = gapDotRefs.current[g];
-        const apEl = gapPlanetRefs.current[g];
-        if (!gap || !rEl) continue;
-
-        const rect = gap.getBoundingClientRect();
-        if (rect.bottom < -vh * 0.5 || rect.top > vh * 1.5) continue;
-
-        const curve = getGapCurve(VOYAGE_GAPS[g].curveDir);
-        const prog = Math.max(0, Math.min(1, (vh * 0.68 - rect.top) / (rect.height + vh * 0.08)));
-
-        const pos = cubicPt(prog, curve);
-        const vel = cubicVel(prog, curve);
-
-        // Compute exact screen-space tangent angle so rocket nose ALWAYS faces movement direction!
-        const sx = rect.width / VB_W;
-        const sy = rect.height / VB_H;
-        const rawAngle = Math.atan2(vel.y * sy, vel.x * sx) * (180 / Math.PI);
-        // Smooth vertical departure off the bottom edge of the previous card (90deg down)
-        const departBlend = Math.min(1, prog / 0.12);
-        const angle = 90 + (rawAngle - 90) * departBlend;
-
-        const rScale = 0.88 + Math.sin(prog * Math.PI) * 0.28;
-        const rOpacity = prog > 0.9 ? Math.max(0, 1 - (prog - 0.9) / 0.1) : 1;
-        rEl.style.left = `${(pos.x / VB_W) * 100}%`;
-        rEl.style.top = `${(pos.y / VB_H) * 100}%`;
-        rEl.style.opacity = rOpacity.toFixed(3);
-        rEl.style.transform = `translate3d(-50%, -50%, 0) rotate(${angle.toFixed(1)}deg) scale(${rScale.toFixed(3)})`;
-
-        // Draw glowing flight trail right behind the rocket
-        if (tEl) {
-          const totalLen = Number(tEl.dataset.len) || 1400;
-          tEl.style.strokeDasharray = `${totalLen}`;
-          tEl.style.strokeDashoffset = `${(totalLen * (1 - prog)).toFixed(1)}`;
-        }
-
-        // First the next planet is ONLY a tiny glowing dot...
-        if (dotEl) {
-          const dotOpacity = prog < 0.28 ? 0.55 + prog * 1.6 : Math.max(0, 1 - (prog - 0.28) / 0.26);
-          const dotScale = 0.7 + prog * 1.6;
-          dotEl.style.opacity = dotOpacity.toFixed(3);
-          dotEl.style.transform = `translate3d(-50%, 50%, 0) scale(${dotScale.toFixed(3)})`;
-        }
-
-        // ...then it smoothly ENLARGES into a massive glowing ringed planet as you approach!
-        if (apEl) {
-          const growRaw = Math.max(0, Math.min(1, (prog - 0.18) / 0.72));
-          const growEased = Math.pow(growRaw, 1.55);
-          const pScale = 0.03 + growEased * 1.05;
-          const pOp = Math.min(1, growRaw * 1.8);
-          apEl.style.transform = `translate3d(-50%, 42%, 0) scale(${pScale.toFixed(3)})`;
-          apEl.style.opacity = pOp.toFixed(3);
-        }
-
-        // Mid-space encounter drifts gracefully past
-        if (eEl) {
-          const ex = (prog - 0.5) * (VOYAGE_GAPS[g].align === 'left' ? 95 : -95);
-          const eSc = 0.84 + Math.sin(prog * Math.PI) * 0.22;
-          const eOp = Math.max(0.15, Math.sin(prog * Math.PI) * 1.15);
-          eEl.style.transform = `translate3d(${ex.toFixed(1)}px, 0, 0) scale(${eSc.toFixed(3)})`;
-          eEl.style.opacity = Math.min(1, eOp).toFixed(3);
-        }
-      }
-
-      if (bestIdx !== activeIdxRef.current) {
-        activeIdxRef.current = bestIdx;
-        setActiveIdx(bestIdx);
+      if (moonRef.current) {
+        moonRef.current.style.transform = `translate3d(${(ratio * 34 * dir).toFixed(1)}px, ${(ratio * 14).toFixed(1)}px, 0)`;
       }
     };
 
@@ -435,12 +541,8 @@ export default function GalaxyVoyage({ onNavigate }) {
 
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, []);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [activeIdx, activeWorld.side]);
 
   const handleCopyEmail = async () => {
     try {
@@ -462,406 +564,56 @@ export default function GalaxyVoyage({ onNavigate }) {
     : certificates.filter((c) => c.featured);
   const hiddenCertCount = certificates.length - certificates.filter((c) => c.featured).length;
 
-  const renderPlanetContent = (world, idx) => {
-    if (world.id === 'planet-about') {
-      return (
-        <div className="cw-about-layout">
-          <div className="cw-about-card">
-            <h1 className="cw-hero-name">{profile.name}</h1>
-            <p className="cw-hero-tag">{profile.tagline}</p>
-            <p className="cw-hero-bio">{profile.objective}</p>
-
-            <div className="cw-links-row">
-              <a href={profile.resumeUrl} target="_blank" rel="noreferrer" className="cw-pill-btn solid">
-                <FileText size={15} />
-                <span>Resume</span>
-              </a>
-              <a href={profile.github} target="_blank" rel="noreferrer" className="cw-pill-btn">
-                <GithubIcon size={15} />
-                <span>GitHub</span>
-              </a>
-              <a href={profile.linkedin} target="_blank" rel="noreferrer" className="cw-pill-btn">
-                <LinkedinIcon size={15} />
-                <span>LinkedIn</span>
-              </a>
-              <span className="cw-loc">
-                <MapPin size={13} />
-                {profile.location}
-              </span>
-            </div>
-
-            <div className="cw-metrics-strip">
-              {heroStats.map((s) => (
-                <div key={s.label} className="cw-metric-item">
-                  <div className="cw-metric-val">{s.value}</div>
-                  <div className="cw-metric-label">{s.label}</div>
-                  <div className="cw-metric-sub">{s.sub}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="cw-portrait-box">
-            <div className="cw-portrait-ring" />
-            <div className="cw-portrait-inner">
-              <img src={starPortrait} alt="Amit Agarwal" className="cw-portrait-img" />
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    if (world.id === 'planet-skills') {
-      return (
-        <div className="cw-skills-grid">
-          {skillConstellations.map((group) => (
-            <div key={group.id} className="cw-surface">
-              <div className="cw-surface-head">
-                <h3>{group.title}</h3>
-                <span>{group.code}</span>
-              </div>
-              <div className="cw-chip-row">
-                {group.items.map((item) => (
-                  <span key={item} className="cw-chip">
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))}
-
-          <div className="cw-surface">
-            <div className="cw-surface-head">
-              <h3>Soft Skills</h3>
-              <span>05</span>
-            </div>
-            <div className="cw-chip-row">
-              {softSkills.map((s) => (
-                <span key={s} className="cw-chip subtle">
-                  {s}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="cw-surface">
-            <div className="cw-surface-head">
-              <h3>Spoken Languages</h3>
-              <span>06</span>
-            </div>
-            <div className="cw-lang-grid">
-              {spokenLanguages.map((l) => (
-                <div key={l.name} className="cw-lang-item">
-                  <strong>{l.name}</strong>
-                  <span>{l.level}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    if (world.id === 'planet-projects') {
-      return (
-        <>
-          <div className="cw-filters">
-            {PROJECT_FILTERS.map((f) => {
-              const count =
-                f === 'All'
-                  ? projects.length
-                  : projects.filter((p) => p.status === f).length;
-              return (
-                <button
-                  key={f}
-                  type="button"
-                  className={`cw-filter-btn ${projectFilter === f ? 'active' : ''}`}
-                  onClick={() => setProjectFilter(f)}
-                >
-                  {f} <span>{count}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="cw-projects-grid">
-            {filteredProjects.map((project) => (
-              <article
-                key={project.id}
-                className="cw-surface cw-project-card"
-                style={{ '--card-accent': project.theme.accent }}
-              >
-                <div className="cw-project-top">
-                  <span className="cw-project-dot" style={{ background: project.theme.core }} />
-                  <div className="cw-project-head">
-                    <div className="cw-project-code-row">
-                      <span className="cw-project-code">
-                        #{project.code} · {project.year} · {project.category}
-                      </span>
-                      {project.status && (
-                        <span className={`project-status-badge ${STATUS_CLASS[project.status] || ''}`}>
-                          {project.status}
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="cw-project-title">{project.title}</h3>
-                    <div className="cw-project-ctx">{project.context}</div>
-                  </div>
-                </div>
-
-                <div className="cw-tag-row">
-                  {project.stack.map((tech) => (
-                    <span key={tech} className="cw-tag">
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-
-                <ul className="cw-bullets">
-                  {project.highlights.map((h) => (
-                    <li key={h}>{h}</li>
-                  ))}
-                </ul>
-
-                {(project.githubUrl || project.liveUrl) && (
-                  <div className="cw-card-actions">
-                    {project.githubUrl && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="project-icon-link"
-                        aria-label={`View ${project.title} source code on GitHub`}
-                      >
-                        <GithubIcon size={15} />
-                        <span>Code</span>
-                      </a>
-                    )}
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="project-icon-link secondary"
-                        aria-label={`Open ${project.title} live demo`}
-                      >
-                        <ExternalLink size={14} />
-                        <span>Live</span>
-                      </a>
-                    )}
-                  </div>
-                )}
-              </article>
-            ))}
-          </div>
-        </>
-      );
-    }
-
-    if (world.id === 'planet-experience') {
-      return (
-        <div className="cw-timeline">
-          {orbitalMilestones.map((m) => (
-            <article
-              key={m.id}
-              className="cw-surface cw-milestone"
-              style={{ '--card-accent': m.theme.accent }}
-            >
-              <div className="cw-milestone-orb" style={{ background: m.theme.core }} />
-              <div className="cw-milestone-body">
-                <div className="cw-milestone-meta">
-                  <span>{m.sector}</span>
-                  <span>·</span>
-                  <span>{m.period}</span>
-                  <span>·</span>
-                  <span>{m.location}</span>
-                </div>
-                <h3 className="cw-milestone-title">{m.title}</h3>
-                <div className="cw-milestone-org">{m.organization}</div>
-
-                <div className="cw-tag-row">
-                  {m.metrics.map((metric) => (
-                    <span key={metric} className="cw-tag">
-                      {metric}
-                    </span>
-                  ))}
-                </div>
-
-                <ul className="cw-bullets compact">
-                  {m.highlights.map((h) => (
-                    <li key={h}>{h}</li>
-                  ))}
-                </ul>
-              </div>
-            </article>
-          ))}
-        </div>
-      );
-    }
-
-    if (world.id === 'planet-achievements') {
-      return (
-        <>
-          <div className="cw-cp-grid">
-            {competitiveStats.map((st) => (
-              <div key={st.id} className="cw-surface cw-cp-card">
-                <div className="cw-cp-val" style={{ color: st.color }}>
-                  {st.headline}
-                </div>
-                <div>
-                  <div className="cw-cp-plat">{st.platform}</div>
-                  <div className="cw-cp-sub" style={{ color: st.color }}>
-                    {st.subtitle}
-                  </div>
-                  <div className="cw-cp-detail">{st.detail}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="cw-impact-strip">
-            {impactMetrics.map((m) => (
-              <div key={m.label} className="cw-surface cw-impact-item">
-                <div className="cw-metric-val">
-                  {m.prefix || ''}
-                  {m.value.toFixed(m.decimals)}
-                  {m.suffix}
-                </div>
-                <div className="cw-metric-label">{m.label}</div>
-                <div className="cw-metric-sub">{m.note}</div>
-              </div>
-            ))}
-          </div>
-
-          <div className="cw-certs-wrap">
-            <div className="cw-certs-head">
-              <div className="cw-certs-title-row">
-                <Award size={18} className="cw-certs-icon" />
-                <h3 className="cw-certs-heading">SELECTED CERTIFICATES</h3>
-              </div>
-              <a href={certificatesRepoUrl} target="_blank" rel="noreferrer" className="cw-certs-all">
-                <span>All Certificates on GitHub</span>
-                <ExternalLink size={13} />
-              </a>
-            </div>
-
-            <div className="cw-certs-grid">
-              {visibleCertificates.map((cert) => (
-                <a
-                  key={cert.id}
-                  href={cert.pdfUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="cw-surface cw-cert-card"
-                  style={{ '--card-accent': cert.accent }}
-                >
-                  <div className="cw-cert-top">
-                    <span className="cw-cert-tag">{cert.tag}</span>
-                    <span className="cw-cert-date">{cert.date}</span>
-                  </div>
-                  <h4 className="cw-cert-title">{cert.title}</h4>
-                  <div className="cw-cert-issuer">{cert.issuer}</div>
-                  <div className="cw-cert-link">
-                    <span>View</span>
-                    <ExternalLink size={12} />
-                  </div>
-                </a>
-              ))}
-            </div>
-
-            {hiddenCertCount > 0 && (
-              <div className="cw-certs-more-wrap">
-                <button
-                  type="button"
-                  className="cw-certs-more-btn"
-                  onClick={() => setShowAllCerts((prev) => !prev)}
-                >
-                  {showAllCerts ? 'Show Less' : `More (${hiddenCertCount} more)`}
-                </button>
-              </div>
-            )}
-          </div>
-        </>
-      );
-    }
-
-    // Contact (last planet)
-    return (
-      <div data-idx={idx}>
-        <div className="cw-contact-grid">
-          <button type="button" className="cw-surface cw-contact-tile" onClick={handleCopyEmail}>
-            {copied ? <Check size={20} /> : <Mail size={20} />}
-            <span className="cw-contact-k">
-              {copied ? 'COPIED' : 'EMAIL'} <Copy size={11} />
-            </span>
-            <span className="cw-contact-v">{profile.email}</span>
-          </button>
-
-          <a href={profile.phoneHref} className="cw-surface cw-contact-tile">
-            <Phone size={20} />
-            <span className="cw-contact-k">PHONE</span>
-            <span className="cw-contact-v">{profile.phone}</span>
-          </a>
-
-          <div className="cw-surface cw-contact-tile static">
-            <MapPin size={20} />
-            <span className="cw-contact-k">LOCATION</span>
-            <span className="cw-contact-v">{profile.location}</span>
-          </div>
-        </div>
-
-        <div className="cw-contact-socials">
-          <a href={profile.linkedin} target="_blank" rel="noreferrer" className="cw-pill-btn">
-            <LinkedinIcon size={15} />
-            <span>LinkedIn</span>
-          </a>
-          <a href={profile.github} target="_blank" rel="noreferrer" className="cw-pill-btn">
-            <GithubIcon size={15} />
-            <span>GitHub</span>
-          </a>
-        </div>
-
-        <div className="cw-return-home-pad">
-          <button
-            type="button"
-            className="cw-horizon-launch"
-            style={{ '--next-c': WORLDS[0].accent }}
-            onClick={() => flyToPlanet(0)}
-          >
-            <LandingRocket accentColor={WORLDS[0].accent} className="cw-pad-rocket-up" />
-            <span>
-              Launch back to {WORLDS[0].title} <ArrowUp size={13} />
-            </span>
-          </button>
-        </div>
-
-        <div className="cw-copyright">© {profile.name} · Galaxy Portfolio</div>
-      </div>
-    );
-  };
+  const skyAccent = flightMeta ? flightMeta.toWorld.accent : activeWorld.accent;
 
   return (
-    <div className="cw-shell" style={{ '--w-accent': activeWorld.accent }}>
-      {/* Live atmospheric sky cross-fade */}
+    <div className="cw-shell" style={{ '--w-accent': skyAccent }}>
+      {/* Seamless living deep-space atmosphere cross-fading smoothly across the 3.6-4.8s flight */}
       <div className="cw-sky" aria-hidden="true">
-        {WORLDS.map((w, idx) => (
-          <div
-            key={w.id}
-            className={`cw-sky-layer ${idx === activeIdx ? 'active' : ''}`}
-            style={{ background: w.bg }}
-          />
-        ))}
+        {WORLDS.map((w) => {
+          const isSkyActive = flightMeta ? w.id === flightMeta.toWorld.id : w.id === activeWorld.id;
+          return (
+            <div
+              key={w.id}
+              className={`cw-sky-layer ${isSkyActive ? 'active' : ''}`}
+              style={{ background: w.bg }}
+            />
+          );
+        })}
       </div>
 
-      <GalaxyVoyageCanvas />
+      {/* True 3D perspective starfield + natural spiral galaxy / distant alien silhouette / asteroids / comets */}
+      <SpaceFlightCanvas flightRef={flightRef} />
+
+      {/* Approaching planet starting as a tiny pinpoint star dead-ahead in 3D space! */}
+      <div
+        ref={destStarRef}
+        className="tp-dest-star"
+        style={{ '--dest-c': skyAccent }}
+        aria-hidden="true"
+      />
+      <div ref={destPlanetRef} className="tp-dest-planet" aria-hidden="true">
+        {flightMeta && (
+          <GiantPlanet
+            id={`tp-dest-${flightMeta.toWorld.id}`}
+            {...flightMeta.toWorld.planet}
+            flip={flightMeta.toWorld.side === 'right'}
+          />
+        )}
+      </div>
+
+      {/* 3rd-Person Chase-Cam Rocket (only appears seamlessly during flight — never sitting on landed planet cards!) */}
+      <div ref={rocketWrapRef} className="tp-rocket-wrap" aria-hidden="true">
+        <ThirdPersonRocket accentColor={skyAccent} boosting={Boolean(flightMeta)} />
+      </div>
 
       {/* Top HUD */}
       <header className="cw-hud">
         <button
           type="button"
           className="cw-brand cw-brand-btn"
-          onClick={() => flyToPlanet(0)}
-          title="Return to Planet About Me"
+          onClick={() => launchFlight(0)}
+          title="Fly back to Planet About Me"
         >
           <span className="cw-brand-mark">{profile.monogram}</span>
           <span className="cw-brand-text">{profile.name}</span>
@@ -870,7 +622,7 @@ export default function GalaxyVoyage({ onNavigate }) {
         <div className="cw-announcement" role="status" aria-live="polite">
           <Volume2 size={14} className="cw-ann-icon" />
           <span className="cw-ann-text">
-            {autoFlyingTo ? `FLYING TO ${autoFlyingTo}` : activeWorld.announcement}
+            {flightMeta ? flightMeta.announcement : activeWorld.announcement}
           </span>
         </div>
 
@@ -884,7 +636,7 @@ export default function GalaxyVoyage({ onNavigate }) {
                 style={{ '--dot-c': w.accent }}
                 title={w.title}
                 aria-label={w.title}
-                onClick={() => flyToPlanet(idx)}
+                onClick={() => launchFlight(idx)}
               />
             ))}
           </div>
@@ -901,166 +653,437 @@ export default function GalaxyVoyage({ onNavigate }) {
         </div>
       </header>
 
-      {/* Subtle status pill ONLY while auto-scrolling through the real page */}
-      {autoFlyingTo && (
-        <button type="button" className="cw-autofly-pill" onClick={stopAutoScroll}>
-          SPACE TO STOP
+      {/* Subtle skip hint ONLY during active flight */}
+      {flightMeta && (
+        <button
+          type="button"
+          className="tp-skip-hint"
+          onClick={() => {
+            const idx = WORLDS.findIndex((w) => w.id === flightMeta.toWorld.id);
+            completeFlight(idx >= 0 ? idx : activeIdx);
+          }}
+        >
+          SPACE TO LAND NOW
         </button>
       )}
 
-      {/* Continuous Real Solar System Page: Planet -> Standing Rocket on Curved Horizon -> Real Variable Space Gap -> Next Planet! */}
-      <main className="cw-main">
-        {WORLDS.map((world, idx) => {
-          const gap = VOYAGE_GAPS[idx];
-          const nextWorld = WORLDS[idx + 1];
+      {/* Active Planet Environment (moves & recedes smoothly with 3rd-person rocket camera!) */}
+      <main className="cw-main" ref={worldWrapRef}>
+        <section
+          key={activeWorld.id}
+          id={activeWorld.id}
+          className={`cw-world ${activeWorld.side} ${activeIdx === 0 ? 'is-about' : ''}`}
+          style={{ '--w-accent': activeWorld.accent }}
+        >
+          <div
+            className={`cw-backdrop-planet ${activeWorld.side}`}
+            ref={backdropPlanetRef}
+            aria-hidden="true"
+          >
+            <GiantPlanet
+              id={activeWorld.id}
+              {...activeWorld.planet}
+              flip={activeWorld.side === 'right'}
+            />
+          </div>
 
-          return (
-            <div key={world.id} className="cw-chapter">
-              <section
-                id={world.id}
-                data-world-idx={idx}
-                ref={(el) => { worldRefs.current[idx] = el; }}
-                className={`cw-world ${world.side} ${idx === 0 ? 'is-about' : ''}`}
-                style={{ '--w-accent': world.accent }}
-              >
-                <div
-                  className={`cw-backdrop-planet ${world.side}`}
-                  ref={(el) => { planetRefs.current[idx] = el; }}
-                  aria-hidden="true"
-                >
-                  <GiantPlanet id={world.id} {...world.planet} flip={world.side === 'right'} />
+          <div className="cw-inner">
+            {prevWorld && (
+              <div className="cw-scroll-cue-line top" style={{ color: prevWorld.accent }}>
+                <ArrowUp size={12} />
+                <span>Scroll up to return to {prevWorld.title}</span>
+              </div>
+            )}
+
+            <div
+              className={`cw-world-hero-row ${activeWorld.side === 'right' ? 'reverse' : ''} ${
+                activeIdx === 0 ? 'compact' : ''
+              }`}
+            >
+              <div className="cw-world-head">
+                <div className="cw-world-title">{activeWorld.title}</div>
+                <p className="cw-world-invite">{activeWorld.invite}</p>
+              </div>
+              <div className="cw-orbit-moon" ref={moonRef}>
+                <div className="cw-moon-kicker">{activeWorld.moonLabel}</div>
+                <CraterMoon
+                  id={activeWorld.id}
+                  {...activeWorld.moon}
+                  size={activeIdx === 0 ? 84 : 132}
+                />
+                <div className="cw-moon-title">{activeWorld.moonTitle}</div>
+              </div>
+            </div>
+
+            {/* WORLD 01: ABOUT ME — crisp readable dark card fitting 100vh! */}
+            {activeWorld.id === 'planet-about' && (
+              <div className="cw-about-layout">
+                <div className="cw-about-card">
+                  <h1 className="cw-hero-name">{profile.name}</h1>
+                  <p className="cw-hero-tag">{profile.tagline}</p>
+                  <p className="cw-hero-bio">{profile.objective}</p>
+
+                  <div className="cw-links-row">
+                    <a href={profile.resumeUrl} target="_blank" rel="noreferrer" className="cw-pill-btn solid">
+                      <FileText size={15} />
+                      <span>Resume</span>
+                    </a>
+                    <a href={profile.github} target="_blank" rel="noreferrer" className="cw-pill-btn">
+                      <GithubIcon size={15} />
+                      <span>GitHub</span>
+                    </a>
+                    <a href={profile.linkedin} target="_blank" rel="noreferrer" className="cw-pill-btn">
+                      <LinkedinIcon size={15} />
+                      <span>LinkedIn</span>
+                    </a>
+                    <span className="cw-loc">
+                      <MapPin size={13} />
+                      {profile.location}
+                    </span>
+                  </div>
+
+                  <div className="cw-metrics-strip">
+                    {heroStats.map((s) => (
+                      <div key={s.label} className="cw-metric-item">
+                        <div className="cw-metric-val">{s.value}</div>
+                        <div className="cw-metric-label">{s.label}</div>
+                        <div className="cw-metric-sub">{s.sub}</div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="cw-inner">
-                  <div
-                    className={`cw-world-hero-row ${world.side === 'right' ? 'reverse' : ''} ${
-                      idx === 0 ? 'compact' : ''
-                    }`}
-                  >
-                    <div className="cw-world-head">
-                      <div className="cw-world-title">{world.title}</div>
-                      <p className="cw-world-invite">{world.invite}</p>
+                <div className="cw-portrait-box">
+                  <div className="cw-portrait-ring" />
+                  <div className="cw-portrait-inner">
+                    <img src={starPortrait} alt="Amit Agarwal" className="cw-portrait-img" />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* WORLD 02: SKILLS */}
+            {activeWorld.id === 'planet-skills' && (
+              <div className="cw-skills-grid">
+                {skillConstellations.map((group) => (
+                  <div key={group.id} className="cw-surface">
+                    <div className="cw-surface-head">
+                      <h3>{group.title}</h3>
+                      <span>{group.code}</span>
                     </div>
-                    <div className="cw-orbit-moon" ref={(el) => { moonRefs.current[idx] = el; }}>
-                      <div className="cw-moon-kicker">{world.moonLabel}</div>
-                      <CraterMoon id={world.id} {...world.moon} size={idx === 0 ? 86 : 132} />
-                      <div className="cw-moon-title">{world.moonTitle}</div>
+                    <div className="cw-chip-row">
+                      {group.items.map((item) => (
+                        <span key={item} className="cw-chip">
+                          {item}
+                        </span>
+                      ))}
                     </div>
                   </div>
+                ))}
 
-                  {/* Planet cards expand smoothly right as the rocket touches down! */}
-                  <div
-                    className="cw-expand-body"
-                    ref={(el) => { expandRefs.current[idx] = el; }}
+                <div className="cw-surface">
+                  <div className="cw-surface-head">
+                    <h3>Soft Skills</h3>
+                    <span>05</span>
+                  </div>
+                  <div className="cw-chip-row">
+                    {softSkills.map((s) => (
+                      <span key={s} className="cw-chip subtle">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="cw-surface">
+                  <div className="cw-surface-head">
+                    <h3>Spoken Languages</h3>
+                    <span>06</span>
+                  </div>
+                  <div className="cw-lang-grid">
+                    {spokenLanguages.map((l) => (
+                      <div key={l.name} className="cw-lang-item">
+                        <strong>{l.name}</strong>
+                        <span>{l.level}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* WORLD 03: PROJECTS */}
+            {activeWorld.id === 'planet-projects' && (
+              <>
+                <div className="cw-filters">
+                  {PROJECT_FILTERS.map((f) => {
+                    const count =
+                      f === 'All'
+                        ? projects.length
+                        : projects.filter((p) => p.status === f).length;
+                    return (
+                      <button
+                        key={f}
+                        type="button"
+                        className={`cw-filter-btn ${projectFilter === f ? 'active' : ''}`}
+                        onClick={() => setProjectFilter(f)}
+                      >
+                        {f} <span>{count}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="cw-projects-grid">
+                  {filteredProjects.map((project) => (
+                    <article
+                      key={project.id}
+                      className="cw-surface cw-project-card"
+                      style={{ '--card-accent': project.theme.accent }}
+                    >
+                      <div className="cw-project-top">
+                        <span className="cw-project-dot" style={{ background: project.theme.core }} />
+                        <div className="cw-project-head">
+                          <div className="cw-project-code-row">
+                            <span className="cw-project-code">
+                              #{project.code} · {project.year} · {project.category}
+                            </span>
+                            {project.status && (
+                              <span className={`project-status-badge ${STATUS_CLASS[project.status] || ''}`}>
+                                {project.status}
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="cw-project-title">{project.title}</h3>
+                          <div className="cw-project-ctx">{project.context}</div>
+                        </div>
+                      </div>
+
+                      <div className="cw-tag-row">
+                        {project.stack.map((tech) => (
+                          <span key={tech} className="cw-tag">
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+
+                      <ul className="cw-bullets">
+                        {project.highlights.map((h) => (
+                          <li key={h}>{h}</li>
+                        ))}
+                      </ul>
+
+                      {(project.githubUrl || project.liveUrl) && (
+                        <div className="cw-card-actions">
+                          {project.githubUrl && (
+                            <a
+                              href={project.githubUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="project-icon-link"
+                              aria-label={`View ${project.title} source code on GitHub`}
+                            >
+                              <GithubIcon size={15} />
+                              <span>Code</span>
+                            </a>
+                          )}
+                          {project.liveUrl && (
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="project-icon-link secondary"
+                              aria-label={`Open ${project.title} live demo`}
+                            >
+                              <ExternalLink size={14} />
+                              <span>Live</span>
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* WORLD 04: EXPERIENCE */}
+            {activeWorld.id === 'planet-experience' && (
+              <div className="cw-timeline">
+                {orbitalMilestones.map((m) => (
+                  <article
+                    key={m.id}
+                    className="cw-surface cw-milestone"
+                    style={{ '--card-accent': m.theme.accent }}
                   >
-                    {renderPlanetContent(world, idx)}
+                    <div className="cw-milestone-orb" style={{ background: m.theme.core }} />
+                    <div className="cw-milestone-body">
+                      <div className="cw-milestone-meta">
+                        <span>{m.sector}</span>
+                        <span>·</span>
+                        <span>{m.period}</span>
+                        <span>·</span>
+                        <span>{m.location}</span>
+                      </div>
+                      <h3 className="cw-milestone-title">{m.title}</h3>
+                      <div className="cw-milestone-org">{m.organization}</div>
+
+                      <div className="cw-tag-row">
+                        {m.metrics.map((metric) => (
+                          <span key={metric} className="cw-tag">
+                            {metric}
+                          </span>
+                        ))}
+                      </div>
+
+                      <ul className="cw-bullets compact">
+                        {m.highlights.map((h) => (
+                          <li key={h}>{h}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            {/* WORLD 05: ACHIEVEMENTS & CERTIFICATES */}
+            {activeWorld.id === 'planet-achievements' && (
+              <>
+                <div className="cw-cp-grid">
+                  {competitiveStats.map((st) => (
+                    <div key={st.id} className="cw-surface cw-cp-card">
+                      <div className="cw-cp-val" style={{ color: st.color }}>
+                        {st.headline}
+                      </div>
+                      <div>
+                        <div className="cw-cp-plat">{st.platform}</div>
+                        <div className="cw-cp-sub" style={{ color: st.color }}>
+                          {st.subtitle}
+                        </div>
+                        <div className="cw-cp-detail">{st.detail}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="cw-impact-strip">
+                  {impactMetrics.map((m) => (
+                    <div key={m.label} className="cw-surface cw-impact-item">
+                      <div className="cw-metric-val">
+                        {m.prefix || ''}
+                        {m.value.toFixed(m.decimals)}
+                        {m.suffix}
+                      </div>
+                      <div className="cw-metric-label">{m.label}</div>
+                      <div className="cw-metric-sub">{m.note}</div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="cw-certs-wrap">
+                  <div className="cw-certs-head">
+                    <div className="cw-certs-title-row">
+                      <Award size={18} className="cw-certs-icon" />
+                      <h3 className="cw-certs-heading">SELECTED CERTIFICATES</h3>
+                    </div>
+                    <a href={certificatesRepoUrl} target="_blank" rel="noreferrer" className="cw-certs-all">
+                      <span>All Certificates on GitHub</span>
+                      <ExternalLink size={13} />
+                    </a>
                   </div>
 
-                  {/* Launch Horizon CTA docked cleanly right on the bottom edge of the planet's last card! */}
-                  {nextWorld && (
-                    <div className="cw-launch-row">
+                  <div className="cw-certs-grid">
+                    {visibleCertificates.map((cert) => (
+                      <a
+                        key={cert.id}
+                        href={cert.pdfUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="cw-surface cw-cert-card"
+                        style={{ '--card-accent': cert.accent }}
+                      >
+                        <div className="cw-cert-top">
+                          <span className="cw-cert-tag">{cert.tag}</span>
+                          <span className="cw-cert-date">{cert.date}</span>
+                        </div>
+                        <h4 className="cw-cert-title">{cert.title}</h4>
+                        <div className="cw-cert-issuer">{cert.issuer}</div>
+                        <div className="cw-cert-link">
+                          <span>View</span>
+                          <ExternalLink size={12} />
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+
+                  {hiddenCertCount > 0 && (
+                    <div className="cw-certs-more-wrap">
                       <button
                         type="button"
-                        className="cw-horizon-launch"
-                        style={{ '--next-c': nextWorld.accent }}
-                        onClick={() => flyToPlanet(idx + 1)}
+                        className="cw-certs-more-btn"
+                        onClick={() => setShowAllCerts((prev) => !prev)}
                       >
-                        <ArrowDown size={13} />
-                        <span>Scroll down to launch to {nextWorld.title}</span>
+                        {showAllCerts ? 'Show Less' : `More (${hiddenCertCount} more)`}
                       </button>
                     </div>
                   )}
                 </div>
-              </section>
+              </>
+            )}
 
-              {/* VAST DEEP SPACE VOYAGE GAP (170vh-240vh): winding S-curve rocket -> dot enlarges into planet! */}
-              {gap && nextWorld && (() => {
-                const c = getGapCurve(gap.curveDir);
-                const dPath = `M ${c.p0.x} ${c.p0.y} C ${c.p1.x} ${c.p1.y}, ${c.p2.x} ${c.p2.y}, ${c.p3.x} ${c.p3.y}`;
-                return (
-                  <div
-                    className="cw-voyage-gap"
-                    style={{ height: `${gap.heightVh}vh`, '--next-c': nextWorld.accent }}
-                    ref={(el) => { gapRefs.current[idx] = el; }}
-                    aria-hidden="true"
-                  >
-                    {/* Faint docked launch collar flush at top edge (under the previous planet's last card) */}
-                    <div className="cw-surface-arc top" style={{ borderColor: world.accent }} />
+            {/* WORLD 06: CONTACT — NO button at bottom, just scroll down once more to launch back to About Me! */}
+            {activeWorld.id === 'planet-contact' && (
+              <>
+                <div className="cw-contact-grid">
+                  <button type="button" className="cw-surface cw-contact-tile" onClick={handleCopyEmail}>
+                    {copied ? <Check size={20} /> : <Mail size={20} />}
+                    <span className="cw-contact-k">
+                      {copied ? 'COPIED' : 'EMAIL'} <Copy size={11} />
+                    </span>
+                    <span className="cw-contact-v">{profile.email}</span>
+                  </button>
 
-                    {/* Winding S-curve dashed guide + live glowing trajectory trail */}
-                    <svg
-                      viewBox={`0 0 ${VB_W} ${VB_H}`}
-                      preserveAspectRatio="none"
-                      className="cw-curve-svg"
-                    >
-                      <path
-                        d={dPath}
-                        fill="none"
-                        stroke="rgba(255,255,255,0.1)"
-                        strokeWidth="2"
-                        strokeDasharray="6 12"
-                        vectorEffect="non-scaling-stroke"
-                      />
-                      <path
-                        ref={(el) => {
-                          gapTrailRefs.current[idx] = el;
-                          if (el && !el.dataset.len) {
-                            el.dataset.len = String(Math.round(el.getTotalLength()));
-                          }
-                        }}
-                        d={dPath}
-                        fill="none"
-                        stroke={nextWorld.accent}
-                        strokeWidth="2.8"
-                        strokeLinecap="round"
-                        opacity="0.86"
-                        vectorEffect="non-scaling-stroke"
-                      />
-                    </svg>
+                  <a href={profile.phoneHref} className="cw-surface cw-contact-tile">
+                    <Phone size={20} />
+                    <span className="cw-contact-k">PHONE</span>
+                    <span className="cw-contact-v">{profile.phone}</span>
+                  </a>
 
-                    {/* Unique space encounter drifting past along the long journey */}
-                    <div
-                      className={`cw-gap-encounter ${gap.align}`}
-                      ref={(el) => { gapEncRefs.current[idx] = el; }}
-                    >
-                      <SpaceEncounter type={gap.encounter} accent={nextWorld.accent} />
-                      <span className="cw-gap-tag">{gap.tag}</span>
-                    </div>
-
-                    {/* Next planet starts as a TINY DOT ahead... */}
-                    <div
-                      className="cw-gap-star-dot"
-                      ref={(el) => { gapDotRefs.current[idx] = el; }}
-                    />
-
-                    {/* ...and ENLARGES smoothly into the full giant ringed planet! */}
-                    <div
-                      className="cw-gap-approach-planet"
-                      ref={(el) => { gapPlanetRefs.current[idx] = el; }}
-                    >
-                      <GiantPlanet
-                        id={`gap-dest-${nextWorld.id}`}
-                        {...nextWorld.planet}
-                        flip={nextWorld.side === 'right'}
-                      />
-                    </div>
-
-                    {/* SLEEK ROCKET following the exact curve — nose ALWAYS pointed in movement direction! */}
-                    <div
-                      className="cw-curve-rocket"
-                      ref={(el) => { gapRocketRefs.current[idx] = el; }}
-                    >
-                      <LandingRocket accentColor={nextWorld.accent} firing />
-                    </div>
-
-                    {/* Curved arrival planet horizon crest at the bottom of the gap */}
-                    <div className="cw-surface-arc bottom" style={{ borderColor: nextWorld.accent }} />
+                  <div className="cw-surface cw-contact-tile static">
+                    <MapPin size={20} />
+                    <span className="cw-contact-k">LOCATION</span>
+                    <span className="cw-contact-v">{profile.location}</span>
                   </div>
-                );
-              })()}
+                </div>
+
+                <div className="cw-contact-socials">
+                  <a href={profile.linkedin} target="_blank" rel="noreferrer" className="cw-pill-btn">
+                    <LinkedinIcon size={15} />
+                    <span>LinkedIn</span>
+                  </a>
+                  <a href={profile.github} target="_blank" rel="noreferrer" className="cw-pill-btn">
+                    <GithubIcon size={15} />
+                    <span>GitHub</span>
+                  </a>
+                </div>
+
+                <div className="cw-copyright">© {profile.name} · Galaxy Portfolio</div>
+              </>
+            )}
+
+            {/* Pure scroll cue at bottom — NO forced button! Even on Contact, just scroll down once more! */}
+            <div className="cw-scroll-cue-line bottom" style={{ color: nextWorld ? nextWorld.accent : WORLDS[0].accent }}>
+              <span className="cw-cue-star" style={{ '--cue-c': nextWorld ? nextWorld.accent : WORLDS[0].accent }} />
+              <span>
+                {nextWorld
+                  ? `Scroll down to launch to ${nextWorld.title}`
+                  : `Scroll down once more to return to ${WORLDS[0].title}`}
+              </span>
+              <ArrowDown size={13} />
             </div>
-          );
-        })}
+          </div>
+        </section>
       </main>
     </div>
   );
