@@ -1,0 +1,1042 @@
+/* =============================================================
+   RETRO-FUTURISTIC SPACESHIP NAVIGATION CONTROLLER
+   Inspired by bolted cobalt-blue analog flight decks:
+   - Glowing circular analog dial gauges + pivoting needles
+   - Glossy domed push-buttons inside 4-screw mounting bezels
+   - White-backed trim meters, louver vent, LED readout & radar
+   - Zero backdrop-filter / filter:blur -> locked 60fps
+   ============================================================= */
+
+.sc-root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  z-index: 48;
+  font-family: var(--font-mono, monospace);
+}
+
+/* ---------- Hardware Screw Rivet ---------- */
+.sc-screw {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #dbeafe 0%, #64748b 52%, #1e293b 100%);
+  box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.72), 0 1px 1px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.sc-screw::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 1px;
+  right: 1px;
+  height: 1px;
+  background: rgba(15, 23, 42, 0.85);
+  transform: translateY(-50%) rotate(-32deg);
+}
+
+.sc-screw.tl { top: 4px; left: 4px; }
+.sc-screw.tr { top: 4px; right: 4px; }
+.sc-screw.bl { bottom: 4px; left: 4px; }
+.sc-screw.br { bottom: 4px; right: 4px; }
+
+.sc-screw.lg {
+  width: 9px;
+  height: 9px;
+}
+
+.sc-screw.lg.tl { top: 6px; left: 6px; }
+.sc-screw.lg.tr { top: 6px; right: 6px; }
+.sc-screw.lg.bl { bottom: 6px; left: 6px; }
+.sc-screw.lg.br { bottom: 6px; right: 6px; }
+
+.sc-screw.mini {
+  width: 4px;
+  height: 4px;
+}
+
+.sc-screw.mini.tl { top: 3px; left: 3px; }
+.sc-screw.mini.tr { top: 3px; right: 3px; }
+.sc-screw.mini.bl { bottom: 3px; left: 3px; }
+.sc-screw.mini.br { bottom: 3px; right: 3px; }
+
+/* ---------- Compact Top-Right Hardware Dock ---------- */
+.sc-dock {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.34rem 0.56rem 0.34rem 0.62rem;
+  border-radius: 9px;
+  background: linear-gradient(170deg, #274082 0%, #162657 52%, #0d1738 100%);
+  border: 1px solid rgba(125, 162, 255, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(191, 219, 254, 0.35),
+    inset 0 -2px 0 rgba(5, 10, 26, 0.8),
+    0 6px 20px rgba(0, 0, 0, 0.58);
+}
+
+.sc-dock.in-flight {
+  border-color: rgba(251, 191, 36, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.32),
+    inset 0 -2px 0 rgba(5, 10, 26, 0.85),
+    0 6px 22px rgba(0, 0, 0, 0.65),
+    0 0 14px rgba(251, 146, 60, 0.22);
+}
+
+/* Mini analog thrust dial inside compact bar */
+.sc-dock-meter {
+  position: relative;
+  width: 28px;
+  height: 18px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+  border: 1.5px solid #090f24;
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.55);
+  flex-shrink: 0;
+}
+
+.sc-dock-meter-ticks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sc-dock-meter-needle {
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  width: 1.5px;
+  height: 13px;
+  margin-left: -0.75px;
+  background: #dc2626;
+  transform-origin: 50% 100%;
+  transform: rotate(-36deg);
+  will-change: transform;
+}
+
+.sc-dock-meter-cap {
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: #0f172a;
+}
+
+/* Mini red LED sector badge */
+.sc-dock-led {
+  min-width: 44px;
+  padding: 0.16rem 0.38rem;
+  border-radius: 4px;
+  background: #140507;
+  border: 1px solid #090f24;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.9);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: #fb7185;
+  text-shadow: 0 0 6px rgba(244, 63, 94, 0.85);
+  white-space: nowrap;
+}
+
+.sc-dock.in-flight .sc-dock-led {
+  color: #fde047;
+  text-shadow: 0 0 7px rgba(250, 204, 21, 0.85);
+}
+
+/* 6 tactile domed planet micro-buttons on desktop dock */
+.sc-dock-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.18rem 0.26rem;
+  border-radius: 5px;
+  background: rgba(8, 14, 34, 0.82);
+  border: 1px solid rgba(15, 23, 42, 0.95);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.78);
+}
+
+.sc-mini-btn {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid #070c1e;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.84);
+  background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.34) 0%, #243660 44%, #0f172a 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.25),
+    0 1px 2px rgba(0, 0, 0, 0.7);
+  transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.sc-mini-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--btn-c);
+  color: #ffffff;
+}
+
+.sc-mini-btn:active {
+  transform: translateY(1px) scale(0.94);
+}
+
+.sc-mini-btn.active {
+  background: radial-gradient(circle at 35% 28%, #ffffff 0%, var(--btn-c) 45%, #111827 125%);
+  color: #050814;
+  border-color: #f8fafc;
+  box-shadow: 0 0 9px var(--btn-c), inset 0 1px 2px rgba(255, 255, 255, 0.65);
+}
+
+.sc-mini-btn.route {
+  border-color: var(--btn-c);
+  color: var(--btn-c);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.2) 0%, #1e293b 65%, #090d1a 100%);
+}
+
+.sc-mini-btn.passing {
+  background: radial-gradient(circle at 35% 28%, #ffffff 0%, var(--btn-c) 50%, #111827 120%);
+  color: #050814;
+  border-color: #fef08a;
+  box-shadow: 0 0 12px var(--btn-c);
+  animation: scPulseGlow 0.55s ease-in-out infinite alternate;
+}
+
+.sc-mini-btn.crossed {
+  border-color: var(--btn-c);
+  background: radial-gradient(circle at 35% 28%, var(--btn-c) 0%, #1e293b 78%, #090d1a 100%);
+  color: #f8fafc;
+  opacity: 0.92;
+}
+
+.sc-mini-btn.target {
+  border-color: #ffffff;
+  color: #ffffff;
+  background: radial-gradient(circle at 35% 28%, #ffffff 0%, var(--btn-c) 48%, #0b1120 120%);
+  box-shadow: 0 0 11px var(--btn-c);
+  animation: scPulseTarget 0.72s ease-in-out infinite alternate;
+}
+
+.sc-mini-btn:disabled {
+  cursor: default;
+}
+
+/* Toggle Deck button */
+.sc-deck-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  height: 24px;
+  padding: 0 0.48rem;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 179, 255, 0.42);
+  background: linear-gradient(180deg, #304ea0 0%, #172756 100%);
+  color: #eff6ff;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.57rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 2px 4px rgba(0, 0, 0, 0.55);
+  transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.sc-deck-toggle:hover {
+  border-color: #93c5fd;
+}
+
+.sc-deck-toggle.open {
+  background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
+  border-color: #fca5a5;
+  color: #fff;
+}
+
+.sc-deck-toggle-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 6px #4ade80;
+}
+
+.sc-dock.in-flight .sc-deck-toggle-dot {
+  background: #fbbf24;
+  box-shadow: 0 0 8px #fbbf24;
+  animation: scPulseGlow 0.45s ease-in-out infinite alternate;
+}
+
+.sc-deck-chevron {
+  transition: transform 0.2s ease;
+}
+
+.sc-deck-toggle.open .sc-deck-chevron {
+  transform: rotate(180deg);
+}
+
+/* ---------- Expandable Full Spaceship Flight Deck ---------- */
+.sc-deck {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(468px, calc(100vw - 20px));
+  padding: 13px 13px 12px;
+  border-radius: 13px;
+  background: linear-gradient(168deg, #2b4791 0%, #192b62 42%, #101c45 100%);
+  border: 2px solid #4869bf;
+  box-shadow:
+    inset 0 1px 0 rgba(219, 234, 254, 0.45),
+    inset 0 -3px 0 rgba(7, 13, 32, 0.85),
+    0 20px 56px rgba(0, 0, 0, 0.82),
+    0 0 0 1px #050a18;
+  transform-origin: top right;
+  animation: scDeckOpen 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes scDeckOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Deck top row: white-backed trim meters flanking concentric red target dial */
+.sc-deck-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #132250 0%, #0b1433 100%);
+  border: 1px solid rgba(11, 18, 42, 0.95);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(147, 197, 253, 0.22);
+}
+
+.sc-trim-meter {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sc-trim-face {
+  position: relative;
+  height: 28px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f8fafc 0%, #dce4f0 70%, #cbd5e1 100%);
+  border: 2px solid #0a1026;
+  box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.45);
+}
+
+.sc-trim-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sc-trim-needle {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 2px;
+  height: 22px;
+  margin-left: -1px;
+  background: #dc2626;
+  border-radius: 2px;
+  transform-origin: 50% 100%;
+  transform: rotate(0deg);
+  will-change: transform;
+  box-shadow: 0 0 3px rgba(220, 38, 38, 0.45);
+}
+
+.sc-trim-pivot {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #475569, #090d16);
+}
+
+.sc-trim-label {
+  font-size: 0.5rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(219, 234, 254, 0.72);
+  text-align: center;
+}
+
+/* Central dark concentric red hazard/lock dial */
+.sc-hazard-dial {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 5px;
+  background: #0c1533;
+  border: 1px solid rgba(5, 10, 24, 0.9);
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.sc-hazard-ring {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #450a0a 0%, #991b1b 38%, #1e0810 66%, #0f172a 100%);
+  border: 1.5px solid rgba(239, 68, 68, 0.6);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.35);
+}
+
+.sc-hazard-ring::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fca5a5, #dc2626 65%, #450a0a);
+}
+
+.sc-deck.in-flight .sc-hazard-ring {
+  border-color: #fbbf24;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.75);
+  animation: scPulseGlow 0.55s ease-in-out infinite alternate;
+}
+
+.sc-deck-close {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid rgba(148, 179, 255, 0.35);
+  background: rgba(15, 23, 42, 0.75);
+  color: rgba(226, 232, 240, 0.8);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.sc-deck-close:hover {
+  border-color: #fca5a5;
+  color: #fca5a5;
+}
+
+/* Main Deck Body: Left Hardware Module + Right 3x2 Gauge & Push-Button Grid */
+.sc-deck-body {
+  display: grid;
+  grid-template-columns: 94px minmax(0, 1fr);
+  gap: 9px;
+  align-items: stretch;
+}
+
+/* Left Column: LED Display + Vent Grille + Core Radar */
+.sc-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sc-led-box {
+  position: relative;
+  padding: 8px 6px 7px;
+  border-radius: 6px;
+  background: #140507;
+  border: 2px solid #091026;
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.95),
+    0 1px 0 rgba(147, 197, 253, 0.2);
+  text-align: center;
+}
+
+.sc-led-kicker {
+  font-size: 0.48rem;
+  letter-spacing: 0.16em;
+  color: rgba(252, 165, 165, 0.72);
+  text-transform: uppercase;
+}
+
+.sc-led-main {
+  margin-top: 2px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ff4d5e;
+  text-shadow: 0 0 10px rgba(244, 63, 94, 0.88);
+  line-height: 1.15;
+}
+
+.sc-deck.in-flight .sc-led-main {
+  color: #fde047;
+  text-shadow: 0 0 10px rgba(250, 204, 21, 0.85);
+}
+
+.sc-led-sub {
+  margin-top: 3px;
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  color: rgba(255, 228, 230, 0.85);
+}
+
+/* Brushed metallic horizontal louver vent grille */
+.sc-vent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 6px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 50%, #64748b 100%);
+  border: 1.5px solid #0f172a;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65);
+}
+
+.sc-vent span {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #0b1120 0%, #1e293b 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Square glowing red core directional radar (bottom-left of reference image!) */
+.sc-core-radar {
+  position: relative;
+  flex: 1;
+  min-height: 78px;
+  border-radius: 7px;
+  background: radial-gradient(circle at 50% 50%, #ff5a36 0%, #b91c1c 30%, #450a0a 66%, #18060a 100%);
+  border: 2px solid #0c142e;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 14px rgba(0, 0, 0, 0.72),
+    0 1px 0 rgba(147, 197, 253, 0.25);
+}
+
+.sc-radar-svg {
+  width: 66px;
+  height: 66px;
+  display: block;
+}
+
+.sc-deck.in-flight .sc-radar-sweep {
+  animation: scSpin 1.1s linear infinite;
+  transform-origin: 40px 40px;
+}
+
+.sc-radar-label {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.45rem;
+  letter-spacing: 0.16em;
+  color: rgba(255, 237, 213, 0.9);
+  text-transform: uppercase;
+}
+
+/* Recessed Main Navigation Sub-Panel (6 Illuminated Gauges + Bolted Push Buttons) */
+.sc-bank {
+  position: relative;
+  padding: 10px 10px 9px;
+  border-radius: 8px;
+  background: linear-gradient(175deg, #17275c 0%, #101c46 100%);
+  border: 1.5px solid #091028;
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(191, 219, 254, 0.22);
+}
+
+.sc-bank-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 8px;
+}
+
+/* Subtle horizontal etched schematic trace lines locked to each gauge center */
+.sc-module {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sc-module:not(:nth-child(3n))::after {
+  content: '';
+  position: absolute;
+  top: 27px;
+  left: calc(50% + 28px);
+  width: calc(100% - 48px);
+  height: 2px;
+  background: rgba(9, 15, 34, 0.9);
+  box-shadow: 0 1px 0 rgba(147, 197, 253, 0.14);
+  pointer-events: none;
+}
+
+/* Illuminated circular analog dial gauge */
+.sc-gauge {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  background:
+    radial-gradient(circle at 50% 62%, #ffffff 0%, var(--g-c) 36%, rgba(15, 23, 42, 0.92) 78%);
+  box-shadow:
+    0 0 10px rgba(0, 0, 0, 0.6),
+    inset 0 2px 6px rgba(0, 0, 0, 0.45);
+  opacity: 0.56;
+  transition: opacity 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.sc-gauge.active {
+  opacity: 1;
+  border-color: #ffffff;
+  box-shadow:
+    0 0 18px var(--g-c),
+    0 0 6px #ffffff,
+    inset 0 0 10px rgba(255, 255, 255, 0.55);
+}
+
+.sc-gauge.route {
+  opacity: 0.78;
+  border-color: var(--g-c);
+}
+
+.sc-gauge.crossed {
+  opacity: 0.9;
+  border-color: var(--g-c);
+  box-shadow: 0 0 12px var(--g-c);
+}
+
+.sc-gauge.passing {
+  opacity: 1;
+  border-color: #fef08a;
+  box-shadow:
+    0 0 22px var(--g-c),
+    0 0 8px #fef08a;
+  animation: scPulseGlow 0.5s ease-in-out infinite alternate;
+}
+
+.sc-gauge.target {
+  opacity: 1;
+  border-color: #ffffff;
+  box-shadow: 0 0 20px var(--g-c);
+  animation: scPulseTarget 0.7s ease-in-out infinite alternate;
+}
+
+.sc-gauge-svg {
+  width: 52px;
+  height: 52px;
+  display: block;
+}
+
+.sc-gauge-needle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.2px;
+  height: 20px;
+  margin-left: -1.1px;
+  margin-top: -18px;
+  border-radius: 2px;
+  background: #0b1120;
+  box-shadow: 0 0 2px rgba(255, 255, 255, 0.7);
+  transform-origin: 50% 18px;
+  transform: rotate(-48deg);
+  will-change: transform;
+}
+
+.sc-gauge-bulb {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 40%, #ffffff 0%, var(--g-c) 68%, transparent 100%);
+  box-shadow: 0 0 10px #ffffff, 0 0 14px var(--g-c);
+}
+
+/* Vertical etched circuit trace connecting gauge straight down to push button */
+.sc-trace-v {
+  width: 2px;
+  height: 10px;
+  background: rgba(9, 15, 34, 0.9);
+  box-shadow: 1px 0 0 rgba(147, 197, 253, 0.14);
+}
+
+/* 4-Screw bolted square bezel housing glossy domed push-button */
+.sc-btn-bezel {
+  position: relative;
+  width: 44px;
+  height: 36px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(170deg, #1b284c 0%, #0d152e 100%);
+  border: 1px solid #060b1c;
+  box-shadow:
+    inset 0 1px 0 rgba(148, 179, 255, 0.22),
+    0 2px 5px rgba(0, 0, 0, 0.65);
+}
+
+.sc-dome-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid #060a18;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.62) 0%, var(--g-c) 38%, rgba(12, 18, 36, 0.95) 95%);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.45),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.55),
+    0 3px 6px rgba(0, 0, 0, 0.65);
+  transition: transform 0.1s ease, box-shadow 0.2s ease, filter 0.15s ease;
+}
+
+.sc-dome-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.65),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.45),
+    0 0 12px var(--g-c);
+}
+
+.sc-dome-btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.93);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.72),
+    0 0 8px var(--g-c);
+}
+
+.sc-dome-btn.active {
+  color: #050814;
+  border-color: #f8fafc;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.75),
+    0 0 14px var(--g-c);
+}
+
+.sc-dome-btn.target,
+.sc-dome-btn.passing {
+  color: #050814;
+  border-color: #fef08a;
+  box-shadow: 0 0 14px var(--g-c);
+}
+
+.sc-dome-btn:disabled {
+  cursor: default;
+}
+
+.sc-mod-name {
+  margin-top: 3px;
+  font-size: 0.53rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(226, 232, 240, 0.76);
+  white-space: nowrap;
+}
+
+.sc-mod-name.active {
+  color: var(--g-c);
+}
+
+.sc-mod-name.passing {
+  color: #fde047;
+}
+
+.sc-mod-name.crossed {
+  color: var(--g-c);
+}
+
+/* ---------- Live Flight Route Strip + Prev/Home/Next Controls ---------- */
+.sc-footer {
+  margin-top: 9px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: rgba(8, 15, 36, 0.88);
+  border: 1px solid rgba(11, 18, 42, 0.95);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sc-route-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+}
+
+.sc-route-node {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 18px;
+  border-radius: 4px;
+  font-size: 0.55rem;
+  font-weight: 600;
+  color: rgba(148, 163, 184, 0.72);
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(71, 85, 105, 0.45);
+}
+
+.sc-route-node.active {
+  color: #050814;
+  background: var(--n-c);
+  border-color: #ffffff;
+}
+
+.sc-route-node.crossed {
+  color: var(--n-c);
+  border-color: var(--n-c);
+}
+
+.sc-route-node.passing {
+  color: #050814;
+  background: #fde047;
+  border-color: #ffffff;
+}
+
+.sc-route-node.target {
+  color: #ffffff;
+  border-color: var(--n-c);
+  box-shadow: 0 0 8px var(--n-c);
+}
+
+.sc-route-link {
+  flex: 1;
+  height: 2px;
+  background: rgba(71, 85, 105, 0.35);
+  position: relative;
+}
+
+.sc-route-link.lit {
+  background: linear-gradient(90deg, #93c5fd, #fde047);
+  box-shadow: 0 0 5px rgba(253, 224, 71, 0.55);
+}
+
+.sc-status-line {
+  font-size: 0.54rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(219, 234, 254, 0.8);
+  text-align: center;
+  min-height: 12px;
+}
+
+.sc-status-line strong {
+  color: #fde047;
+}
+
+.sc-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sc-nav-btn {
+  flex: 1;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 179, 255, 0.36);
+  background: linear-gradient(180deg, #27418c 0%, #152452 100%);
+  color: #eff6ff;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: border-color 0.16s ease, transform 0.1s ease;
+}
+
+.sc-nav-btn:hover:not(:disabled) {
+  border-color: #93c5fd;
+  transform: translateY(-1px);
+}
+
+.sc-nav-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.sc-nav-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.sc-nav-btn.land {
+  background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+  border-color: #fef08a;
+  color: #0b0904;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes scPulseGlow {
+  from { opacity: 0.85; }
+  to { opacity: 1; }
+}
+
+@keyframes scPulseTarget {
+  from { box-shadow: 0 0 6px var(--g-c, var(--btn-c)); }
+  to { box-shadow: 0 0 18px var(--g-c, var(--btn-c)), 0 0 6px #ffffff; }
+}
+
+@keyframes scSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+@media (max-width: 1120px) {
+  .sc-dock-buttons {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .sc-dock {
+    padding: 0.28rem 0.4rem;
+    gap: 0.3rem;
+  }
+
+  .sc-dock-meter {
+    display: none;
+  }
+
+  .sc-dock-led {
+    min-width: 34px;
+    font-size: 0.54rem;
+    padding: 0.14rem 0.26rem;
+  }
+
+  .sc-deck-toggle {
+    height: 22px;
+    padding: 0 0.36rem;
+    font-size: 0.5rem;
+  }
+
+  .sc-deck {
+    position: fixed;
+    top: 56px;
+    right: 10px;
+    left: 10px;
+    width: auto;
+    max-width: 460px;
+    margin-left: auto;
+    padding: 11px 10px 10px;
+  }
+}
+
+@media (max-width: 440px) {
+  .sc-deck-body {
+    grid-template-columns: 1fr;
+  }
+
+  .sc-left-col {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .sc-led-box {
+    flex: 1.2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .sc-vent {
+    flex: 0.8;
+    justify-content: center;
+  }
+
+  .sc-core-radar {
+    flex: 0.9;
+    min-height: 62px;
+  }
+
+  .sc-radar-svg {
+    width: 48px;
+    height: 48px;
+  }
+
+  .sc-gauge {
+    width: 50px;
+    height: 50px;
+  }
+
+  .sc-gauge-svg {
+    width: 46px;
+    height: 46px;
+  }
+
+  .sc-module:not(:nth-child(3n))::after {
+    top: 24px;
+    left: calc(50% + 25px);
+    width: calc(100% - 42px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-deck,
+  .sc-mini-btn,
+  .sc-gauge,
+  .sc-deck-toggle-dot,
+  .sc-hazard-ring,
+  .sc-radar-sweep {
+    animation: none !important;
+  }
+}

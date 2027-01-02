@@ -15,6 +15,7 @@ import {
 import { GithubIcon, LinkedinIcon } from './BrandIcons';
 import { CraterMoon, GiantPlanet } from './PlanetArt';
 import SpaceFlightCanvas from './SpaceFlightCanvas';
+import SpaceshipController from './SpaceshipController';
 import ThirdPersonRocket from './ThirdPersonRocket';
 import starPortrait from '../assets/amit-star-portrait.jpg';
 import {
@@ -34,6 +35,7 @@ import {
 const WORLDS = [
   {
     id: 'planet-about',
+    num: 1,
     short: 'About',
     title: 'PLANET ABOUT ME',
     announcement: 'WELCOME TO PLANET ABOUT ME',
@@ -54,6 +56,7 @@ const WORLDS = [
   },
   {
     id: 'planet-skills',
+    num: 2,
     short: 'Skills',
     title: 'PLANET SKILLS',
     announcement: 'WELCOME TO PLANET SKILLS',
@@ -74,6 +77,7 @@ const WORLDS = [
   },
   {
     id: 'planet-projects',
+    num: 3,
     short: 'Projects',
     title: 'PLANET PROJECTS',
     announcement: 'WELCOME TO PLANET PROJECTS',
@@ -94,6 +98,7 @@ const WORLDS = [
   },
   {
     id: 'planet-experience',
+    num: 4,
     short: 'Experience',
     title: 'PLANET EXPERIENCE',
     announcement: 'WELCOME TO PLANET EXPERIENCE',
@@ -114,6 +119,7 @@ const WORLDS = [
   },
   {
     id: 'planet-achievements',
+    num: 5,
     short: 'Achievements',
     title: 'PLANET ACHIEVEMENTS',
     announcement: 'WELCOME TO PLANET ACHIEVEMENTS',
@@ -134,6 +140,7 @@ const WORLDS = [
   },
   {
     id: 'planet-contact',
+    num: 6,
     short: 'Contact',
     title: 'PLANET CONTACT',
     announcement: 'FINAL STOP · PLANET CONTACT',
@@ -305,14 +312,31 @@ const HOP_PROFILES = [
   },
 ];
 
-// Serene unhurried grand-tour return path when flying across multiple planets back to top
-const GRAND_TOUR_MOTION = (raw, s) => ({
-  yaw: Math.sin(raw * Math.PI * 2.5) * 0.34 * s,
-  pitch: Math.sin(raw * Math.PI * 1.8) * 0.1 * s,
-  bank: Math.cos(raw * Math.PI * 2.5) * 11 * s,
-  rx: 0.5 + Math.sin(raw * Math.PI * 2.5) * 0.075 * s,
-  ry: 0.68 + Math.sin(raw * Math.PI * 1.8) * 0.03,
-});
+// Serene unhurried grand-tour return & multi-planet path that gently banks past crossed planets on both sides
+const GRAND_TOUR_MOTION = (raw, s, direction = 1, passCount = 1) => {
+  const cruiseStart = 0.08;
+  const cruiseEnd = 0.74;
+  const cruiseWindow = cruiseEnd - cruiseStart;
+  let dodge = 0;
+
+  for (let i = 0; i < passCount; i++) {
+    const slot = passCount === 1 ? 0.41 : cruiseStart + ((i + 0.5) / passCount) * cruiseWindow;
+    const span = passCount === 1 ? 0.52 : Math.min(0.4, (cruiseWindow / passCount) * 1.38);
+    const local = (raw - (slot - span * 0.5)) / span;
+    if (local <= 0 || local >= 1) continue;
+    const side = direction >= 0 ? (i % 2 === 0 ? -1 : 1) : i % 2 === 0 ? 1 : -1;
+    // Gently lean opposite each passing planet so the ship weaves cleanly between both sides
+    dodge += -side * Math.sin(local * Math.PI);
+  }
+
+  return {
+    yaw: dodge * 0.24 * s + Math.sin(raw * Math.PI * 2) * 0.09 * s * direction,
+    pitch: Math.sin(raw * Math.PI * 1.6) * 0.08 * s,
+    bank: dodge * 12 * s + Math.cos(raw * Math.PI * 2) * 4 * s * direction,
+    rx: 0.5 + dodge * 0.055 * s,
+    ry: 0.69 + Math.sin(raw * Math.PI * 1.6) * 0.025,
+  };
+};
 
 const STATUS_CLASS = {
   Completed: 'completed',
@@ -341,6 +365,7 @@ export default function GalaxyVoyage() {
   const flightRef = useRef({
     active: false,
     progress: 0,
+    direction: 1,
     speed: 0.04,
     bank: 0,
     yaw: 0,
@@ -373,6 +398,7 @@ export default function GalaxyVoyage() {
 
     flightActiveRef.current = false;
     flightRef.current.active = false;
+    flightRef.current.direction = 1;
     flightRef.current.speed = 0.04;
     flightRef.current.bank = 0;
     flightRef.current.yaw = 0;
@@ -419,11 +445,13 @@ export default function GalaxyVoyage() {
       const isReturnLoop = fromIdx === WORLDS.length - 1 && targetIdx === 0;
       const direction = targetIdx > fromIdx ? 1 : -1;
 
-      // Intermediate worlds to silently glide past during multi-planet trips (including Contact -> About Me!)
+      // Intermediate worlds to glide past with crisp names on BOTH forward and return multi-planet trips
       const passPlanets = [];
+      const passIndices = [];
       if (Math.abs(targetIdx - fromIdx) > 1) {
         for (let i = fromIdx + direction; i !== targetIdx; i += direction) {
           passPlanets.push(WORLDS[i]);
+          passIndices.push(i);
         }
       }
 
@@ -436,7 +464,7 @@ export default function GalaxyVoyage() {
       const duration = isReturnLoop
         ? 9200
         : isMulti
-          ? Math.max(5800, passPlanets.length * 2250 + 1800)
+          ? Math.max(5800, passPlanets.length === 4 ? 9200 : passPlanets.length * 2250 + 1800)
           : profileCfg.duration;
       const motionFn = isMulti ? GRAND_TOUR_MOTION : profileCfg.motion;
 
@@ -446,12 +474,20 @@ export default function GalaxyVoyage() {
 
       flightRef.current.active = true;
       flightRef.current.progress = 0;
+      flightRef.current.direction = direction;
       flightRef.current.accent = to.accent;
       flightRef.current.encounter = encounter;
       flightRef.current.extraWorlds = extraWorlds;
       flightRef.current.passPlanets = passPlanets;
 
       setFlightMeta({
+        fromIdx,
+        toIdx: targetIdx,
+        direction,
+        isMulti,
+        passIndices,
+        passingIdx: null,
+        crossedIndices: [],
         toWorld: to,
         fromWorld: from,
         announcement: isReturnLoop
@@ -465,6 +501,9 @@ export default function GalaxyVoyage() {
       let swapped = false;
       let arrivedAnnounced = false;
       let lastPassIdx = -1;
+      const cruiseStart = 0.08;
+      const cruiseEnd = 0.74;
+      const cruiseWindow = cruiseEnd - cruiseStart;
 
       const tick = (now) => {
         const raw = Math.min(1, (now - startTime) / duration);
@@ -474,15 +513,20 @@ export default function GalaxyVoyage() {
         const speedCurve = Math.sin(raw * Math.PI);
         flightRef.current.speed = 0.08 + Math.pow(speedCurve, 0.85) * (isMulti ? 1.18 : 1.32);
 
-        // Unique maneuver profile per hop!
-        const m = motionFn(raw, speedCurve);
-        const { yaw, pitch, bank, rx, ry } = m;
+        // Unique maneuver profile per hop (mirrored smoothly when returning!)
+        const m = isMulti
+          ? motionFn(raw, speedCurve, direction, passPlanets.length)
+          : motionFn(raw, speedCurve);
+        const yaw = isMulti ? m.yaw : m.yaw * direction;
+        const pitch = m.pitch;
+        const bank = isMulti ? m.bank : m.bank * direction;
+        const rxPct = isMulti ? m.rx : 0.5 + (m.rx - 0.5) * direction;
+        const ry = m.ry;
 
         flightRef.current.yaw = yaw;
         flightRef.current.pitch = pitch;
         flightRef.current.bank = bank;
 
-        const rxPct = rx;
         const ryPct =
           raw < 0.14
             ? 0.88 - (raw / 0.14) * (0.88 - ry)
@@ -492,18 +536,26 @@ export default function GalaxyVoyage() {
         flightRef.current.rocketX = rxPct;
         flightRef.current.rocketY = ryPct;
 
-        // Live passing planet announcement during slow multi-planet / return-to-top flights!
-        if (isMulti && raw > 0.14 && raw < 0.84) {
+        // Live passing planet announcement & controller telemetry synced with canvas pass window!
+        if (isMulti && raw >= cruiseStart && raw < cruiseEnd) {
           const pIdx = Math.min(
             passPlanets.length - 1,
-            Math.floor(((raw - 0.14) / 0.7) * passPlanets.length)
+            Math.floor(((raw - cruiseStart) / cruiseWindow) * passPlanets.length)
           );
           if (pIdx !== lastPassIdx) {
             lastPassIdx = pIdx;
+            const passedWorld = passPlanets[pIdx];
             setFlightMeta({
+              fromIdx,
+              toIdx: targetIdx,
+              direction,
+              isMulti,
+              passIndices,
+              passingIdx: passIndices[pIdx],
+              crossedIndices: passIndices.slice(0, pIdx),
               toWorld: to,
               fromWorld: from,
-              announcement: `PASSING ${passPlanets[pIdx].title}`,
+              announcement: `PASSING P${passedWorld.num} · ${passedWorld.title}`,
             });
           }
         }
@@ -522,12 +574,17 @@ export default function GalaxyVoyage() {
           rocketWrapRef.current.style.transform = `translate3d(-50%, -50%, 0) rotate(${bank.toFixed(1)}deg) scale(${rScale.toFixed(3)})`;
         }
 
-        // Phase A (0 -> 0.24): Departing planet smoothly recedes & tilts away behind camera
-        if (raw < 0.24 && worldWrapRef.current) {
-          const d = raw / 0.24;
-          const ease = d * d;
-          worldWrapRef.current.style.opacity = (1 - ease).toFixed(3);
-          worldWrapRef.current.style.transform = `translate3d(${(-yaw * 80).toFixed(1)}px, ${(-ease * 95).toFixed(1)}px, 0) scale(${(1 - ease * 0.14).toFixed(3)})`;
+        // Phase A: Departing planet smoothly recedes & hits exact 0 opacity with zero lingering ghost frame
+        const exitEnd = isMulti ? 0.16 : 0.24;
+        if (worldWrapRef.current) {
+          if (raw < exitEnd) {
+            const d = raw / exitEnd;
+            const ease = d * d;
+            worldWrapRef.current.style.opacity = (1 - ease).toFixed(3);
+            worldWrapRef.current.style.transform = `translate3d(${(-yaw * 80).toFixed(1)}px, ${(-ease * 95).toFixed(1)}px, 0) scale(${(1 - ease * 0.14).toFixed(3)})`;
+          } else if (raw < 0.78) {
+            worldWrapRef.current.style.opacity = '0';
+          }
         }
 
         // Swap hidden DOM content cleanly mid-flight while camera is in open deep space
@@ -541,38 +598,61 @@ export default function GalaxyVoyage() {
           }
         }
 
-        // Tiny pinpoint star dead-ahead in deep space...
+        // Tiny pinpoint star dead-ahead in deep space (lingers during multi-planet crossings!)
         if (destStarRef.current) {
-          const starOp =
-            raw < 0.16
-              ? 0
-              : raw < 0.4
-                ? (raw - 0.16) / 0.24
-                : Math.max(0, 1 - (raw - 0.4) / 0.3);
-          const starSc = 0.6 + raw * 2.2;
+          let starOp = 0;
+          if (isMulti) {
+            starOp =
+              raw < 0.1
+                ? 0
+                : raw < 0.28
+                  ? (raw - 0.1) / 0.18
+                  : raw < 0.64
+                    ? 0.92
+                    : Math.max(0, 0.92 * (1 - (raw - 0.64) / 0.2));
+          } else {
+            starOp =
+              raw < 0.16
+                ? 0
+                : raw < 0.4
+                  ? (raw - 0.16) / 0.24
+                  : Math.max(0, 1 - (raw - 0.4) / 0.3);
+          }
+          const starSc = 0.6 + raw * 2.1;
           destStarRef.current.style.opacity = starOp.toFixed(3);
           destStarRef.current.style.transform = `translate3d(${(-yaw * 140).toFixed(1)}px, ${(-pitch * 80).toFixed(1)}px, 0) scale(${starSc.toFixed(3)})`;
         }
 
-        // ...continuously enlarges into the full giant ringed planet!
+        // ...continuously enlarges into the full giant ringed destination planet (after intermediate worlds clear on multi-planet hops!)
         if (destPlanetRef.current) {
-          const growRaw = Math.max(0, Math.min(1, (raw - 0.28) / 0.62));
-          const growEased = Math.pow(growRaw, 1.9);
+          const destStart = isMulti ? 0.62 : 0.28;
+          const destSpan = isMulti ? 0.32 : 0.62;
+          const growRaw = Math.max(0, Math.min(1, (raw - destStart) / destSpan));
+          const growEased = Math.pow(growRaw, 1.85);
           const pScale = 0.025 + growEased * 1.45;
+          const fadeOutStart = isMulti ? 0.88 : 0.8;
+          const fadeOutSpan = isMulti ? 0.12 : 0.18;
           const pOp =
-            raw < 0.28
+            raw < destStart
               ? 0
-              : raw < 0.8
+              : raw < fadeOutStart
                 ? Math.min(1, growRaw * 2.1)
-                : Math.max(0, 1 - (raw - 0.8) / 0.18);
+                : Math.max(0, 1 - (raw - fadeOutStart) / fadeOutSpan);
           destPlanetRef.current.style.opacity = pOp.toFixed(3);
           destPlanetRef.current.style.transform = `translate3d(${(-yaw * 180).toFixed(1)}px, ${(-pitch * 90).toFixed(1)}px, 0) scale(${pScale.toFixed(3)})`;
         }
 
-        // Update cabin announcement softly right before atmosphere arrival
-        if (raw >= 0.78 && !arrivedAnnounced) {
+        // Update cabin announcement softly right before atmosphere arrival (all intermediate planets now marked crossed!)
+        if (raw >= cruiseEnd && !arrivedAnnounced) {
           arrivedAnnounced = true;
           setFlightMeta({
+            fromIdx,
+            toIdx: targetIdx,
+            direction,
+            isMulti,
+            passIndices,
+            passingIdx: null,
+            crossedIndices: passIndices.slice(),
             toWorld: to,
             fromWorld: from,
             announcement: `LANDING ON ${to.title}`,
@@ -805,19 +885,20 @@ export default function GalaxyVoyage() {
         </div>
 
         <div className="cw-hud-right">
-          <div className="cw-jump-dots" aria-label="Jump to planet">
-            {WORLDS.map((w, idx) => (
-              <button
-                key={w.id}
-                type="button"
-                className={`cw-jump-dot ${idx === activeIdx ? 'active' : ''}`}
-                style={{ '--dot-c': w.accent }}
-                title={w.title}
-                aria-label={w.title}
-                onClick={() => launchFlight(idx)}
-              />
-            ))}
-          </div>
+          <SpaceshipController
+            worlds={WORLDS}
+            activeIdx={activeIdx}
+            flightMeta={flightMeta}
+            flightRef={flightRef}
+            onNavigate={launchFlight}
+            onSkip={() => {
+              const target =
+                typeof flightMeta?.toIdx === 'number'
+                  ? flightMeta.toIdx
+                  : activeIdxRef.current;
+              completeFlight(target);
+            }}
+          />
         </div>
       </header>
 

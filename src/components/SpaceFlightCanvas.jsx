@@ -48,13 +48,28 @@ function createAsteroids() {
   });
 }
 
-function drawPlanetSphere(ctx, x, y, r, cfg, label = null, labelAlpha = 0) {
+function drawRoundedRect(ctx, x, y, w, h, rad) {
+  const r = Math.min(rad, w * 0.5, h * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawPlanetSphere(ctx, x, y, r, cfg, label = null, labelAlpha = 0, labelClamp = null, labelCounterRot = 0) {
   ctx.save();
   ctx.translate(x, y);
 
   // Soft atmospheric halo
   const halo = ctx.createRadialGradient(0, 0, r * 0.68, 0, 0, r * 1.72);
-  halo.addColorStop(0, `${cfg.light}32`);
+  halo.addColorStop(0, `${cfg.light}38`);
   halo.addColorStop(1, 'transparent');
   ctx.fillStyle = halo;
   ctx.beginPath();
@@ -65,7 +80,7 @@ function drawPlanetSphere(ctx, x, y, r, cfg, label = null, labelAlpha = 0) {
   if (cfg.hasRing) {
     ctx.save();
     ctx.rotate(tilt);
-    ctx.strokeStyle = `${cfg.ring || cfg.light}55`;
+    ctx.strokeStyle = `${cfg.ring || cfg.light}5c`;
     ctx.lineWidth = Math.max(1, r * 0.036);
     ctx.beginPath();
     ctx.ellipse(0, 0, r * 1.78, r * 0.4, 0, Math.PI, Math.PI * 2);
@@ -101,7 +116,7 @@ function drawPlanetSphere(ctx, x, y, r, cfg, label = null, labelAlpha = 0) {
   if (cfg.hasRing) {
     ctx.save();
     ctx.rotate(tilt);
-    ctx.strokeStyle = `${cfg.ring || cfg.light}8c`;
+    ctx.strokeStyle = `${cfg.ring || cfg.light}94`;
     ctx.lineWidth = Math.max(1.2, r * 0.042);
     ctx.beginPath();
     ctx.ellipse(0, 0, r * 1.78, r * 0.4, 0, 0, Math.PI);
@@ -109,14 +124,50 @@ function drawPlanetSphere(ctx, x, y, r, cfg, label = null, labelAlpha = 0) {
     ctx.restore();
   }
 
-  // Clean subtle wide-tracked name ONLY for real portfolio planets during slow return tour!
-  if (label && labelAlpha > 0.06 && r > 22) {
-    ctx.globalAlpha = labelAlpha;
-    ctx.font = `600 ${Math.round(Math.max(11, Math.min(16, r * 0.16)))}px "Space Grotesk", Inter, sans-serif`;
+  // Crisp telemetry badge for crossed portfolio planets (forward, return & both sides!)
+  if (label && labelAlpha > 0.08 && r > 16) {
+    const fontSize = Math.round(Math.max(10.5, Math.min(13.5, 9.8 + r * 0.04)));
+    ctx.font = `600 ${fontSize}px "Space Grotesk", Inter, sans-serif`;
+    const textW = ctx.measureText(label).width;
+    const padX = 11;
+    const dotSpace = 12;
+    const pillW = textW + padX * 2 + dotSpace;
+    const pillH = Math.round(fontSize + 12);
+    let badgeCenterX = 0;
+    if (labelClamp) {
+      const minX = labelClamp.min - x + pillW * 0.5;
+      const maxX = labelClamp.max - x - pillW * 0.5;
+      if (minX <= maxX) {
+        badgeCenterX = Math.max(minX, Math.min(maxX, 0));
+      }
+    }
+    ctx.save();
+    ctx.translate(0, r + Math.max(14, r * 0.18));
+    if (labelCounterRot) ctx.rotate(labelCounterRot);
+    const pillX = badgeCenterX - pillW * 0.5;
+    const pillY = 0;
+
+    ctx.globalAlpha = Math.min(1, labelAlpha * 1.18);
+    drawRoundedRect(ctx, pillX, pillY, pillW, pillH, pillH * 0.5);
+    ctx.fillStyle = 'rgba(4, 10, 22, 0.9)';
+    ctx.fill();
+    ctx.strokeStyle = `${cfg.ring || cfg.light}c2`;
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+
+    // Glowing planet indicator dot inside pill
+    const dotX = pillX + padX + 3.5;
+    const dotY = pillY + pillH * 0.5;
+    ctx.fillStyle = cfg.light;
+    ctx.beginPath();
+    ctx.arc(dotX, dotY, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.fillStyle = '#f8fafc';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillText(label, 0, r + Math.max(14, r * 0.22));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, dotX + 9, dotY + 0.5);
+    ctx.restore();
   }
 
   ctx.restore();
@@ -186,6 +237,7 @@ export default function SpaceFlightCanvas({ flightRef }) {
       const fs = flightRef?.current || {
         active: false,
         progress: 0,
+        direction: 1,
         speed: 0.04,
         bank: 0,
         yaw: 0,
@@ -416,21 +468,38 @@ export default function SpaceFlightCanvas({ flightRef }) {
           ctx.globalAlpha = 1;
         }
 
-        // SLOWLY passing portfolio planets WITH clean subtle names during return / multi-planet flights!
+        // Passing intermediate portfolio planets with crisp badges on BOTH sides (forward & return!)
         const pp = fs.passPlanets || [];
-        for (let i = 0; i < pp.length; i++) {
-          const slot = (i + 1) / (pp.length + 1);
-          const span = Math.max(0.32, 0.9 / Math.max(2, pp.length));
+        const nPass = pp.length;
+        const direction = fs.direction ?? 1;
+        const cruiseStart = 0.08;
+        const cruiseEnd = 0.74;
+        const cruiseWindow = cruiseEnd - cruiseStart;
+        const xSpread = width < 640 ? 0.28 : 0.39;
+        const maxR = Math.min(116, Math.max(52, width * 0.14));
+        const labelClamp = {
+          min: -vpX + 12,
+          max: width - vpX - 12,
+        };
+
+        for (let i = 0; i < nPass; i++) {
+          const slot = nPass === 1 ? 0.41 : cruiseStart + ((i + 0.5) / nPass) * cruiseWindow;
+          const span = nPass === 1 ? 0.52 : Math.min(0.4, (cruiseWindow / nPass) * 1.38);
           const local = (p - (slot - span * 0.5)) / span;
           if (local <= 0 || local >= 1) continue;
 
-          const side = i % 2 === 0 ? -1 : 1;
-          const px = side * (0.1 + Math.pow(local, 1.1) * 0.52) * width;
-          const py = (-0.18 + local * 0.24) * height;
-          const pr = 12 + Math.pow(local, 1.35) * 124;
+          // Mirror start side on return so forward & return sweep both sides cleanly
+          const side = direction >= 0 ? (i % 2 === 0 ? -1 : 1) : i % 2 === 0 ? 1 : -1;
+          const px = side * (0.09 + Math.pow(local, 1.05) * xSpread) * width;
+          const py = (-0.15 + local * 0.16) * height;
+          const pr = 10 + Math.pow(local, 1.32) * maxR;
           const alpha = Math.sin(local * Math.PI);
+          const badgeLabel =
+            width < 640
+              ? `P${pp[i].num ?? i + 1} · ${pp[i].short.toUpperCase()}`
+              : `P${pp[i].num ?? i + 1} · ${pp[i].title}`;
 
-          ctx.globalAlpha = alpha * 0.96;
+          ctx.globalAlpha = Math.min(1, alpha * 1.05);
           drawPlanetSphere(
             ctx,
             px,
@@ -442,10 +511,12 @@ export default function SpaceFlightCanvas({ flightRef }) {
               dark: pp[i].planet.darkColor,
               ring: pp[i].planet.ringColor,
               hasRing: true,
-              ringTilt: i % 2 === 0 ? -0.24 : 0.22,
+              ringTilt: side < 0 ? -0.24 : 0.22,
             },
-            pp[i].title,
-            alpha
+            badgeLabel,
+            alpha,
+            labelClamp,
+            (fs.bank || 0) * 0.009
           );
           ctx.globalAlpha = 1;
         }
