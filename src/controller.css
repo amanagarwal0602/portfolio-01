@@ -1,7 +1,7 @@
 /* =============================================================
-   ALWAYS-ON COMPACT SPACESHIP PLANET CONTROLLER
+   ALWAYS-ON COMPACT 3x2 SPACESHIP PLANET CONTROLLER
    Clean bolted cobalt-blue plate with ONLY:
-   - 6 glowing circular analog gauges + live pivoting needles
+   - 6 glowing circular analog gauges (3x2 matrix) + live needles
    - Etched horizontal & vertical schematic traces
    - 6 glossy domed push-buttons inside 4-screw mounting bezels
    - Planet names directly underneath each button
@@ -9,19 +9,23 @@
    ============================================================= */
 
 .sc-plate {
-  position: relative;
+  position: fixed;
+  top: 8px;
+  right: 12px;
+  z-index: 48;
   display: inline-flex;
   align-items: center;
-  padding: 6px 10px 5px;
-  border-radius: 9px;
+  padding: 6px 9px 5px;
+  border-radius: 8px;
   background: linear-gradient(172deg, #213978 0%, #142454 50%, #0d1739 100%);
   border: 1.5px solid #3c5bae;
   box-shadow:
     inset 0 1px 0 rgba(191, 219, 254, 0.34),
     inset 0 -2px 0 rgba(4, 9, 24, 0.82),
-    0 8px 24px rgba(0, 0, 0, 0.65),
+    0 8px 24px rgba(0, 0, 0, 0.68),
     0 0 0 1px rgba(4, 8, 20, 0.9);
   font-family: var(--font-mono, monospace);
+  pointer-events: auto;
 }
 
 /* ---------- Metallic Corner Screws ---------- */
@@ -52,20 +56,21 @@
 .sc-screw.br { bottom: 3.5px; right: 3.5px; }
 
 .sc-screw.mini {
-  width: 3.2px;
-  height: 3.2px;
+  width: 3px;
+  height: 3px;
 }
 
-.sc-screw.mini.tl { top: 2px; left: 2px; }
-.sc-screw.mini.tr { top: 2px; right: 2px; }
-.sc-screw.mini.bl { bottom: 2px; left: 2px; }
-.sc-screw.mini.br { bottom: 2px; right: 2px; }
+.sc-screw.mini.tl { top: 1.8px; left: 1.8px; }
+.sc-screw.mini.tr { top: 1.8px; right: 1.8px; }
+.sc-screw.mini.bl { bottom: 1.8px; left: 1.8px; }
+.sc-screw.mini.br { bottom: 1.8px; right: 1.8px; }
 
-/* ---------- Single-Row 6-Planet Grid ---------- */
+/* ---------- Compact 3x2 Matrix Grid ---------- */
 .sc-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(47px, 1fr));
+  grid-template-columns: repeat(3, minmax(43px, 1fr));
   column-gap: 6px;
+  row-gap: 5px;
   align-items: start;
 }
 
@@ -76,13 +81,13 @@
   align-items: center;
 }
 
-/* Horizontal etched schematic trace connecting adjacent gauges */
-.sc-module:not(:last-child)::after {
+/* Horizontal etched schematic trace connecting gauges within each row of 3 */
+.sc-module:not(:nth-child(3n))::after {
   content: '';
   position: absolute;
-  top: 14.5px;
-  left: calc(50% + 15px);
-  width: calc(100% - 24px);
+  top: 11.5px;
+  left: calc(50% + 12px);
+  width: calc(100% - 18px);
   height: 1.5px;
   background: rgba(7, 13, 32, 0.9);
   box-shadow: 0 1px 0 rgba(147, 197, 253, 0.14);
@@ -93,16 +98,16 @@
 .sc-gauge {
   position: relative;
   z-index: 1;
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  border: 1.5px solid rgba(148, 163, 184, 0.55);
+  border: 1.4px solid rgba(148, 163, 184, 0.55);
   background: radial-gradient(circle at 50% 62%, rgba(255, 255, 255, 0.72) 0%, var(--g-c) 38%, rgba(15, 23, 42, 0.92) 84%);
   box-shadow:
-    inset 0 2px 5px rgba(0, 0, 0, 0.5),
-    0 1px 3px rgba(0, 0, 0, 0.65);
+    inset 0 2px 4px rgba(0, 0, 0, 0.52),
+    0 1px 2px rgba(0, 0, 0, 0.65);
   opacity: 0.52;
   transition: opacity 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
@@ -112,9 +117,9 @@
   border-color: #ffffff;
   background: radial-gradient(circle at 50% 62%, #ffffff 0%, var(--g-c) 46%, rgba(15, 23, 42, 0.72) 96%);
   box-shadow:
-    0 0 12px var(--g-c),
-    0 0 4px #ffffff,
-    inset 0 0 6px rgba(255, 255, 255, 0.5);
+    0 0 11px var(--g-c),
+    0 0 3.5px #ffffff,
+    inset 0 0 5px rgba(255, 255, 255, 0.5);
 }
 
 .sc-gauge.route {
@@ -125,27 +130,27 @@
 .sc-gauge.crossed {
   opacity: 0.88;
   border-color: var(--g-c);
-  box-shadow: 0 0 8px var(--g-c);
+  box-shadow: 0 0 7px var(--g-c);
 }
 
 .sc-gauge.passing {
   opacity: 1;
   border-color: #fef08a;
   background: radial-gradient(circle at 50% 62%, #ffffff 0%, var(--g-c) 46%, rgba(15, 23, 42, 0.72) 96%);
-  box-shadow: 0 0 14px var(--g-c), 0 0 5px #fef08a;
+  box-shadow: 0 0 12px var(--g-c), 0 0 4px #fef08a;
   animation: scGlowPulse 0.5s ease-in-out infinite alternate;
 }
 
 .sc-gauge.target {
   opacity: 1;
   border-color: #ffffff;
-  box-shadow: 0 0 12px var(--g-c);
+  box-shadow: 0 0 11px var(--g-c);
   animation: scTargetPulse 0.68s ease-in-out infinite alternate;
 }
 
 .sc-gauge-svg {
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   display: block;
 }
 
@@ -153,13 +158,13 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 1.5px;
-  height: 11px;
-  margin-left: -0.75px;
-  margin-top: -10px;
-  border-radius: 1.5px;
+  width: 1.4px;
+  height: 9px;
+  margin-left: -0.7px;
+  margin-top: -8px;
+  border-radius: 1.4px;
   background: #0b1120;
-  transform-origin: 50% 10px;
+  transform-origin: 50% 8px;
   transform: rotate(-54deg);
   will-change: transform;
 }
@@ -168,19 +173,19 @@
   position: absolute;
   left: 50%;
   top: 56%;
-  width: 6px;
-  height: 6px;
-  margin-left: -3px;
-  margin-top: -3px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  margin-top: -2.5px;
   border-radius: 50%;
   background: radial-gradient(circle at 45% 40%, #ffffff 0%, var(--g-c) 72%, transparent 100%);
-  box-shadow: 0 0 6px #ffffff, 0 0 9px var(--g-c);
+  box-shadow: 0 0 5px #ffffff, 0 0 8px var(--g-c);
 }
 
 /* Vertical trace connecting gauge down to push-button */
 .sc-trace-v {
   width: 1.5px;
-  height: 4px;
+  height: 3.5px;
   background: rgba(7, 13, 32, 0.92);
   box-shadow: 1px 0 0 rgba(147, 197, 253, 0.14);
 }
@@ -188,37 +193,37 @@
 /* ---------- 4-Screw Square Bezel + Glossy Domed Push-Button ---------- */
 .sc-btn-bezel {
   position: relative;
-  width: 28px;
-  height: 22px;
-  border-radius: 4.5px;
+  width: 24px;
+  height: 19px;
+  border-radius: 4px;
   display: grid;
   place-items: center;
   background: linear-gradient(170deg, #1b2a50 0%, #0b132b 100%);
   border: 1px solid #060b1c;
   box-shadow:
     inset 0 1px 0 rgba(148, 179, 255, 0.2),
-    0 1.5px 4px rgba(0, 0, 0, 0.65);
+    0 1.5px 3.5px rgba(0, 0, 0, 0.65);
 }
 
 .sc-dome-btn {
-  width: 17px;
-  height: 17px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  border: 1.2px solid #060a18;
+  border: 1.1px solid #060a18;
   padding: 0;
   cursor: pointer;
   display: grid;
   place-items: center;
   font-family: var(--font-mono, monospace);
-  font-size: 0.48rem;
+  font-size: 0.44rem;
   font-weight: 700;
   line-height: 1;
-  color: rgba(255, 255, 255, 0.9);
-  background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.62) 0%, var(--g-c) 40%, rgba(12, 18, 36, 0.92) 96%);
+  color: rgba(255, 255, 255, 0.92);
+  background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.64) 0%, var(--g-c) 40%, rgba(12, 18, 36, 0.92) 96%);
   box-shadow:
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.45),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.52),
-    0 2px 4px rgba(0, 0, 0, 0.65);
+    inset 0 1.2px 1.2px rgba(255, 255, 255, 0.45),
+    inset 0 -1.8px 2.8px rgba(0, 0, 0, 0.52),
+    0 1.8px 3.5px rgba(0, 0, 0, 0.65);
   transition: transform 0.1s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
@@ -226,8 +231,8 @@
   transform: translateY(-0.5px);
   border-color: #e2e8f0;
   box-shadow:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.65),
-    0 0 9px var(--g-c);
+    inset 0 1.2px 1.8px rgba(255, 255, 255, 0.65),
+    0 0 8px var(--g-c);
 }
 
 .sc-dome-btn:active:not(:disabled) {
@@ -238,20 +243,20 @@
   color: #050814;
   border-color: #ffffff;
   box-shadow:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.78),
-    0 0 10px var(--g-c);
+    inset 0 1.2px 1.8px rgba(255, 255, 255, 0.78),
+    0 0 9px var(--g-c);
 }
 
 .sc-dome-btn.passing {
   color: #050814;
   border-color: #fef08a;
-  box-shadow: 0 0 11px var(--g-c);
+  box-shadow: 0 0 10px var(--g-c);
 }
 
 .sc-dome-btn.target {
   color: #050814;
   border-color: #ffffff;
-  box-shadow: 0 0 10px var(--g-c);
+  box-shadow: 0 0 9px var(--g-c);
 }
 
 .sc-dome-btn:disabled {
@@ -260,13 +265,13 @@
 
 /* ---------- Planet Name Label Directly Underneath ---------- */
 .sc-mod-name {
-  margin-top: 2.5px;
-  font-size: 0.47rem;
+  margin-top: 2px;
+  font-size: 0.44rem;
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(226, 232, 240, 0.76);
+  color: rgba(226, 232, 240, 0.78);
   white-space: nowrap;
   transition: color 0.2s ease;
 }
@@ -287,60 +292,61 @@
 }
 
 @keyframes scTargetPulse {
-  from { box-shadow: 0 0 5px var(--g-c); }
-  to { box-shadow: 0 0 13px var(--g-c), 0 0 4px #ffffff; }
+  from { box-shadow: 0 0 4px var(--g-c); }
+  to { box-shadow: 0 0 12px var(--g-c), 0 0 3.5px #ffffff; }
 }
 
-/* ---------- Responsive (Always-On Everywhere!) ---------- */
+/* ---------- Mobile: centered compact 3x2 matrix below top row ---------- */
 @media (max-width: 820px) {
   .sc-plate {
-    width: min(358px, calc(100vw - 16px));
-    padding: 5px 7px 4px;
-    justify-content: center;
+    position: relative;
+    top: auto;
+    right: auto;
+    padding: 5px 10px 4px;
   }
 
   .sc-grid {
-    width: 100%;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    column-gap: 3px;
+    grid-template-columns: repeat(3, minmax(46px, 1fr));
+    column-gap: 8px;
+    row-gap: 4px;
   }
 
   .sc-gauge {
-    width: 26px;
-    height: 26px;
+    width: 22px;
+    height: 22px;
   }
 
   .sc-gauge-svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  .sc-gauge-needle {
-    height: 9px;
-    margin-top: -8.5px;
-    transform-origin: 50% 8.5px;
-  }
-
-  .sc-module:not(:last-child)::after {
-    top: 12.5px;
-    left: calc(50% + 13px);
-    width: calc(100% - 23px);
-  }
-
-  .sc-btn-bezel {
-    width: 25px;
+    width: 20px;
     height: 20px;
   }
 
+  .sc-gauge-needle {
+    height: 8px;
+    margin-top: -7.2px;
+    transform-origin: 50% 7.2px;
+  }
+
+  .sc-module:not(:nth-child(3n))::after {
+    top: 10.5px;
+    left: calc(50% + 11px);
+    width: calc(100% - 14px);
+  }
+
+  .sc-btn-bezel {
+    width: 22px;
+    height: 17px;
+  }
+
   .sc-dome-btn {
-    width: 15px;
-    height: 15px;
-    font-size: 0.44rem;
+    width: 13px;
+    height: 13px;
+    font-size: 0.41rem;
   }
 
   .sc-mod-name {
     font-size: 0.42rem;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
   }
 }
 

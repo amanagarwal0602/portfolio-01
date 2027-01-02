@@ -94,9 +94,13 @@ html {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 1rem;
-  padding: 0.55rem clamp(0.85rem, 2.2vw, 1.8rem) 1.2rem;
+  padding: 0.9rem clamp(0.95rem, 2.4vw, 2rem) 1.35rem;
   background: linear-gradient(180deg, rgba(2, 6, 5, 0.96) 0%, rgba(2, 6, 5, 0.86) 64%, rgba(2, 6, 5, 0) 100%);
   pointer-events: none;
+}
+
+.cw-hud-right {
+  min-width: 168px;
 }
 
 @media (max-width: 1180px) {
@@ -215,7 +219,7 @@ html {
   min-height: 100vh;
   display: flex;
   align-items: center;
-  padding: clamp(6rem, 10vh, 7.2rem) clamp(1rem, 4vw, 3rem) clamp(2.8rem, 5vh, 4.5rem);
+  padding: clamp(9.8rem, 13vh, 10.6rem) clamp(1rem, 4vw, 3rem) clamp(2.8rem, 5vh, 4.5rem);
   overflow: hidden;
   scroll-margin-top: 0;
 }
@@ -1075,7 +1079,7 @@ html {
 
   .cw-world,
   .cw-world.is-about {
-    padding-top: 8.8rem;
+    padding-top: 11.4rem;
   }
 
   .cw-world.right .cw-world-head {
@@ -2140,8 +2144,12 @@ html {
   height: 100vh;
   height: 100dvh;
   min-height: 0;
-  padding: 5.9rem clamp(1rem, 4vw, 3rem) 1.25rem;
+  padding: 5.4rem clamp(1rem, 4vw, 3rem) 1.25rem;
   align-items: center;
+}
+
+.cw-world.is-about .cw-orbit-moon {
+  margin-right: clamp(120px, 14vw, 185px);
 }
 
 .cw-world.is-about .cw-inner {
@@ -2211,8 +2219,12 @@ html {
   .cw-world.is-about {
     height: auto;
     min-height: 100vh;
-    padding-top: 5.5rem;
+    padding-top: 8.8rem;
     padding-bottom: 2.5rem;
+  }
+
+  .cw-world.is-about .cw-orbit-moon {
+    margin-right: 0;
   }
 }
 
