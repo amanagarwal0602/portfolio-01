@@ -891,13 +891,6 @@ export default function GalaxyVoyage() {
             flightMeta={flightMeta}
             flightRef={flightRef}
             onNavigate={launchFlight}
-            onSkip={() => {
-              const target =
-                typeof flightMeta?.toIdx === 'number'
-                  ? flightMeta.toIdx
-                  : activeIdxRef.current;
-              completeFlight(target);
-            }}
           />
         </div>
       </header>
